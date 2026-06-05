@@ -1,0 +1,100 @@
+@model Varify.Web.ViewModels.Teams.TeamListPageViewModel
+
+@{
+    ViewData["Title"] = "Takımlar";
+}
+
+<div class="zf-container">
+    <section class="zf-section-header">
+        <div>
+            <h1 class="zf-section-title">Takımlar</h1>
+            <p class="zf-section-subtitle">
+                Türkiye futbol liglerindeki takımları keşfet. Profilinde favori takım seçme özelliği için altyapı burada hazırlanıyor.
+            </p>
+        </div>
+
+        <span class="zf-badge zf-badge-green">
+            @Model.Teams.Count takım
+        </span>
+    </section>
+
+    @if (!Model.Teams.Any())
+    {
+        <article class="zf-card">
+            <h3 class="zf-incident-title">Henüz takım eklenmedi.</h3>
+            <p class="zf-incident-desc">
+                Seed data veya admin panel üzerinden takım eklendikçe burada görünecek.
+            </p>
+        </article>
+    }
+    else
+    {
+        <div class="zf-team-grid">
+            @foreach (var team in Model.Teams)
+            {
+                <article class="zf-card zf-team-card">
+                    <div class="zf-team-card-header">
+                        @if (!string.IsNullOrWhiteSpace(team.LogoUrl))
+                        {
+                            <img src="@team.LogoUrl"
+                                 alt="@team.Name"
+                                 class="zf-team-card-logo" />
+                        }
+                        else
+                        {
+                            <div class="zf-team-card-logo zf-team-card-logo-placeholder"
+                                 style="border-color:@(team.PrimaryColor ?? "#22C55E"); color:@(team.PrimaryColor ?? "#22C55E");">
+                                @GetInitials(team.Name)
+                            </div>
+                        }
+
+                        <div>
+                            <h2 class="zf-team-card-title">@team.Name</h2>
+                            <p class="zf-team-card-subtitle">@team.ShortName</p>
+                        </div>
+                    </div>
+
+                    <div class="zf-team-color-row">
+                        <span class="zf-team-color-dot"
+                              style="background:@(team.PrimaryColor ?? "#22C55E")">
+                        </span>
+
+                        <span class="zf-team-color-dot"
+                              style="background:@(team.SecondaryColor ?? "#1F2937")">
+                        </span>
+
+                        <span class="zf-team-slug">
+                            @team.Slug
+                        </span>
+                    </div>
+
+                    <div class="zf-card-footer">
+                        <span>Takım profili yakında</span>
+                        <span class="zf-badge zf-badge-green">@team.ShortName</span>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@functions {
+    private static string GetInitials(string teamName)
+    {
+        if (string.IsNullOrWhiteSpace(teamName))
+        {
+            return "?";
+        }
+
+        var words = teamName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        if (words.Length == 1)
+        {
+            return words[0].Length >= 2
+                ? words[0][..2].ToUpperInvariant()
+                : words[0].ToUpperInvariant();
+        }
+
+        return string.Concat(words.Take(2).Select(x => x[0])).ToUpperInvariant();
+    }
+}

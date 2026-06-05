@@ -1,0 +1,181 @@
+@model Varify.Web.ViewModels.Profile.ProfileViewModel
+@using Varify.Web.Helpers
+
+@{
+    ViewData["Title"] = "Profil";
+}
+
+<div class="zf-container">
+    <section class="zf-hero-card zf-profile-hero">
+        <div class="zf-profile-header">
+            <div class="zf-profile-avatar">
+                @GetInitials(Model.DisplayName)
+            </div>
+
+            <div>
+                <div class="zf-eyebrow">Profil</div>
+
+                <h1 class="zf-profile-title">
+                    @Model.DisplayName
+                </h1>
+
+                <p class="zf-profile-subtitle">
+                    @Model.Email
+                </p>
+            </div>
+        </div>
+
+        <div class="zf-profile-role-row">
+            @foreach (var role in Model.Roles)
+            {
+                <span class="zf-badge zf-badge-green">
+                    @TurkishTextHelper.Role(role)
+                </span>
+            }
+
+            @if (!Model.Roles.Any())
+            {
+                <span class="zf-badge zf-badge-yellow">
+                    Rol yok
+                </span>
+            }
+        </div>
+    </section>
+
+    <div class="zf-layout">
+        <main>
+            <section class="zf-card">
+                <h2 class="zf-section-title">Favori Takım</h2>
+
+                <p class="zf-section-subtitle">
+                    Profilinde tuttuğun takımı seç. İleride takım bazlı akış, rozet ve taraftar profili için kullanılacak.
+                </p>
+
+                <div class="zf-favorite-team-preview">
+                    @if (!string.IsNullOrWhiteSpace(Model.FavoriteTeamName))
+                    {
+                        <div class="zf-team-card-header">
+                            @if (!string.IsNullOrWhiteSpace(Model.FavoriteTeamLogoUrl))
+                            {
+                                <img src="@Model.FavoriteTeamLogoUrl"
+                                     alt="@Model.FavoriteTeamName"
+                                     class="zf-team-card-logo" />
+                            }
+                            else
+                            {
+                                <div class="zf-team-card-logo zf-team-card-logo-placeholder">
+                                    @GetInitials(Model.FavoriteTeamName)
+                                </div>
+                            }
+
+                            <div>
+                                <h3 class="zf-team-card-title">@Model.FavoriteTeamName</h3>
+                                <p class="zf-team-card-subtitle">@Model.FavoriteTeamShortName</p>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="zf-incident-desc">
+                            Henüz favori takım seçmedin.
+                        </p>
+                    }
+                </div>
+
+                <form action="/profile/favorite-team"
+                      method="post"
+                      class="zf-form zf-profile-form">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="zf-form-group">
+                        <label for="favoriteTeamId">Favori takımını seç</label>
+
+                        <select id="favoriteTeamId"
+                                name="favoriteTeamId"
+                                class="zf-input">
+                            <option value="">Takım seçme</option>
+
+                            @foreach (var team in Model.TeamOptions)
+                            {
+                                <option value="@team.Value" selected="@team.Selected">
+                                    @team.Text
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <button type="submit" class="zf-btn zf-btn-primary">
+                        Favori takımı güncelle
+                    </button>
+                </form>
+            </section>
+        </main>
+
+        <aside class="zf-sidebar">
+            <section class="zf-card">
+                <h3 class="zf-panel-title">Hesap Bilgileri</h3>
+
+                <div class="zf-mini-list">
+                    <div class="zf-mini-item">
+                        <div class="zf-mini-title">@Model.CreatedAt.ToString("dd.MM.yyyy")</div>
+                        <div class="zf-mini-meta">Kayıt tarihi</div>
+                    </div>
+
+                    <div class="zf-mini-item">
+                        <div class="zf-mini-title">
+                            @(Model.LastLoginAt?.ToString("dd.MM.yyyy HH:mm") ?? "Bilinmiyor")
+                        </div>
+                        <div class="zf-mini-meta">Son giriş</div>
+                    </div>
+
+                    <div class="zf-mini-item">
+                        <div class="zf-mini-title">
+                            @(Model.Roles.Any()
+                                ? string.Join(", ", Model.Roles.Select(TurkishTextHelper.Role))
+                                : "Rol yok")
+                        </div>
+                        <div class="zf-mini-meta">Roller</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="zf-card">
+                <h3 class="zf-panel-title">Kısayollar</h3>
+
+                <div class="zf-mini-list">
+                    <a class="zf-mini-item" href="/my/incidents">
+                        <div class="zf-mini-title">Pozisyonlarım</div>
+                        <div class="zf-mini-meta">Eklediğin pozisyonları takip et</div>
+                    </a>
+
+                    <a class="zf-mini-item" href="/matches">
+                        <div class="zf-mini-title">Maçlar</div>
+                        <div class="zf-mini-meta">Yeni pozisyon eklemek için maç seç</div>
+                    </a>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>
+
+@functions {
+    private static string GetInitials(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "?";
+        }
+
+        var words = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        if (words.Length == 1)
+        {
+            return words[0].Length >= 2
+                ? words[0][..2].ToUpperInvariant()
+                : words[0].ToUpperInvariant();
+        }
+
+        return string.Concat(words.Take(2).Select(x => x[0])).ToUpperInvariant();
+    }
+}

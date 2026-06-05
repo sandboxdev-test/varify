@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Varify.Application/Varify.Application.csproj" />
+    <Project Path="src/Varify.Domain/Varify.Domain.csproj" />
+    <Project Path="src/Varify.Infrastructure/Varify.Infrastructure.csproj" />
+    <Project Path="src/Varify.Web/Varify.Web.csproj" />
+  </Folder>
+</Solution>
+

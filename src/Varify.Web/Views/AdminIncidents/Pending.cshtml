@@ -1,0 +1,97 @@
+@model Varify.Web.ViewModels.Admin.AdminPendingIncidentsViewModel
+@using Varify.Web.Helpers
+
+@{
+    ViewData["Title"] = "Bekleyen Pozisyonlar";
+}
+
+<div class="zf-container">
+    <section class="zf-section-header">
+        <div>
+            <h1 class="zf-section-title">Bekleyen Pozisyonlar</h1>
+            <p class="zf-section-subtitle">
+                Kullanıcıların eklediği ve admin/moderatör onayı bekleyen tartışmalı pozisyonlar.
+            </p>
+        </div>
+
+        <span class="zf-badge zf-badge-yellow">
+            @Model.Incidents.Count bekleyen
+        </span>
+    </section>
+
+    <div class="zf-feed">
+        @if (!Model.Incidents.Any())
+        {
+            <article class="zf-card">
+                <h3 class="zf-incident-title">Bekleyen pozisyon yok.</h3>
+                <p class="zf-incident-desc">
+                    Kullanıcılar yeni pozisyon ekledikçe burada listelenecek.
+                </p>
+            </article>
+        }
+        else
+        {
+            foreach (var incident in Model.Incidents)
+            {
+                <article class="zf-card zf-admin-incident-card">
+                    <div class="zf-incident-top">
+                        <span class="zf-badge @TurkishTextHelper.StatusBadgeClass(incident.Status)">
+                            @TurkishTextHelper.IncidentStatus(incident.Status)
+                        </span>
+
+                        <span class="zf-badge zf-badge-green">
+                            @incident.Minute@(incident.ExtraMinute.HasValue ? $"+{incident.ExtraMinute}" : "")'
+                            @TurkishTextHelper.IncidentType(incident.IncidentType)
+                        </span>
+                    </div>
+
+                    <h3 class="zf-incident-title">
+                        <a href="/incidents/@incident.Id">
+                            @incident.Title
+                        </a>
+                    </h3>
+
+                    <p class="zf-incident-desc">
+                        @incident.MatchTitle
+                    </p>
+
+                    <div class="zf-admin-meta">
+                        <span>Hakem: @TurkishTextHelper.RefereeDecision(incident.RefereeDecision)</span>
+                        <span>VAR: @TurkishTextHelper.VarDecision(incident.VarDecision)</span>
+                        <span>@incident.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                        <span>@incident.VoteCount oy · @incident.CommentCount yorum</span>
+                    </div>
+
+                    <div class="zf-admin-actions">
+                        <a class="zf-btn zf-btn-ghost" href="/incidents/@incident.Id">
+                            Detay
+                        </a>
+
+                        <form action="/admin/incidents/@incident.Id/approve"
+                              method="post"
+                              class="zf-inline-form">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit" class="zf-btn zf-btn-primary">
+                                Onayla
+                            </button>
+                        </form>
+
+                        <form action="/admin/incidents/@incident.Id/reject"
+                              method="post"
+                              class="zf-inline-form"
+                              onsubmit="return confirm('Bu pozisyonu reddetmek istediğine emin misin?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit" class="zf-btn zf-btn-danger">
+                                Reddet
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            }
+        }
+    </div>
+</div>

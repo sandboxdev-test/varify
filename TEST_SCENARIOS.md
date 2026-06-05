@@ -5,7 +5,7 @@ Bu dosya, ZINK Futbol MVP sürümünün temel kullanıcı, admin, yetki, medya, 
 Testlerden önce uygulama çalıştırılmalıdır:
 
 ```powershell
-dotnet run --project src/ZinkFutbol.Web
+dotnet run --project src/Varify.Web
 ```
 
 Varsayılan development adresi:
@@ -17,7 +17,7 @@ http://localhost:5281
 Default admin kullanıcısı:
 
 ```text
-Email: admin@zinkfutbol.com
+Email: admin@Varify.com
 Password: Admin123!
 ```
 
@@ -1265,7 +1265,7 @@ User
 Görünürse kontrol edilecek dosya:
 
 ```text
-ZinkFutbol.Web/Helpers/TurkishTextHelper.cs
+Varify.Web/Helpers/TurkishTextHelper.cs
 ```
 
 Kontrol sonucu:
@@ -1336,7 +1336,7 @@ Hatalar log dosyasına yazılmalı.
 Örnek log dosyası:
 
 ```text
-Logs/zinkfutbol-20260605.log
+Logs/Varify-20260605.log
 ```
 
 Kontrol sonucu:
@@ -1396,3 +1396,4 @@ Test sırasında bulunan hatalar bu alana yazılabilir:
 4.
 5.
 ```
+

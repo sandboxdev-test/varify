@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - VARify</title>
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="zf-page">
+        <header class="zf-navbar">
+            <div class="zf-container zf-navbar-inner">
+                <a class="zf-logo" asp-controller="Home" asp-action="Index">
+                    <span class="zf-logo-mark">V</span>
+                    <span>VARify</span>
+                </a>
+
+                <nav class="zf-nav-links">
+                    <a class="zf-nav-link" asp-controller="Home" asp-action="Index">Akýþ</a>
+                    <a class="zf-nav-link" href="/matches">Maçlar</a>
+                    <a class="zf-nav-link" href="/teams">Takýmlar</a>
+
+                    @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+                    {
+                        <a class="zf-nav-link" href="/admin/matches/create">Maç Ekle</a>
+                        <a class="zf-nav-link" href="/admin/teams">Takým Yönetimi</a>
+                        <a class="zf-nav-link" href="/admin/leagues">Lig Yönetimi</a>
+                        <a class="zf-nav-link" href="/admin/seasons">Sezon Yönetimi</a>
+                        <a class="zf-nav-link" href="/admin/incidents/pending">Onay Bekleyenler</a>
+                    }
+                </nav>
+
+                <div class="zf-nav-actions">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        var displayName = User.FindFirst("displayName")?.Value ?? "Kullanýcý";
+
+                        <a class="zf-user-pill" href="/profile">
+                            @displayName
+                        </a>
+
+                        <a class="zf-btn zf-btn-ghost" href="/my/incidents">
+                            Pozisyonlarým
+                        </a>
+
+                        <form asp-controller="Auth" asp-action="Logout" method="post" class="zf-inline-form">
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit" class="zf-btn zf-btn-ghost">
+                                Çýkýþ Yap
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="zf-btn zf-btn-ghost" href="/auth/login">Giriþ</a>
+                        <a class="zf-btn zf-btn-primary" href="/auth/register">Katýl</a>
+                    }
+                </div>
+            </div>
+        </header>
+
+        <main class="zf-main">
+            <div class="zf-container">
+                @if (TempData["SuccessMessage"] is not null)
+                {
+                    <div class="zf-alert zf-alert-success">
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                @if (TempData["ErrorMessage"] is not null)
+                {
+                    <div class="zf-alert zf-alert-error">
+                        @TempData["ErrorMessage"]
+                    </div>
+                }
+            </div>
+
+            @RenderBody()
+        </main>
+
+        <nav class="zf-bottom-nav">
+            <a asp-controller="Home" asp-action="Index">Akýþ</a>
+            <a href="/matches">Maçlar</a>
+            <a href="/teams">Takýmlar</a>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a href="/profile">Profil</a>
+            }
+            else
+            {
+                <a href="/auth/login">Giriþ</a>
+            }
+
+            @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+            {
+                <a href="/admin/incidents/pending">Admin</a>
+            }
+        </nav>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

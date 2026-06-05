@@ -1,0 +1,358 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Varify.Application.Abstractions.Services;
+using Varify.Application.DTOs.Comments;
+using Varify.Application.DTOs.Incidents;
+using Varify.Application.DTOs.Votes;
+using Varify.Domain.Enums;
+using Varify.Web.ViewModels.Incidents;
+
+namespace Varify.Web.Controllers;
+
+public class IncidentsController : Controller
+{
+    private readonly IMatchIncidentService _incidentService;
+    private readonly IMatchService _matchService;
+    private readonly IMediaService _mediaService;
+    private readonly ICommentService _commentService;
+    private readonly IVoteService _voteService;
+
+    public IncidentsController(
+        IMatchIncidentService incidentService,
+        IMatchService matchService,
+        IMediaService mediaService,
+        ICommentService commentService,
+        IVoteService voteService)
+    {
+        _incidentService = incidentService;
+        _matchService = matchService;
+        _mediaService = mediaService;
+        _commentService = commentService;
+        _voteService = voteService;
+    }
+
+    [HttpGet("/incidents/{id:int}")]
+    public async Task<IActionResult> Detail(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        var result = await _incidentService.GetByIdAsync(id, userId);
+
+        if (!result.Success || result.Data is null)
+        {
+            return NotFound();
+        }
+
+        var viewModel = new IncidentDetailPageViewModel
+        {
+            Id = result.Data.Id,
+            MatchId = result.Data.MatchId,
+            MatchTitle = result.Data.MatchTitle,
+            LeagueName = result.Data.LeagueName,
+            SeasonName = result.Data.SeasonName,
+            Minute = result.Data.Minute,
+            ExtraMinute = result.Data.ExtraMinute,
+            IncidentType = result.Data.IncidentType,
+            Title = result.Data.Title,
+            Description = result.Data.Description,
+            RefereeDecision = result.Data.RefereeDecision,
+            VarDecision = result.Data.VarDecision,
+            Status = result.Data.Status,
+            CreatedAt = result.Data.CreatedAt,
+
+            VoteSummary = result.Data.VoteSummary is null
+                ? null
+                : new IncidentVoteSummaryViewModel
+                {
+                    TotalVotes = result.Data.VoteSummary.TotalVotes,
+                    YesVotes = result.Data.VoteSummary.YesVotes,
+                    NoVotes = result.Data.VoteSummary.NoVotes,
+                    YesPercentage = result.Data.VoteSummary.YesPercentage,
+                    NoPercentage = result.Data.VoteSummary.NoPercentage,
+                    CurrentUserVote = result.Data.VoteSummary.CurrentUserVote
+                },
+
+            MediaFiles = result.Data.MediaFiles
+                .Select(x => new IncidentMediaViewModel
+                {
+                    Id = x.Id,
+                    FileUrl = x.FileUrl,
+                    OriginalFileName = x.OriginalFileName,
+                    ContentType = x.ContentType,
+                    MediaType = x.MediaType
+                })
+                .ToList(),
+
+            Comments = result.Data.Comments
+                .Select(MapComment)
+                .ToList()
+        };
+
+        return View(viewModel);
+    }
+
+    [Authorize]
+    [HttpGet("/matches/{matchId:int}/incidents/create")]
+    public async Task<IActionResult> Create(int matchId)
+    {
+        var matchResult = await _matchService.GetByIdAsync(matchId);
+
+        if (!matchResult.Success || matchResult.Data is null)
+        {
+            return NotFound();
+        }
+
+        var viewModel = new IncidentCreateViewModel
+        {
+            MatchId = matchId,
+            MatchTitle = $"{matchResult.Data.HomeTeamName} - {matchResult.Data.AwayTeamName}",
+            Minute = 1,
+            IncidentType = IncidentType.Penalty,
+            RefereeDecision = RefereeDecision.PlayOn,
+            VarDecision = VarDecision.NotChecked
+        };
+
+        return View(viewModel);
+    }
+
+    [Authorize]
+    [HttpPost("/matches/{matchId:int}/incidents/create")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(
+        int matchId,
+        [FromForm] IncidentCreateViewModel model)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        model.MatchId = matchId;
+
+        if (!ModelState.IsValid)
+        {
+            await FillMatchTitleAsync(model);
+            return View(model);
+        }
+
+        var result = await _incidentService.CreateAsync(
+            new IncidentCreateDto
+            {
+                MatchId = matchId,
+                Minute = model.Minute,
+                ExtraMinute = model.ExtraMinute,
+                IncidentType = model.IncidentType,
+                Title = model.Title,
+                Description = model.Description,
+                RefereeDecision = model.RefereeDecision,
+                VarDecision = model.VarDecision
+            },
+            userId);
+
+        if (!result.Success || result.Data is null)
+        {
+            AddErrorsToModelState(result.Errors, result.Message);
+            await FillMatchTitleAsync(model);
+            return View(model);
+        }
+
+        TempData["SuccessMessage"] = "Pozisyon eklendi. Admin onayından sonra maç sayfasında görünecek.";
+
+        return RedirectToAction(nameof(Detail), new { id = result.Data.Id });
+    }
+
+    [Authorize]
+    [HttpPost("/incidents/{id:int}/media/upload")]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(10 * 1024 * 1024)]
+    public async Task<IActionResult> UploadMedia(int id, IFormFile file)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        if (file is null || file.Length == 0)
+        {
+            TempData["ErrorMessage"] = "Lütfen bir görsel dosyası seç.";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        var isAdminOrModerator =
+            User.IsInRole(Varify.Domain.Constants.RoleNames.Admin) ||
+            User.IsInRole(Varify.Domain.Constants.RoleNames.Moderator);
+
+        var result = await _mediaService.UploadIncidentMediaAsync(
+            id,
+            file,
+            userId,
+            isAdminOrModerator);
+
+        if (!result.Success)
+        {
+            TempData["ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        TempData["SuccessMessage"] = "Görsel başarıyla yüklendi.";
+
+        return RedirectToAction(nameof(Detail), new { id });
+    }
+
+    [Authorize]
+    [HttpPost("/incidents/{id:int}/comments/create")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateComment(
+        int id,
+        [FromForm] string content)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            TempData["ErrorMessage"] = "Yorum içeriği boş olamaz.";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        var result = await _commentService.CreateAsync(
+            id,
+            new CommentCreateDto
+            {
+                Content = content
+            },
+            userId);
+
+        if (!result.Success)
+        {
+            TempData["ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        TempData["SuccessMessage"] = "Yorum eklendi.";
+
+        return RedirectToAction(nameof(Detail), new { id });
+    }
+
+    [Authorize]
+    [HttpPost("/comments/{commentId:int}/replies/create")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateReply(
+        int commentId,
+        [FromForm] int incidentId,
+        [FromForm] string content)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            TempData["ErrorMessage"] = "Cevap içeriği boş olamaz.";
+            return RedirectToAction(nameof(Detail), new { id = incidentId });
+        }
+
+        var result = await _commentService.ReplyAsync(
+            commentId,
+            new CommentCreateDto
+            {
+                Content = content
+            },
+            userId);
+
+        if (!result.Success)
+        {
+            TempData["ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Detail), new { id = incidentId });
+        }
+
+        TempData["SuccessMessage"] = "Cevap eklendi.";
+
+        return RedirectToAction(nameof(Detail), new { id = incidentId });
+    }
+
+    [Authorize]
+    [HttpPost("/incidents/{id:int}/votes")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Vote(
+        int id,
+        [FromForm] VoteType voteType)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _voteService.VoteAsync(
+            id,
+            new VoteCreateDto
+            {
+                VoteType = voteType
+            },
+            userId);
+
+        if (!result.Success)
+        {
+            TempData["ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        TempData["SuccessMessage"] = "Oyun kaydedildi.";
+
+        return RedirectToAction(nameof(Detail), new { id });
+    }
+
+    private async Task FillMatchTitleAsync(IncidentCreateViewModel model)
+    {
+        var matchResult = await _matchService.GetByIdAsync(model.MatchId);
+
+        if (matchResult.Success && matchResult.Data is not null)
+        {
+            model.MatchTitle = $"{matchResult.Data.HomeTeamName} - {matchResult.Data.AwayTeamName}";
+        }
+    }
+
+    private static IncidentCommentViewModel MapComment(CommentDto comment)
+    {
+        return new IncidentCommentViewModel
+        {
+            Id = comment.Id,
+            UserId = comment.UserId,
+            DisplayName = comment.DisplayName,
+            ParentCommentId = comment.ParentCommentId,
+            Content = comment.Content,
+            LikeCount = comment.LikeCount,
+            CreatedAt = comment.CreatedAt,
+            Replies = comment.Replies.Select(MapComment).ToList()
+        };
+    }
+
+    private void AddErrorsToModelState(List<string> errors, string fallbackMessage)
+    {
+        if (errors.Any())
+        {
+            foreach (var error in errors)
+            {
+                ModelState.AddModelError(string.Empty, error);
+            }
+
+            return;
+        }
+
+        ModelState.AddModelError(string.Empty, fallbackMessage);
+    }
+}

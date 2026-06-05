@@ -1,0 +1,12 @@
+using Microsoft.AspNetCore.Http;
+using Varify.Application.Common;
+using Varify.Application.DTOs.Media;
+
+namespace Varify.Application.Abstractions.Services;
+
+public interface IFileStorageService
+{
+    Task<Result<FileUploadResultDto>> UploadIncidentImageAsync(
+        IFormFile file,
+        int incidentId);
+}

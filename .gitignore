@@ -60,7 +60,5 @@ publish/
 out/
 
 # Local development settings - do not commit secrets
-src/ZinkFutbol.Web/appsettings.Development.json
-src/ZinkFutbol.Web/appsettings.Local.json
 src/Varify.Web/appsettings.Development.json
 src/Varify.Web/appsettings.Local.json

@@ -1,0 +1,89 @@
+@model Varify.Web.ViewModels.Admin.AdminTeamFormViewModel
+
+@{
+    ViewData["Title"] = "Takım Düzenle";
+}
+
+<div class="zf-container">
+    <section class="zf-auth-shell">
+        <div class="zf-auth-card zf-admin-match-create-card">
+            <div class="zf-eyebrow">Admin Panel</div>
+
+            <h1 class="zf-auth-title">Takım düzenle</h1>
+
+            <p class="zf-auth-subtitle">
+                Takım adını, kısa adını, logosunu ve renk bilgilerini güncelle.
+            </p>
+
+            <form action="/admin/teams/@Model.Id/edit"
+                  method="post"
+                  class="zf-form">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="zf-validation-summary"></div>
+
+                <input asp-for="Id" type="hidden" />
+
+                <div class="zf-form-grid">
+                    <div class="zf-form-group">
+                        <label asp-for="Name">Takım adı</label>
+                        <input asp-for="Name"
+                               class="zf-input" />
+                        <span asp-validation-for="Name" class="zf-field-error"></span>
+                    </div>
+
+                    <div class="zf-form-group">
+                        <label asp-for="ShortName">Kısa ad</label>
+                        <input asp-for="ShortName"
+                               class="zf-input" />
+                        <span asp-validation-for="ShortName" class="zf-field-error"></span>
+                    </div>
+                </div>
+
+                <div class="zf-form-group">
+                    <label asp-for="LogoUrl">Logo URL</label>
+                    <input asp-for="LogoUrl"
+                           class="zf-input"
+                           placeholder="https://..." />
+                    <span asp-validation-for="LogoUrl" class="zf-field-error"></span>
+                </div>
+
+                <div class="zf-form-grid">
+                    <div class="zf-form-group">
+                        <label asp-for="PrimaryColor">Ana renk</label>
+                        <input asp-for="PrimaryColor"
+                               type="text"
+                               class="zf-input"
+                               placeholder="#A90432" />
+                        <span asp-validation-for="PrimaryColor" class="zf-field-error"></span>
+                    </div>
+
+                    <div class="zf-form-group">
+                        <label asp-for="SecondaryColor">İkincil renk</label>
+                        <input asp-for="SecondaryColor"
+                               type="text"
+                               class="zf-input"
+                               placeholder="#FDB912" />
+                        <span asp-validation-for="SecondaryColor" class="zf-field-error"></span>
+                    </div>
+                </div>
+
+                <div class="zf-form-group">
+                    <label asp-for="Slug">Slug</label>
+                    <input asp-for="Slug"
+                           class="zf-input" />
+                    <span asp-validation-for="Slug" class="zf-field-error"></span>
+                </div>
+
+                <button type="submit" class="zf-btn zf-btn-primary zf-auth-submit">
+                    Takımı güncelle
+                </button>
+            </form>
+
+            <p class="zf-auth-switch">
+                <a href="/admin/teams">Takım yönetimine dön</a>
+            </p>
+        </div>
+    </section>
+</div>

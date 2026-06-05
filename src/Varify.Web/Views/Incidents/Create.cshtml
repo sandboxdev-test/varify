@@ -1,0 +1,114 @@
+@model Varify.Web.ViewModels.Incidents.IncidentCreateViewModel
+@using Varify.Web.Helpers
+
+@{
+    ViewData["Title"] = "Pozisyon Ekle";
+}
+
+<div class="zf-container">
+    <section class="zf-auth-shell">
+        <div class="zf-auth-card zf-incident-create-card">
+            <div class="zf-eyebrow">Tartışmalı pozisyon</div>
+
+            <h1 class="zf-auth-title">Pozisyon ekle</h1>
+
+            <p class="zf-auth-subtitle">
+                @Model.MatchTitle maçı için tartışmalı hakem veya VAR pozisyonu ekle.
+                Eklenen pozisyon admin/moderatör onayından sonra herkese açık listede görünür.
+            </p>
+
+            <form asp-action="Create"
+                  asp-controller="Incidents"
+                  asp-route-matchId="@Model.MatchId"
+                  method="post"
+                  class="zf-form">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="zf-validation-summary"></div>
+
+                <input asp-for="MatchId" type="hidden" />
+                <input asp-for="MatchTitle" type="hidden" />
+
+                <div class="zf-form-grid">
+                    <div class="zf-form-group">
+                        <label asp-for="Minute">Dakika</label>
+                        <input asp-for="Minute"
+                               type="number"
+                               class="zf-input"
+                               min="1"
+                               max="130"
+                               placeholder="Örn: 67" />
+                        <span asp-validation-for="Minute" class="zf-field-error"></span>
+                    </div>
+
+                    <div class="zf-form-group">
+                        <label asp-for="ExtraMinute">Uzatma dakikası</label>
+                        <input asp-for="ExtraMinute"
+                               type="number"
+                               class="zf-input"
+                               min="1"
+                               max="30"
+                               placeholder="Örn: 3" />
+                        <span asp-validation-for="ExtraMinute" class="zf-field-error"></span>
+                    </div>
+                </div>
+
+                <div class="zf-form-group">
+                    <label asp-for="IncidentType">Pozisyon türü</label>
+                    <select asp-for="IncidentType"
+                            asp-items="TurkishTextHelper.IncidentTypeOptions(Model.IncidentType)"
+                            class="zf-input">
+                    </select>
+                    <span asp-validation-for="IncidentType" class="zf-field-error"></span>
+                </div>
+
+                <div class="zf-form-group">
+                    <label asp-for="Title">Başlık</label>
+                    <input asp-for="Title"
+                           class="zf-input"
+                           placeholder="Örn: Ceza sahasında elle oynama iddiası" />
+                    <span asp-validation-for="Title" class="zf-field-error"></span>
+                </div>
+
+                <div class="zf-form-group">
+                    <label asp-for="Description">Açıklama</label>
+                    <textarea asp-for="Description"
+                              class="zf-input zf-textarea"
+                              rows="6"
+                              maxlength="2000"
+                              placeholder="Pozisyonu tarafsız ve anlaşılır şekilde açıkla."></textarea>
+                    <span asp-validation-for="Description" class="zf-field-error"></span>
+                </div>
+
+                <div class="zf-form-grid">
+                    <div class="zf-form-group">
+                        <label asp-for="RefereeDecision">Hakem kararı</label>
+                        <select asp-for="RefereeDecision"
+                                asp-items="TurkishTextHelper.RefereeDecisionOptions(Model.RefereeDecision)"
+                                class="zf-input">
+                        </select>
+                        <span asp-validation-for="RefereeDecision" class="zf-field-error"></span>
+                    </div>
+
+                    <div class="zf-form-group">
+                        <label asp-for="VarDecision">VAR kararı</label>
+                        <select asp-for="VarDecision"
+                                asp-items="TurkishTextHelper.VarDecisionOptions(Model.VarDecision)"
+                                class="zf-input">
+                        </select>
+                        <span asp-validation-for="VarDecision" class="zf-field-error"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="zf-btn zf-btn-primary zf-auth-submit">
+                    Pozisyonu gönder
+                </button>
+            </form>
+
+            <p class="zf-auth-switch">
+                <a href="/matches/@Model.MatchId">Maç detayına dön</a>
+            </p>
+        </div>
+    </section>
+</div>

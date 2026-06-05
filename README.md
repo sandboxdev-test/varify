@@ -95,11 +95,11 @@ Mimari:
 Genel klasör yapısı:
 
 ```text
-ZinkFutbol
+Varify
 ├── src
-│   ├── ZinkFutbol.Domain
-│   ├── ZinkFutbol.Application
-│   ├── ZinkFutbol.Infrastructure
-│   └── ZinkFutbol.Web
+│   ├── Varify.Domain
+│   ├── Varify.Application
+│   ├── Varify.Infrastructure
+│   └── Varify.Web
 
 Development ortamı için `appsettings.Development.example.json` dosyasını kopyalayıp `appsettings.Development.json` olarak yeniden adlandırın ve kendi PostgreSQL bilgilerinizi girin.
