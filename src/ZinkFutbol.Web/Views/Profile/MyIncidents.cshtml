@@ -1,0 +1,77 @@
+@model ZinkFutbol.Web.ViewModels.Profile.MyIncidentsViewModel
+@using ZinkFutbol.Web.Helpers
+
+@{
+    ViewData["Title"] = "Pozisyonlarım";
+}
+
+<div class="zf-container">
+    <section class="zf-section-header">
+        <div>
+            <h1 class="zf-section-title">Pozisyonlarım</h1>
+            <p class="zf-section-subtitle">
+                Eklediğin tartışmalı pozisyonları ve moderasyon durumlarını buradan takip edebilirsin.
+            </p>
+        </div>
+
+        <span class="zf-badge zf-badge-green">
+            @Model.Incidents.Count pozisyon
+        </span>
+    </section>
+
+    <div class="zf-feed">
+        @if (!Model.Incidents.Any())
+        {
+            <article class="zf-card">
+                <h3 class="zf-incident-title">Henüz pozisyon eklemedin.</h3>
+                <p class="zf-incident-desc">
+                    Bir maç detayına giderek ilk tartışmalı pozisyonunu ekleyebilirsin.
+                </p>
+
+                <div class="zf-card-footer">
+                    <a class="zf-btn zf-btn-primary" href="/matches">
+                        Maçlara git
+                    </a>
+                </div>
+            </article>
+        }
+        else
+        {
+            foreach (var incident in Model.Incidents)
+            {
+                <article class="zf-card zf-incident-card">
+                    <div class="zf-incident-top">
+                        <span class="zf-badge @TurkishTextHelper.StatusBadgeClass(incident.Status)">
+                            @TurkishTextHelper.IncidentStatus(incident.Status)
+                        </span>
+
+                        <span class="zf-badge zf-badge-green">
+                            @incident.Minute@(incident.ExtraMinute.HasValue ? $"+{incident.ExtraMinute}" : "")'
+                            @TurkishTextHelper.IncidentType(incident.IncidentType)
+                        </span>
+                    </div>
+
+                    <h3 class="zf-incident-title">
+                        <a href="/incidents/@incident.Id">
+                            @incident.Title
+                        </a>
+                    </h3>
+
+                    <p class="zf-incident-desc">
+                        @incident.MatchTitle
+                    </p>
+
+                    <div class="zf-card-footer">
+                        <span>
+                            @incident.VoteCount oy · @incident.CommentCount yorum · @incident.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                        </span>
+
+                        <a class="zf-badge zf-badge-green" href="/incidents/@incident.Id">
+                            Detay
+                        </a>
+                    </div>
+                </article>
+            }
+        }
+    </div>
+</div>

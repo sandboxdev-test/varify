@@ -1,0 +1,76 @@
+@model ZinkFutbol.Web.ViewModels.Admin.AdminSeasonsViewModel
+
+@{
+    ViewData["Title"] = "Sezon Yönetimi";
+}
+
+<div class="zf-container">
+    <section class="zf-section-header">
+        <div>
+            <h1 class="zf-section-title">Sezon Yönetimi</h1>
+            <p class="zf-section-subtitle">
+                Liglere bağlı sezonları buradan ekleyebilir ve güncelleyebilirsin.
+            </p>
+        </div>
+
+        <div class="zf-section-actions">
+            <span class="zf-badge zf-badge-green">
+                @Model.Seasons.Count sezon
+            </span>
+
+            <a class="zf-btn zf-btn-primary" href="/admin/seasons/create">
+                Sezon Ekle
+            </a>
+        </div>
+    </section>
+
+    <div class="zf-feed">
+        @if (!Model.Seasons.Any())
+        {
+            <article class="zf-card">
+                <h3 class="zf-incident-title">Henüz sezon yok.</h3>
+                <p class="zf-incident-desc">
+                    İlk sezonu eklemek için Sezon Ekle butonunu kullan.
+                </p>
+            </article>
+        }
+        else
+        {
+            foreach (var season in Model.Seasons)
+            {
+                <article class="zf-card zf-admin-incident-card">
+                    <div class="zf-incident-top">
+                        @if (season.IsActive)
+                        {
+                            <span class="zf-badge zf-badge-green">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="zf-badge zf-badge-yellow">Pasif</span>
+                        }
+
+                        <span class="zf-badge zf-badge-green">
+                            @season.LeagueName
+                        </span>
+                    </div>
+
+                    <h3 class="zf-incident-title">
+                        @season.Name
+                    </h3>
+
+                    <p class="zf-incident-desc">
+                        @season.StartDate.ToString("dd.MM.yyyy") - @season.EndDate.ToString("dd.MM.yyyy")
+                    </p>
+
+                    <div class="zf-card-footer">
+                        <span>Sezon kaydı</span>
+
+                        <a class="zf-badge zf-badge-green" href="/admin/seasons/@season.Id/edit">
+                            Düzenle
+                        </a>
+                    </div>
+                </article>
+            }
+        }
+    </div>
+</div>

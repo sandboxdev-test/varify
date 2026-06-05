@@ -1,0 +1,100 @@
+@model ZinkFutbol.Web.ViewModels.Admin.AdminLeaguesViewModel
+
+@{
+    ViewData["Title"] = "Lig Yönetimi";
+}
+
+<div class="zf-container">
+    <section class="zf-section-header">
+        <div>
+            <h1 class="zf-section-title">Lig Yönetimi</h1>
+            <p class="zf-section-subtitle">
+                Platformda kullanılacak futbol liglerini buradan ekleyebilir ve güncelleyebilirsin.
+            </p>
+        </div>
+
+        <div class="zf-section-actions">
+            <span class="zf-badge zf-badge-green">
+                @Model.Leagues.Count lig
+            </span>
+
+            <a class="zf-btn zf-btn-primary" href="/admin/leagues/create">
+                Lig Ekle
+            </a>
+        </div>
+    </section>
+
+    @if (!Model.Leagues.Any())
+    {
+        <article class="zf-card">
+            <h3 class="zf-incident-title">Henüz lig yok.</h3>
+            <p class="zf-incident-desc">
+                İlk ligi eklemek için Lig Ekle butonunu kullan.
+            </p>
+        </article>
+    }
+    else
+    {
+        <div class="zf-team-grid">
+            @foreach (var league in Model.Leagues)
+            {
+                <article class="zf-card zf-team-card">
+                    <div class="zf-team-card-header">
+                        @if (!string.IsNullOrWhiteSpace(league.LogoUrl))
+                        {
+                            <img src="@league.LogoUrl"
+                                 alt="@league.Name"
+                                 class="zf-team-card-logo" />
+                        }
+                        else
+                        {
+                            <div class="zf-team-card-logo zf-team-card-logo-placeholder">
+                                @GetInitials(league.Name)
+                            </div>
+                        }
+
+                        <div>
+                            <h2 class="zf-team-card-title">@league.Name</h2>
+                            <p class="zf-team-card-subtitle">@league.Country</p>
+                        </div>
+                    </div>
+
+                    <div class="zf-team-color-row">
+                        <span class="zf-team-slug">
+                            @league.Slug
+                        </span>
+                    </div>
+
+                    <div class="zf-card-footer">
+                        <span>Lig kaydı</span>
+
+                        <a class="zf-badge zf-badge-green" href="/admin/leagues/@league.Id/edit">
+                            Düzenle
+                        </a>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@functions {
+    private static string GetInitials(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "?";
+        }
+
+        var words = value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        if (words.Length == 1)
+        {
+            return words[0].Length >= 2
+                ? words[0][..2].ToUpperInvariant()
+                : words[0].ToUpperInvariant();
+        }
+
+        return string.Concat(words.Take(2).Select(x => x[0])).ToUpperInvariant();
+    }
+}

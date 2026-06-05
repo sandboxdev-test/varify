@@ -1,0 +1,116 @@
+using Microsoft.EntityFrameworkCore;
+using ZinkFutbol.Application.Abstractions.Services;
+using ZinkFutbol.Application.Common;
+using ZinkFutbol.Application.DTOs.Home;
+using ZinkFutbol.Domain.Enums;
+using ZinkFutbol.Infrastructure.Persistence;
+
+namespace ZinkFutbol.Infrastructure.Services;
+
+public class HomeFeedService : IHomeFeedService
+{
+    private readonly ZinkFutbolDbContext _context;
+
+    public HomeFeedService(ZinkFutbolDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<Result<HomeFeedDto>> GetHomeFeedAsync()
+    {
+        var recentMatches = await _context.Matches
+            .AsNoTracking()
+            .Include(x => x.Season)
+                .ThenInclude(x => x.League)
+            .Include(x => x.HomeTeam)
+            .Include(x => x.AwayTeam)
+            .OrderByDescending(x => x.MatchDate)
+            .Take(5)
+            .Select(x => new HomeFeedMatchDto
+            {
+                Id = x.Id,
+                LeagueName = x.Season.League.Name,
+                HomeTeamName = x.HomeTeam.Name,
+                HomeTeamShortName = x.HomeTeam.ShortName,
+                AwayTeamName = x.AwayTeam.Name,
+                AwayTeamShortName = x.AwayTeam.ShortName,
+                MatchDate = x.MatchDate,
+                HomeScore = x.HomeScore,
+                AwayScore = x.AwayScore,
+                Status = x.Status.ToString()
+            })
+            .ToListAsync();
+
+        var trendIncidentRawData = await _context.MatchIncidents
+            .AsNoTracking()
+            .Include(x => x.Match)
+                .ThenInclude(x => x.HomeTeam)
+            .Include(x => x.Match)
+                .ThenInclude(x => x.AwayTeam)
+            .Where(x =>
+                x.Status == IncidentStatus.Approved &&
+                !x.IsDeleted)
+            .Select(x => new
+            {
+                x.Id,
+                x.MatchId,
+                MatchTitle = x.Match.HomeTeam.Name + " - " + x.Match.AwayTeam.Name,
+                x.Minute,
+                x.ExtraMinute,
+                IncidentType = x.IncidentType.ToString(),
+                x.Title,
+                x.Description,
+                RefereeDecision = x.RefereeDecision.ToString(),
+                VarDecision = x.VarDecision.ToString(),
+                CommentCount = x.Comments.Count(c => !c.IsDeleted),
+                VoteCount = x.Votes.Count,
+                NoVoteCount = x.Votes.Count(v => v.VoteType == VoteType.No),
+                x.CreatedAt
+            })
+            .OrderByDescending(x => x.VoteCount + x.CommentCount)
+            .ThenByDescending(x => x.CreatedAt)
+            .Take(10)
+            .ToListAsync();
+
+        var trendIncidents = trendIncidentRawData
+            .Select(x => new HomeFeedIncidentDto
+            {
+                Id = x.Id,
+                MatchId = x.MatchId,
+                MatchTitle = x.MatchTitle,
+                Minute = x.Minute,
+                ExtraMinute = x.ExtraMinute,
+                IncidentType = x.IncidentType,
+                Title = x.Title,
+                Description = x.Description,
+                RefereeDecision = x.RefereeDecision,
+                VarDecision = x.VarDecision,
+                CommentCount = x.CommentCount,
+                VoteCount = x.VoteCount,
+                NoPercentage = CalculatePercentage(x.NoVoteCount, x.VoteCount)
+            })
+            .ToList();
+
+        var result = new HomeFeedDto
+        {
+            RecentMatches = recentMatches,
+            TrendIncidents = trendIncidents,
+            TotalMatches = await _context.Matches.CountAsync(),
+            TotalIncidents = await _context.MatchIncidents.CountAsync(x => !x.IsDeleted),
+            TotalVotes = await _context.Votes.CountAsync(),
+            TotalComments = await _context.Comments.CountAsync(x => !x.IsDeleted)
+        };
+
+        return Result<HomeFeedDto>.Ok(result);
+    }
+
+    private static double CalculatePercentage(int part, int total)
+    {
+        if (total <= 0)
+        {
+            return 0;
+        }
+
+        return Math.Round((double)part / total * 100, 2);
+    }
+}

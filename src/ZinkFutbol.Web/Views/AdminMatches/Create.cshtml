@@ -1,0 +1,128 @@
+@model ZinkFutbol.Web.ViewModels.Admin.AdminMatchCreateViewModel
+
+@{
+    ViewData["Title"] = "Maç Oluştur";
+}
+
+<div class="zf-container">
+    <section class="zf-auth-shell">
+        <div class="zf-auth-card zf-admin-match-create-card">
+            <div class="zf-eyebrow">Admin Panel</div>
+
+            <h1 class="zf-auth-title">Maç oluştur</h1>
+
+            <p class="zf-auth-subtitle">
+                Platformda tartışmalı pozisyonların bağlanacağı maç kaydını oluştur.
+                Maç verisi referans veri olduğu için sadece admin/moderator tarafından eklenir.
+            </p>
+
+            <form asp-action="Create"
+                  asp-controller="AdminMatches"
+                  method="post"
+                  class="zf-form">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="zf-validation-summary"></div>
+
+                <div class="zf-form-group">
+                    <label asp-for="SeasonId">Sezon</label>
+                    <select asp-for="SeasonId"
+                            asp-items="Model.SeasonOptions"
+                            class="zf-input">
+                        <option value="">Sezon seç</option>
+                    </select>
+                    <span asp-validation-for="SeasonId" class="zf-field-error"></span>
+                </div>
+
+                <div class="zf-form-grid">
+                    <div class="zf-form-group">
+                        <label asp-for="HomeTeamId">Ev sahibi takım</label>
+                        <select asp-for="HomeTeamId"
+                                asp-items="Model.TeamOptions"
+                                class="zf-input">
+                            <option value="">Ev sahibi seç</option>
+                        </select>
+                        <span asp-validation-for="HomeTeamId" class="zf-field-error"></span>
+                    </div>
+
+                    <div class="zf-form-group">
+                        <label asp-for="AwayTeamId">Deplasman takımı</label>
+                        <select asp-for="AwayTeamId"
+                                asp-items="Model.TeamOptions"
+                                class="zf-input">
+                            <option value="">Deplasman seç</option>
+                        </select>
+                        <span asp-validation-for="AwayTeamId" class="zf-field-error"></span>
+                    </div>
+                </div>
+
+                <div class="zf-form-group">
+                    <label asp-for="MatchDate">Maç tarihi</label>
+                    <input asp-for="MatchDate"
+                           type="datetime-local"
+                           class="zf-input" />
+                    <span asp-validation-for="MatchDate" class="zf-field-error"></span>
+                </div>
+
+                <div class="zf-form-grid">
+                    <div class="zf-form-group">
+                        <label asp-for="HomeScore">Ev sahibi skoru</label>
+                        <input asp-for="HomeScore"
+                               type="number"
+                               min="0"
+                               max="99"
+                               class="zf-input"
+                               placeholder="Boş bırakılabilir" />
+                        <span asp-validation-for="HomeScore" class="zf-field-error"></span>
+                    </div>
+
+                    <div class="zf-form-group">
+                        <label asp-for="AwayScore">Deplasman skoru</label>
+                        <input asp-for="AwayScore"
+                               type="number"
+                               min="0"
+                               max="99"
+                               class="zf-input"
+                               placeholder="Boş bırakılabilir" />
+                        <span asp-validation-for="AwayScore" class="zf-field-error"></span>
+                    </div>
+                </div>
+
+                <div class="zf-form-group">
+                    <label asp-for="StadiumName">Stadyum</label>
+                    <input asp-for="StadiumName"
+                           class="zf-input"
+                           placeholder="Örn: RAMS Park" />
+                    <span asp-validation-for="StadiumName" class="zf-field-error"></span>
+                </div>
+
+                <div class="zf-form-grid">
+                    <div class="zf-form-group">
+                        <label asp-for="RefereeName">Hakem</label>
+                        <input asp-for="RefereeName"
+                               class="zf-input"
+                               placeholder="Örn: Halil Umut Meler" />
+                        <span asp-validation-for="RefereeName" class="zf-field-error"></span>
+                    </div>
+
+                    <div class="zf-form-group">
+                        <label asp-for="VarRefereeName">VAR hakemi</label>
+                        <input asp-for="VarRefereeName"
+                               class="zf-input"
+                               placeholder="Örn: VAR hakemi" />
+                        <span asp-validation-for="VarRefereeName" class="zf-field-error"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="zf-btn zf-btn-primary zf-auth-submit">
+                    Maçı oluştur
+                </button>
+            </form>
+
+            <p class="zf-auth-switch">
+                <a href="/matches">Maç listesine dön</a>
+            </p>
+        </div>
+    </section>
+</div>

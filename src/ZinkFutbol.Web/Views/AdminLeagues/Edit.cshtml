@@ -1,0 +1,69 @@
+@model ZinkFutbol.Web.ViewModels.Admin.AdminLeagueFormViewModel
+
+@{
+    ViewData["Title"] = "Lig Düzenle";
+}
+
+<div class="zf-container">
+    <section class="zf-auth-shell">
+        <div class="zf-auth-card zf-admin-match-create-card">
+            <div class="zf-eyebrow">Admin Panel</div>
+
+            <h1 class="zf-auth-title">Lig düzenle</h1>
+
+            <p class="zf-auth-subtitle">
+                Lig adını, ülkesini, logosunu ve slug bilgisini güncelle.
+            </p>
+
+            <form action="/admin/leagues/@Model.Id/edit"
+                  method="post"
+                  class="zf-form">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="zf-validation-summary"></div>
+
+                <input asp-for="Id" type="hidden" />
+
+                <div class="zf-form-grid">
+                    <div class="zf-form-group">
+                        <label asp-for="Name">Lig adı</label>
+                        <input asp-for="Name"
+                               class="zf-input" />
+                        <span asp-validation-for="Name" class="zf-field-error"></span>
+                    </div>
+
+                    <div class="zf-form-group">
+                        <label asp-for="Country">Ülke</label>
+                        <input asp-for="Country"
+                               class="zf-input" />
+                        <span asp-validation-for="Country" class="zf-field-error"></span>
+                    </div>
+                </div>
+
+                <div class="zf-form-group">
+                    <label asp-for="LogoUrl">Logo URL</label>
+                    <input asp-for="LogoUrl"
+                           class="zf-input"
+                           placeholder="https://..." />
+                    <span asp-validation-for="LogoUrl" class="zf-field-error"></span>
+                </div>
+
+                <div class="zf-form-group">
+                    <label asp-for="Slug">Slug</label>
+                    <input asp-for="Slug"
+                           class="zf-input" />
+                    <span asp-validation-for="Slug" class="zf-field-error"></span>
+                </div>
+
+                <button type="submit" class="zf-btn zf-btn-primary zf-auth-submit">
+                    Ligi güncelle
+                </button>
+            </form>
+
+            <p class="zf-auth-switch">
+                <a href="/admin/leagues">Lig yönetimine dön</a>
+            </p>
+        </div>
+    </section>
+</div>

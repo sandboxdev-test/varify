@@ -1,0 +1,346 @@
+@model ZinkFutbol.Web.ViewModels.Incidents.IncidentDetailPageViewModel
+@using ZinkFutbol.Domain.Enums
+@using ZinkFutbol.Web.Helpers
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="zf-container">
+    <section class="zf-hero-card zf-incident-detail-hero">
+        <div class="zf-incident-detail-top">
+            <div>
+                <div class="zf-eyebrow">
+                    @Model.LeagueName · @Model.SeasonName
+                </div>
+
+                <h1 class="zf-incident-detail-title">
+                    @Model.Title
+                </h1>
+
+                <p class="zf-incident-detail-match">
+                    <a href="/matches/@Model.MatchId">@Model.MatchTitle</a>
+                    · @Model.Minute@(Model.ExtraMinute.HasValue ? $"+{Model.ExtraMinute}" : "")'
+                    · @TurkishTextHelper.IncidentType(Model.IncidentType)
+                </p>
+            </div>
+
+            <span class="zf-badge @TurkishTextHelper.StatusBadgeClass(Model.Status)">
+                @TurkishTextHelper.IncidentStatus(Model.Status)
+            </span>
+        </div>
+
+        <p class="zf-incident-detail-description">
+            @Model.Description
+        </p>
+
+        <div class="zf-decision-grid">
+            <div class="zf-decision-card">
+                <span>Hakem Kararı</span>
+                <strong>@TurkishTextHelper.RefereeDecision(Model.RefereeDecision)</strong>
+            </div>
+
+            <div class="zf-decision-card">
+                <span>VAR Kararı</span>
+                <strong>@TurkishTextHelper.VarDecision(Model.VarDecision)</strong>
+            </div>
+
+            <div class="zf-decision-card">
+                <span>Oluşturulma Tarihi</span>
+                <strong>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</strong>
+            </div>
+        </div>
+    </section>
+
+    <div class="zf-layout">
+        <main>
+            <section class="zf-card zf-vote-panel">
+                <div class="zf-section-header">
+                    <div>
+                        <h2 class="zf-section-title">Hakem kararı doğru mu?</h2>
+                        <p class="zf-section-subtitle">
+                            Topluluğun bu pozisyona verdiği oy dağılımı.
+                        </p>
+                    </div>
+                </div>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="zf-vote-actions">
+                        <form action="/incidents/@Model.Id/votes"
+                              method="post"
+                              class="zf-vote-form">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden" name="voteType" value="@VoteType.Yes" />
+
+                            <button type="submit"
+                                    class="zf-btn @(Model.VoteSummary?.CurrentUserVote == VoteType.Yes.ToString() ? "zf-btn-primary" : "zf-btn-ghost")">
+                                Evet, doğru
+                            </button>
+                        </form>
+
+                        <form action="/incidents/@Model.Id/votes"
+                              method="post"
+                              class="zf-vote-form">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden" name="voteType" value="@VoteType.No" />
+
+                            <button type="submit"
+                                    class="zf-btn @(Model.VoteSummary?.CurrentUserVote == VoteType.No.ToString() ? "zf-btn-primary" : "zf-btn-ghost")">
+                                Hayır, yanlış
+                            </button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <p class="zf-incident-desc">
+                        Oy vermek için <a href="/auth/login">giriş yapmalısın</a>.
+                    </p>
+                }
+
+                @if (Model.VoteSummary is null || Model.VoteSummary.TotalVotes == 0)
+                {
+                    <p class="zf-incident-desc">Henüz oy verilmedi.</p>
+                }
+                else
+                {
+                    <div class="zf-vote-bars">
+                        <div>
+                            <div class="zf-vote-row">
+                                <span>Evet</span>
+                                <strong>@Model.VoteSummary.YesPercentage%</strong>
+                            </div>
+
+                            <div class="zf-progress">
+                                <div class="zf-progress-fill zf-progress-yes"
+                                     style="width:@Model.VoteSummary.YesPercentage%">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="zf-vote-row">
+                                <span>Hayır</span>
+                                <strong>@Model.VoteSummary.NoPercentage%</strong>
+                            </div>
+
+                            <div class="zf-progress">
+                                <div class="zf-progress-fill zf-progress-no"
+                                     style="width:@Model.VoteSummary.NoPercentage%">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="zf-card-footer">
+                        <span>@Model.VoteSummary.TotalVotes toplam oy</span>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.VoteSummary.CurrentUserVote))
+                        {
+                            <span>Senin oyun: @TurkishTextHelper.VoteType(Model.VoteSummary.CurrentUserVote)</span>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="zf-section-header zf-comments-header">
+                <div>
+                    <h2 class="zf-section-title">Yorumlar</h2>
+                    <p class="zf-section-subtitle">
+                        Taraftarların pozisyon hakkındaki görüşleri.
+                    </p>
+                </div>
+            </section>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <section class="zf-card zf-comment-form-card">
+                    <form action="/incidents/@Model.Id/comments/create"
+                          method="post"
+                          class="zf-form">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="zf-form-group">
+                            <label for="commentContent">Yorum yaz</label>
+
+                            <textarea id="commentContent"
+                                      name="content"
+                                      class="zf-input zf-textarea"
+                                      rows="4"
+                                      maxlength="1000"
+                                      placeholder="Pozisyon hakkındaki görüşünü yaz..."></textarea>
+                        </div>
+
+                        <button type="submit" class="zf-btn zf-btn-primary">
+                            Yorumu gönder
+                        </button>
+                    </form>
+                </section>
+            }
+            else
+            {
+                <section class="zf-card">
+                    <p class="zf-incident-desc">
+                        Yorum yazmak için <a href="/auth/login">giriş yapmalısın</a>.
+                    </p>
+                </section>
+            }
+
+            <div class="zf-feed">
+                @if (!Model.Comments.Any())
+                {
+                    <article class="zf-card">
+                        <h3 class="zf-incident-title">Henüz yorum yok.</h3>
+                        <p class="zf-incident-desc">
+                            İlk yorumu yazan sen olabilirsin.
+                        </p>
+                    </article>
+                }
+                else
+                {
+                    foreach (var comment in Model.Comments)
+                    {
+                        <article class="zf-card zf-comment-card">
+                            <div class="zf-comment-header">
+                                <strong>@(comment.DisplayName ?? "Kullanıcı")</strong>
+                                <span>@comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                            </div>
+
+                            <p>@comment.Content</p>
+
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <form action="/comments/@comment.Id/replies/create"
+                                      method="post"
+                                      class="zf-reply-form">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden" name="incidentId" value="@Model.Id" />
+
+                                    <input name="content"
+                                           class="zf-input"
+                                           maxlength="1000"
+                                           placeholder="Cevap yaz..." />
+
+                                    <button type="submit" class="zf-btn zf-btn-ghost">
+                                        Cevapla
+                                    </button>
+                                </form>
+                            }
+
+                            @if (comment.Replies.Any())
+                            {
+                                <div class="zf-replies">
+                                    @foreach (var reply in comment.Replies)
+                                    {
+                                        <div class="zf-reply">
+                                            <div class="zf-comment-header">
+                                                <strong>@(reply.DisplayName ?? "Kullanıcı")</strong>
+                                                <span>@reply.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                                            </div>
+
+                                            <p>@reply.Content</p>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </article>
+                    }
+                }
+            </div>
+        </main>
+
+        <aside class="zf-sidebar">
+            <section class="zf-card">
+                <h3 class="zf-panel-title">Medya</h3>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form action="/incidents/@Model.Id/media/upload"
+                          method="post"
+                          enctype="multipart/form-data"
+                          class="zf-upload-form">
+
+                        @Html.AntiForgeryToken()
+
+                        <label class="zf-upload-label" for="file">
+                            Görsel yükle
+                        </label>
+
+                        <input id="file"
+                               name="file"
+                               type="file"
+                               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                               class="zf-input" />
+
+                        <button type="submit" class="zf-btn zf-btn-primary zf-upload-button">
+                            Yükle
+                        </button>
+
+                        <p class="zf-upload-hint">
+                            Desteklenen formatlar: jpg, jpeg, png, webp. Maksimum 5 MB.
+                        </p>
+                    </form>
+                }
+                else
+                {
+                    <p class="zf-incident-desc">
+                        Görsel yüklemek için giriş yapmalısın.
+                    </p>
+                }
+
+                @if (!Model.MediaFiles.Any())
+                {
+                    <p class="zf-incident-desc zf-media-empty">
+                        Bu pozisyon için henüz görsel yüklenmedi.
+                    </p>
+                }
+                else
+                {
+                    <div class="zf-media-grid">
+                        @foreach (var media in Model.MediaFiles)
+                        {
+                            <a href="@media.FileUrl" target="_blank" class="zf-media-item">
+                                <img src="@media.FileUrl" alt="@media.OriginalFileName" />
+                            </a>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="zf-card">
+                <h3 class="zf-panel-title">Pozisyon Bilgisi</h3>
+
+                <div class="zf-mini-list">
+                    <div class="zf-mini-item">
+                        <div class="zf-mini-title">
+                            @TurkishTextHelper.IncidentType(Model.IncidentType)
+                        </div>
+                        <div class="zf-mini-meta">Pozisyon türü</div>
+                    </div>
+
+                    <div class="zf-mini-item">
+                        <div class="zf-mini-title">
+                            @Model.Minute@(Model.ExtraMinute.HasValue ? $"+{Model.ExtraMinute}" : "")'
+                        </div>
+                        <div class="zf-mini-meta">Dakika</div>
+                    </div>
+
+                    <div class="zf-mini-item">
+                        <div class="zf-mini-title">
+                            @TurkishTextHelper.IncidentStatus(Model.Status)
+                        </div>
+                        <div class="zf-mini-meta">Moderasyon durumu</div>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>

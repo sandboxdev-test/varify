@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ZinkFutbol.Application/ZinkFutbol.Application.csproj" />
+    <Project Path="src/ZinkFutbol.Domain/ZinkFutbol.Domain.csproj" />
+    <Project Path="src/ZinkFutbol.Infrastructure/ZinkFutbol.Infrastructure.csproj" />
+    <Project Path="src/ZinkFutbol.Web/ZinkFutbol.Web.csproj" />
+  </Folder>
+</Solution>

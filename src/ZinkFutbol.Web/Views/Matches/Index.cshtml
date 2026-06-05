@@ -1,0 +1,91 @@
+@model ZinkFutbol.Web.ViewModels.Matches.MatchListPageViewModel
+@using ZinkFutbol.Web.Helpers
+
+@{
+    ViewData["Title"] = "Maçlar";
+}
+
+<div class="zf-container">
+    <section class="zf-section-header">
+        <div>
+            <h1 class="zf-section-title">Maçlar</h1>
+            <p class="zf-section-subtitle">
+                Türkiye futbol liglerindeki maçları ve tartışmalı pozisyon akışını takip et.
+            </p>
+        </div>
+    </section>
+
+    <div class="zf-feed">
+        @if (!Model.Matches.Any())
+        {
+            <article class="zf-card">
+                <h3 class="zf-incident-title">Henüz maç eklenmedi.</h3>
+                <p class="zf-incident-desc">
+                    Admin veya moderatör maç ekledikçe burada listelenecek.
+                </p>
+            </article>
+        }
+        else
+        {
+            foreach (var match in Model.Matches)
+            {
+                <article class="zf-card">
+                    <div class="zf-match-row">
+                        <div class="zf-teams">
+                            <div class="zf-team">
+                                <span class="zf-team-badge">
+                                    @GetInitials(match.HomeTeamName)
+                                </span>
+                                <span>@match.HomeTeamName</span>
+                            </div>
+
+                            <div class="zf-team">
+                                <span class="zf-team-badge">
+                                    @GetInitials(match.AwayTeamName)
+                                </span>
+                                <span>@match.AwayTeamName</span>
+                            </div>
+                        </div>
+
+                        <div class="zf-score">
+                            <span>@(match.HomeScore?.ToString() ?? "-")</span>
+                            <span>:</span>
+                            <span>@(match.AwayScore?.ToString() ?? "-")</span>
+                        </div>
+                    </div>
+
+                    <div class="zf-card-footer">
+                        <span>
+                            @match.LeagueName · @match.SeasonName · @match.MatchDate.ToString("dd.MM.yyyy HH:mm") · @TurkishTextHelper.MatchStatus(match.Status)
+                        </span>
+
+                        <a class="zf-badge zf-badge-green" href="/matches/@match.Id">
+                            Detay
+                        </a>
+                    </div>
+                </article>
+            }
+        }
+    </div>
+</div>
+
+@functions {
+    private static string GetInitials(string teamName)
+    {
+        if (string.IsNullOrWhiteSpace(teamName))
+        {
+            return "?";
+        }
+
+        var words = teamName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        if (words.Length == 1)
+        {
+            return words[0].Length >= 2
+                ? words[0][..2].ToUpperInvariant()
+                : words[0].ToUpperInvariant();
+        }
+
+        return string.Concat(words.Take(2).Select(x => x[0])).ToUpperInvariant();
+    }
+}

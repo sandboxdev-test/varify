@@ -1,0 +1,158 @@
+@model ZinkFutbol.Web.ViewModels.Matches.MatchDetailPageViewModel
+@using ZinkFutbol.Web.Helpers
+
+@{
+    ViewData["Title"] = $"{Model.HomeTeamName} - {Model.AwayTeamName}";
+}
+
+<div class="zf-container">
+    <section class="zf-hero-card zf-match-detail-hero">
+        <div class="zf-eyebrow">
+            @Model.LeagueName · @Model.SeasonName
+        </div>
+
+        <div class="zf-detail-scoreboard">
+            <div class="zf-detail-team">
+                <div class="zf-detail-team-logo">
+                    @GetInitials(Model.HomeTeamName)
+                </div>
+
+                <h1>@Model.HomeTeamName</h1>
+            </div>
+
+            <div class="zf-detail-score">
+                <span>@(Model.HomeScore?.ToString() ?? "-")</span>
+                <strong>:</strong>
+                <span>@(Model.AwayScore?.ToString() ?? "-")</span>
+            </div>
+
+            <div class="zf-detail-team">
+                <div class="zf-detail-team-logo">
+                    @GetInitials(Model.AwayTeamName)
+                </div>
+
+                <h1>@Model.AwayTeamName</h1>
+            </div>
+        </div>
+
+        <div class="zf-detail-meta">
+            <span>@Model.MatchDate.ToString("dd.MM.yyyy HH:mm")</span>
+            <span>@TurkishTextHelper.MatchStatus(Model.Status)</span>
+
+            @if (!string.IsNullOrWhiteSpace(Model.StadiumName))
+            {
+                <span>Stadyum: @Model.StadiumName</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.RefereeName))
+            {
+                <span>Hakem: @Model.RefereeName</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.VarRefereeName))
+            {
+                <span>VAR Hakemi: @Model.VarRefereeName</span>
+            }
+        </div>
+    </section>
+
+    <section class="zf-section-header zf-match-incidents-header">
+        <div>
+            <h2 class="zf-section-title">Tartışmalı Pozisyonlar</h2>
+            <p class="zf-section-subtitle">
+                Bu maç için onaylanmış hakem ve VAR tartışmaları.
+            </p>
+        </div>
+
+        <div class="zf-section-actions">
+            <span class="zf-badge zf-badge-green">
+                @Model.Incidents.Count pozisyon
+            </span>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="zf-btn zf-btn-primary" href="/matches/@Model.Id/incidents/create">
+                    Pozisyon Ekle
+                </a>
+            }
+            else
+            {
+                <a class="zf-btn zf-btn-ghost" href="/auth/login">
+                    Pozisyon eklemek için giriş yap
+                </a>
+            }
+        </div>
+    </section>
+
+    <div class="zf-feed">
+        @if (!Model.Incidents.Any())
+        {
+            <article class="zf-card">
+                <h3 class="zf-incident-title">Henüz onaylanmış pozisyon yok.</h3>
+                <p class="zf-incident-desc">
+                    Kullanıcılar pozisyon ekledikçe ve admin/moderatör onayladıkça burada görünecek.
+                </p>
+            </article>
+        }
+        else
+        {
+            foreach (var incident in Model.Incidents)
+            {
+                <article class="zf-card zf-incident-card">
+                    <div class="zf-incident-top">
+                        <span class="zf-badge zf-badge-green">
+                            @incident.Minute@(incident.ExtraMinute.HasValue ? $"+{incident.ExtraMinute}" : "")'
+                            @TurkishTextHelper.IncidentType(incident.IncidentType)
+                        </span>
+
+                        <span class="zf-badge zf-badge-yellow">
+                            @TurkishTextHelper.VarDecision(incident.VarDecision)
+                        </span>
+                    </div>
+
+                    <h3 class="zf-incident-title">
+                        <a href="/incidents/@incident.Id">
+                            @incident.Title
+                        </a>
+                    </h3>
+
+                    <p class="zf-incident-desc">
+                        Hakem kararı: @TurkishTextHelper.RefereeDecision(incident.RefereeDecision)
+                        · VAR kararı: @TurkishTextHelper.VarDecision(incident.VarDecision)
+                    </p>
+
+                    <div class="zf-card-footer">
+                        <span>
+                            @incident.VoteCount oy · @incident.CommentCount yorum
+                        </span>
+
+                        <a class="zf-badge zf-badge-green" href="/incidents/@incident.Id">
+                            Pozisyon Detayı
+                        </a>
+                    </div>
+                </article>
+            }
+        }
+    </div>
+</div>
+
+@functions {
+    private static string GetInitials(string teamName)
+    {
+        if (string.IsNullOrWhiteSpace(teamName))
+        {
+            return "?";
+        }
+
+        var words = teamName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        if (words.Length == 1)
+        {
+            return words[0].Length >= 2
+                ? words[0][..2].ToUpperInvariant()
+                : words[0].ToUpperInvariant();
+        }
+
+        return string.Concat(words.Take(2).Select(x => x[0])).ToUpperInvariant();
+    }
+}
