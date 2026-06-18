@@ -1,0 +1,528 @@
+VARify Devam Geliştirme Şablonu
+================================
+
+Bu dosya, VARify projesini GPT Plus üyeliği bittikten sonra Antigravity veya farklı yapay zekâ modelleriyle geliştirmeye devam etmek için hazırlanmıştır.
+
+Proje Özeti
+-----------
+
+Proje adı: VARify
+
+Teknoloji:
+- ASP.NET Core MVC
+- ASP.NET Core Web API
+- Entity Framework Core
+- PostgreSQL
+- ASP.NET Identity
+- JWT Authentication
+- Cookie üzerinden MVC authentication
+- Razor Views
+- Custom CSS
+- Clean Architecture
+
+Proje yapısı:
+- src/Varify.Domain
+- src/Varify.Application
+- src/Varify.Infrastructure
+- src/Varify.Web
+
+Mevcut özellikler:
+- Kullanıcı kayıt/giriş
+- Profil ve favori takım seçimi
+- Takım yönetimi
+- Lig yönetimi
+- Sezon yönetimi
+- Maç oluşturma
+- Maç listeleme
+- Maç detay
+- Tartışmalı pozisyon ekleme
+- Medya yükleme
+- Oy verme
+- Yorum ve cevap yazma
+- Admin/moderatör pozisyon onay/red
+- Türkçe UI
+- README.md
+- TEST_SCENARIOS.md
+- GitHub repo düzeni
+- VARify marka adı
+- VARIFY_AUTH_TOKEN cookie adı
+
+Genel Kod Yazdırma Promptu
+--------------------------
+
+Ben VARify adlı bir ASP.NET Core projesi geliştiriyorum.
+
+Proje yapısı:
+- src/Varify.Domain
+- src/Varify.Application
+- src/Varify.Infrastructure
+- src/Varify.Web
+
+Teknolojiler:
+- ASP.NET Core MVC
+- ASP.NET Core Web API
+- Entity Framework Core
+- PostgreSQL
+- ASP.NET Identity
+- JWT Authentication
+- Cookie üzerinden MVC authentication
+- Clean Architecture
+- Razor Views
+- Custom CSS
+
+Mevcut özellikler:
+- Kullanıcı kayıt/giriş
+- Profil ve favori takım seçimi
+- Takım yönetimi
+- Lig yönetimi
+- Sezon yönetimi
+- Maç oluşturma
+- Maç listeleme
+- Maç detay
+- Tartışmalı pozisyon ekleme
+- Medya yükleme
+- Oy verme
+- Yorum ve cevap yazma
+- Admin/moderatör pozisyon onay/red
+- Türkçe UI
+- README.md
+- TEST_SCENARIOS.md
+
+Kod verirken lütfen:
+- Mevcut mimariye uygun ilerle.
+- Domain / Application / Infrastructure / Web ayrımını bozma.
+- Gerekirse DTO, Service Interface, Service Implementation, Controller, ViewModel ve Razor View dosyalarını ayrı ayrı ver.
+- Bana parça parça değil, değişmesi gereken dosyaların tam halini ver.
+- Build hatası çıkarmayacak şekilde using ve namespace bilgilerini eksiksiz yaz.
+- Kullanıcıya görünen tüm metinleri Türkçe yap.
+- Admin işlemlerinde [Authorize(Roles = "...")] kontrolünü unutma.
+- Yeni özellik eklerken TEST_SCENARIOS.md için test maddesi de öner.
+
+Geliştirme Öncelik Sırası
+-------------------------
+
+1. Admin Dashboard
+2. Pozisyon Arama / Filtreleme
+3. Maç Arama / Filtreleme
+4. Kullanıcı Profil Sayfası Geliştirme
+5. Yorum Silme / Düzenleme
+6. Admin Yorum Moderasyonu
+7. Report / Şikayet Sistemi
+8. Bildirim Sistemi
+9. SignalR ile Canlı Yorum / Oy Güncelleme
+10. Deployment Hazırlığı
+
+1) Admin Dashboard Promptu
+-------------------------
+
+VARify projemde Admin Dashboard özelliği eklemek istiyorum.
+
+Yeni sayfa:
+- /admin/dashboard
+
+Bu sayfada admin/moderatör şu bilgileri görsün:
+- Toplam kullanıcı sayısı
+- Toplam takım sayısı
+- Toplam lig sayısı
+- Toplam sezon sayısı
+- Toplam maç sayısı
+- Toplam tartışmalı pozisyon sayısı
+- Onay bekleyen pozisyon sayısı
+- Onaylanan pozisyon sayısı
+- Reddedilen pozisyon sayısı
+- Toplam yorum sayısı
+- Toplam oy sayısı
+- Son eklenen 5 pozisyon
+- Son eklenen 5 maç
+
+Mimariye uygun şekilde ilerle:
+- Application katmanına AdminDashboard DTO ekle.
+- Application katmanına IAdminDashboardService ekle.
+- Infrastructure katmanında AdminDashboardService implementasyonu yap.
+- DependencyInjection içine servisi ekle.
+- Web katmanında AdminDashboardController oluştur.
+- ViewModels/Admin altında gerekli ViewModel dosyalarını oluştur.
+- Views/AdminDashboard/Index.cshtml dosyasını oluştur.
+- _Layout.cshtml içine admin menüsüne "Dashboard" linki ekle.
+
+Bana değişmesi gereken tüm dosyaların tam kodunu ver.
+Tüm UI metinleri Türkçe olsun.
+
+2) Pozisyon Arama / Filtreleme Promptu
+--------------------------------------
+
+VARify projemde tartışmalı pozisyonlar için arama ve filtreleme özelliği eklemek istiyorum.
+
+Yeni sayfa:
+- /incidents
+
+Bu sayfada kullanıcılar onaylanmış pozisyonları listeleyebilsin.
+
+Filtreler:
+- Arama kelimesi
+- Lig
+- Sezon
+- Takım
+- Pozisyon türü
+- Hakem kararı
+- VAR kararı
+- Tarih aralığı
+- En yeni / en çok oy / en çok yorum sıralaması
+
+Kurallar:
+- Normal kullanıcı sadece Approved pozisyonları görsün.
+- Admin/Moderator isterse tüm durumları görebilsin.
+- Filtre dropdown metinleri Türkçe olsun.
+- Sayfa responsive olsun.
+- Liste kartları mevcut tasarıma uygun olsun.
+
+Mimariye uygun şekilde:
+- Application DTO oluştur.
+- IMatchIncidentService içine filtreleme metodu ekle.
+- Infrastructure içinde EF Core query yaz.
+- Web tarafında IncidentsController içine Index action ekle.
+- ViewModel oluştur.
+- Views/Incidents/Index.cshtml dosyasını oluştur.
+- Navbar'a "Pozisyonlar" linki ekle.
+
+Bana tüm değişen dosyaların tam kodunu ver.
+
+3) Maç Arama / Filtreleme Promptu
+---------------------------------
+
+VARify projemde maç listeleme sayfasına filtreleme eklemek istiyorum.
+
+Mevcut sayfa:
+- /matches
+
+Eklenecek filtreler:
+- Lig
+- Sezon
+- Takım
+- Maç durumu
+- Tarih aralığı
+- Arama kelimesi
+
+Kurallar:
+- Filtreler GET query string ile çalışsın.
+- Örnek: /matches?leagueId=1&teamId=3&status=Finished
+- Maç durumu Türkçe gösterilsin.
+- Takım ve lig dropdownları servislerden gelsin.
+- Mevcut tasarım bozulmasın.
+
+Mimariye uygun şekilde:
+- Application katmanına MatchFilterDto ekle.
+- IMatchService içine filtreli listeleme metodu ekle.
+- Infrastructure MatchService içinde EF Core query yaz.
+- MatchesController Index action'ını güncelle.
+- MatchListPageViewModel içine filtre alanlarını ekle.
+- Views/Matches/Index.cshtml dosyasını tam güncelle.
+
+Bana tüm değişen dosyaların tam kodunu ver.
+
+4) Kullanıcı Profilini Geliştirme Promptu
+-----------------------------------------
+
+VARify projemde kullanıcı profil sayfasını geliştirmek istiyorum.
+
+Mevcut sayfa:
+- /profile
+
+Eklemek istediğim bilgiler:
+- Kullanıcının eklediği toplam pozisyon sayısı
+- Onaylanan pozisyon sayısı
+- Reddedilen pozisyon sayısı
+- Onay bekleyen pozisyon sayısı
+- Yazdığı yorum sayısı
+- Verdiği oy sayısı
+- Favori takımı
+- Son eklediği 5 pozisyon
+
+Mimariye uygun şekilde:
+- ProfileDto veya yeni ProfileStatsDto oluştur.
+- IProfileService içine istatistikleri getiren metot ekle.
+- ProfileService içinde EF Core sorgularını yaz.
+- ProfileViewModel'i güncelle.
+- Views/Profile/Index.cshtml dosyasını tam güncelle.
+- UI Türkçe olsun.
+
+Bana değişen tüm dosyaların tam kodunu ver.
+
+5) Yorum Silme / Düzenleme Promptu
+----------------------------------
+
+VARify projemde yorum düzenleme ve silme özelliği eklemek istiyorum.
+
+Kurallar:
+- Kullanıcı sadece kendi yorumunu düzenleyebilsin.
+- Kullanıcı sadece kendi yorumunu silebilsin.
+- Admin/Moderator tüm yorumları silebilsin.
+- Silme işlemi hard delete değil soft delete olsun.
+- Silinen yorum kullanıcıya görünmesin.
+- Cevap yorumları için de aynı kurallar geçerli olsun.
+- Boş yorum kaydedilmesin.
+- Maksimum 1000 karakter sınırı korunsun.
+
+Mimariye uygun şekilde:
+- ICommentService içine UpdateAsync ve DeleteAsync metotları ekle.
+- CommentService içinde yetki kontrollerini yap.
+- CommentsController veya IncidentsController tarafında gerekli MVC action'ları ekle.
+- Views/Incidents/Detail.cshtml içinde düzenle/sil butonlarını göster.
+- Sadece yetkili kullanıcıya butonlar görünsün.
+- TempData mesajları Türkçe olsun.
+
+Bana değişmesi gereken dosyaların tam kodunu ver.
+
+6) Admin Yorum Moderasyonu Promptu
+----------------------------------
+
+VARify projemde admin/moderatör için yorum moderasyonu eklemek istiyorum.
+
+Yeni sayfa:
+- /admin/comments
+
+Bu sayfada admin/moderatör:
+- Son yorumları görebilsin.
+- Yorumu yazan kullanıcıyı görebilsin.
+- Yorumun bağlı olduğu pozisyonu görebilsin.
+- Yorumu silebilsin.
+- Pozisyon detayına gidebilsin.
+- Arama yapabilsin.
+
+Kurallar:
+- Sadece Admin ve Moderator erişebilsin.
+- Soft delete yapılsın.
+- Silinen yorum public tarafta görünmesin.
+- UI Türkçe olsun.
+
+Mimariye uygun şekilde:
+- Application DTO oluştur.
+- ICommentService içine admin listeleme metodu ekle.
+- Infrastructure CommentService içinde query yaz.
+- AdminCommentsController oluştur.
+- ViewModels/Admin içinde gerekli ViewModel'leri oluştur.
+- Views/AdminComments/Index.cshtml dosyasını oluştur.
+- _Layout.cshtml admin menüsüne "Yorum Yönetimi" linki ekle.
+
+Tüm dosyaların tam kodunu ver.
+
+7) Report / Şikayet Sistemi Promptu
+-----------------------------------
+
+VARify projemde kullanıcıların pozisyonları veya yorumları şikayet edebileceği Report sistemi eklemek istiyorum.
+
+Özellikler:
+- Kullanıcı bir pozisyonu şikayet edebilsin.
+- Kullanıcı bir yorumu şikayet edebilsin.
+- Şikayet nedeni seçilebilsin.
+- Ek açıklama yazılabilsin.
+- Admin/moderatör şikayetleri /admin/reports sayfasında görebilsin.
+- Admin raporu "İncelendi", "Reddedildi", "İşlem Yapıldı" olarak işaretleyebilsin.
+
+Domain:
+- Report entity oluştur.
+- ReportTargetType enum: Incident, Comment
+- ReportStatus enum: Pending, Reviewed, Rejected, ActionTaken
+- ReportReason enum: Spam, Offensive, HateSpeech, Misinformation, Other
+
+Mimariye uygun şekilde:
+- Domain entity ve enumları ekle.
+- DbContext'e DbSet ekle.
+- EF configuration oluştur.
+- Migration gerektiğini belirt.
+- Application DTO ve service interface oluştur.
+- Infrastructure service implementasyonu yap.
+- Web tarafında kullanıcı report actionları ve admin report controller oluştur.
+- Razor View dosyalarını oluştur.
+- UI Türkçe olsun.
+
+Bana tüm yeni/değişen dosyaların tam kodunu ver.
+
+8) Bildirim Sistemi Promptu
+---------------------------
+
+VARify projemde basit bildirim sistemi eklemek istiyorum.
+
+Bildirim senaryoları:
+- Kullanıcının eklediği pozisyon onaylanınca bildirim oluşsun.
+- Kullanıcının eklediği pozisyon reddedilince bildirim oluşsun.
+- Kullanıcının yorumuna cevap gelince bildirim oluşsun.
+
+Yeni sayfa:
+- /notifications
+
+Navbar'da bildirim sayısı görünsün.
+
+Domain:
+- Notification entity
+- NotificationType enum
+- IsRead alanı
+- CreatedAt
+
+Mimariye uygun şekilde:
+- Domain entity ve enum ekle.
+- DbContext'e DbSet ekle.
+- EF configuration yaz.
+- Migration gerektiğini belirt.
+- Application DTO ve INotificationService oluştur.
+- Infrastructure NotificationService yaz.
+- Pozisyon onay/red ve yorum cevaplama işlemlerinde bildirim oluştur.
+- NotificationsController oluştur.
+- ViewModels/Notifications oluştur.
+- Views/Notifications/Index.cshtml oluştur.
+- Navbar'a Bildirimler linki ekle.
+- UI Türkçe olsun.
+
+Tüm dosyaların tam kodunu ver.
+
+9) SignalR ile Canlı Yorum / Oy Promptu
+---------------------------------------
+
+VARify projemde SignalR ile pozisyon detay sayfasında canlı oy ve yorum güncellemesi eklemek istiyorum.
+
+Amaç:
+- Bir kullanıcı yorum yazınca aynı pozisyon detayını açık tutan diğer kullanıcılarda yorum canlı görünsün.
+- Bir kullanıcı oy verince oy yüzdeleri canlı güncellensin.
+
+Teknoloji:
+- ASP.NET Core SignalR
+
+Kurallar:
+- Mevcut MVC yapısını bozma.
+- SignalR Hub oluştur.
+- Incident detail sayfasında ilgili incidentId grubuna katıl.
+- Yorum oluşturulunca hub üzerinden yayın yap.
+- Oy verilince güncel vote summary yayınla.
+- JS kodunu wwwroot/js içine koy.
+- UI Türkçe kalmalı.
+
+Bana tüm gerekli dosyaların tam kodunu ve Program.cs güncellemesini ver.
+
+10) Deployment Hazırlığı Promptu
+--------------------------------
+
+VARify projemi deployment'a hazırlamak istiyorum.
+
+Yapılacaklar:
+- appsettings.Production.json yapısı
+- Environment variable kullanımı
+- Connection string güvenliği
+- JWT SecretKey güvenliği
+- Serilog production log ayarı
+- Uploads klasörü kontrolü
+- HTTPS ayarı
+- Migration deployment komutları
+- README deployment bölümü
+- Production checklist
+
+Mevcut teknoloji:
+- ASP.NET Core
+- PostgreSQL
+- EF Core
+- Serilog
+- JWT
+
+Bana production hazırlığı için:
+1. Güncellenmesi gereken appsettings örneklerini
+2. Program.cs kontrol listesini
+3. README'ye eklenecek deployment bölümünü
+4. Sunucuda çalıştırma komutlarını
+5. Güvenlik checklist'ini
+hazırla.
+
+Hata Çözme Promptu
+------------------
+
+Aşağıdaki hatayı alıyorum. Projem VARify, ASP.NET Core MVC + Web API + EF Core + PostgreSQL ile Clean Architecture yapısında.
+
+Lütfen hatayı analiz et.
+Bana sadece değişmesi gereken dosyaların tam kodunu ver.
+Parça kod verme.
+Mevcut mimariyi bozma.
+Türkçe UI metinlerini koru.
+Build hatası çıkarmayacak using ve namespace bilgilerini eksiksiz yaz.
+
+Hata:
+[HATA MESAJINI BURAYA YAPIŞTIR]
+
+İlgili dosya:
+[DOSYA İÇERİĞİNİ BURAYA YAPIŞTIR]
+
+Refactor Promptu
+----------------
+
+VARify projemde aşağıdaki dosyayı refactor etmek istiyorum.
+
+Kurallar:
+- Mevcut davranış değişmesin.
+- Clean Architecture yapısını bozma.
+- Gereksiz tekrarları azalt.
+- Okunabilirliği artır.
+- Async/await kullanımını doğru koru.
+- Null kontrolü ve hata mesajlarını iyileştir.
+- Türkçe kullanıcı mesajlarını koru.
+- Bana dosyanın tam güncel halini ver.
+
+Dosya:
+[DOSYA YOLU]
+
+İçerik:
+[DOSYA İÇERİĞİ]
+
+Test Senaryosu Güncelleme Promptu
+---------------------------------
+
+VARify projemde yeni bir özellik ekledim.
+
+Özellik:
+[ÖZELLİĞİ BURAYA YAZ]
+
+Mevcut TEST_SCENARIOS.md dosyam var.
+
+Bana bu özellik için TEST_SCENARIOS.md dosyasına ekleyebileceğim test maddelerini hazırla.
+
+Format:
+- Başlık
+- Adres
+- Test adımları
+- Beklenen sonuç
+- Kontrol sonucu [ ] Başarılı [ ] Başarısız
+
+Metin Türkçe olsun.
+
+GitHub Commit Rutini
+--------------------
+
+Her geliştirme sonrası:
+
+cd C:\Users\berka\source\repos\Varify
+
+dotnet build .\Varify.slnx
+
+git status
+git add .
+git commit -m "Açıklayıcı commit mesajı"
+git push
+
+Örnek commit mesajları:
+- Add admin dashboard
+- Add incident filtering page
+- Add match filtering page
+- Add profile statistics
+- Add comment moderation panel
+- Add report system
+- Add notification system
+- Add SignalR live updates
+- Prepare production configuration
+
+Notlar
+------
+
+- Her büyük özellikten önce git status kontrol et.
+- appsettings.Development.json dosyasını GitHub'a gönderme.
+- Build almadan commit atma.
+- Büyük özellikleri tek tek geliştir.
+- Bir özellik tamamlanmadan diğerine geçme.
+- Her özellik sonrası TEST_SCENARIOS.md dosyasını güncelle.
+- Kullanıcıya görünen metinler Türkçe kalmalı.
+- Admin sayfalarında role kontrolü unutulmamalı.

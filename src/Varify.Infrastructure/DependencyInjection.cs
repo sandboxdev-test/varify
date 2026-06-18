@@ -103,6 +103,7 @@ public static class DependencyInjection
         services.AddScoped<IMatchIncidentService, MatchIncidentService>();
         services.AddScoped<IHomeFeedService, HomeFeedService>();
         services.AddScoped<IProfileService, ProfileService>();
+        services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 
         return services;
     }

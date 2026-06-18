@@ -1,0 +1,275 @@
+@model Varify.Web.ViewModels.Admin.AdminDashboardViewModel
+@using Varify.Web.Helpers
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="zf-container">
+    <section class="zf-section-header">
+        <div>
+            <h1 class="zf-section-title">Admin Dashboard</h1>
+            <p class="zf-section-subtitle">
+                VARify platformunun genel istatistikleri ve son aktiviteleri.
+            </p>
+        </div>
+    </section>
+
+    <!-- Genel İstatistikler -->
+    <div class="zf-dashboard-stats">
+        <div class="zf-stat-card">
+            <span class="zf-stat-icon zf-stat-icon-users">👥</span>
+            <div class="zf-stat-info">
+                <span class="zf-stat-value">@Model.TotalUsers</span>
+                <span class="zf-stat-label">Toplam Kullanıcı</span>
+            </div>
+        </div>
+
+        <div class="zf-stat-card">
+            <span class="zf-stat-icon zf-stat-icon-teams">⚽</span>
+            <div class="zf-stat-info">
+                <span class="zf-stat-value">@Model.TotalTeams</span>
+                <span class="zf-stat-label">Toplam Takım</span>
+            </div>
+        </div>
+
+        <div class="zf-stat-card">
+            <span class="zf-stat-icon zf-stat-icon-leagues">🏆</span>
+            <div class="zf-stat-info">
+                <span class="zf-stat-value">@Model.TotalLeagues</span>
+                <span class="zf-stat-label">Toplam Lig</span>
+            </div>
+        </div>
+
+        <div class="zf-stat-card">
+            <span class="zf-stat-icon zf-stat-icon-seasons">📅</span>
+            <div class="zf-stat-info">
+                <span class="zf-stat-value">@Model.TotalSeasons</span>
+                <span class="zf-stat-label">Toplam Sezon</span>
+            </div>
+        </div>
+
+        <div class="zf-stat-card">
+            <span class="zf-stat-icon zf-stat-icon-matches">🏟️</span>
+            <div class="zf-stat-info">
+                <span class="zf-stat-value">@Model.TotalMatches</span>
+                <span class="zf-stat-label">Toplam Maç</span>
+            </div>
+        </div>
+
+        <div class="zf-stat-card">
+            <span class="zf-stat-icon zf-stat-icon-comments">💬</span>
+            <div class="zf-stat-info">
+                <span class="zf-stat-value">@Model.TotalComments</span>
+                <span class="zf-stat-label">Toplam Yorum</span>
+            </div>
+        </div>
+
+        <div class="zf-stat-card">
+            <span class="zf-stat-icon zf-stat-icon-votes">🗳️</span>
+            <div class="zf-stat-info">
+                <span class="zf-stat-value">@Model.TotalVotes</span>
+                <span class="zf-stat-label">Toplam Oy</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pozisyon İstatistikleri -->
+    <section class="zf-dashboard-section">
+        <h2 class="zf-dashboard-section-title">Pozisyon Durumları</h2>
+
+        <div class="zf-dashboard-incident-stats">
+            <div class="zf-stat-card zf-stat-card-wide">
+                <span class="zf-stat-icon zf-stat-icon-incidents">📋</span>
+                <div class="zf-stat-info">
+                    <span class="zf-stat-value">@Model.TotalIncidents</span>
+                    <span class="zf-stat-label">Toplam Pozisyon</span>
+                </div>
+            </div>
+
+            <div class="zf-stat-card zf-stat-card-pending">
+                <span class="zf-stat-icon">⏳</span>
+                <div class="zf-stat-info">
+                    <span class="zf-stat-value">@Model.PendingIncidents</span>
+                    <span class="zf-stat-label">Onay Bekleyen</span>
+                </div>
+            </div>
+
+            <div class="zf-stat-card zf-stat-card-approved">
+                <span class="zf-stat-icon">✅</span>
+                <div class="zf-stat-info">
+                    <span class="zf-stat-value">@Model.ApprovedIncidents</span>
+                    <span class="zf-stat-label">Onaylanan</span>
+                </div>
+            </div>
+
+            <div class="zf-stat-card zf-stat-card-rejected">
+                <span class="zf-stat-icon">❌</span>
+                <div class="zf-stat-info">
+                    <span class="zf-stat-value">@Model.RejectedIncidents</span>
+                    <span class="zf-stat-label">Reddedilen</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Son Eklenen Pozisyonlar ve Maçlar -->
+    <div class="zf-dashboard-recent-grid">
+        <!-- Son Pozisyonlar -->
+        <section class="zf-dashboard-section">
+            <div class="zf-dashboard-section-header">
+                <h2 class="zf-dashboard-section-title">Son Eklenen Pozisyonlar</h2>
+                <a class="zf-btn zf-btn-ghost zf-btn-sm" href="/admin/incidents/pending">
+                    Tümünü Gör
+                </a>
+            </div>
+
+            <div class="zf-dashboard-list">
+                @if (!Model.RecentIncidents.Any())
+                {
+                    <div class="zf-card">
+                        <p class="zf-incident-desc">Henüz pozisyon eklenmemiş.</p>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var incident in Model.RecentIncidents)
+                    {
+                        <a href="/incidents/@incident.Id" class="zf-dashboard-list-item">
+                            <div class="zf-dashboard-list-item-top">
+                                <span class="zf-badge @TurkishTextHelper.StatusBadgeClass(incident.Status)">
+                                    @TurkishTextHelper.IncidentStatus(incident.Status)
+                                </span>
+                                <span class="zf-dashboard-list-item-date">
+                                    @incident.CreatedAt.ToString("dd.MM.yyyy")
+                                </span>
+                            </div>
+
+                            <h4 class="zf-dashboard-list-item-title">@incident.Title</h4>
+
+                            <div class="zf-dashboard-list-item-meta">
+                                <span>@incident.MatchTitle</span>
+                                <span>
+                                    @incident.Minute@(incident.ExtraMinute.HasValue ? $"+{incident.ExtraMinute}" : "")'
+                                    @TurkishTextHelper.IncidentType(incident.IncidentType)
+                                </span>
+                            </div>
+                        </a>
+                    }
+                }
+            </div>
+        </section>
+
+        <!-- Son Maçlar -->
+        <section class="zf-dashboard-section">
+            <div class="zf-dashboard-section-header">
+                <h2 class="zf-dashboard-section-title">Son Eklenen Maçlar</h2>
+                <a class="zf-btn zf-btn-ghost zf-btn-sm" href="/matches">
+                    Tümünü Gör
+                </a>
+            </div>
+
+            <div class="zf-dashboard-list">
+                @if (!Model.RecentMatches.Any())
+                {
+                    <div class="zf-card">
+                        <p class="zf-incident-desc">Henüz maç eklenmemiş.</p>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var match in Model.RecentMatches)
+                    {
+                        <a href="/matches/@match.Id" class="zf-dashboard-list-item">
+                            <div class="zf-dashboard-list-item-top">
+                                <span class="zf-badge @TurkishTextHelper.StatusBadgeClass(match.Status)">
+                                    @TurkishTextHelper.MatchStatus(match.Status)
+                                </span>
+                                <span class="zf-dashboard-list-item-date">
+                                    @match.MatchDate.ToString("dd.MM.yyyy")
+                                </span>
+                            </div>
+
+                            <div class="zf-dashboard-match-row">
+                                <div class="zf-dashboard-match-team">
+                                    @if (!string.IsNullOrEmpty(match.HomeTeamLogoUrl))
+                                    {
+                                        <img class="zf-dashboard-match-logo" src="@match.HomeTeamLogoUrl" alt="@match.HomeTeamName" />
+                                    }
+                                    else
+                                    {
+                                        <span class="zf-dashboard-match-logo zf-dashboard-match-logo-placeholder">
+                                            @match.HomeTeamName[0]
+                                        </span>
+                                    }
+                                    <span>@match.HomeTeamName</span>
+                                </div>
+
+                                <span class="zf-dashboard-match-score">
+                                    @(match.HomeScore.HasValue ? match.HomeScore.ToString() : "-")
+                                    :
+                                    @(match.AwayScore.HasValue ? match.AwayScore.ToString() : "-")
+                                </span>
+
+                                <div class="zf-dashboard-match-team">
+                                    <span>@match.AwayTeamName</span>
+                                    @if (!string.IsNullOrEmpty(match.AwayTeamLogoUrl))
+                                    {
+                                        <img class="zf-dashboard-match-logo" src="@match.AwayTeamLogoUrl" alt="@match.AwayTeamName" />
+                                    }
+                                    else
+                                    {
+                                        <span class="zf-dashboard-match-logo zf-dashboard-match-logo-placeholder">
+                                            @match.AwayTeamName[0]
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="zf-dashboard-list-item-meta">
+                                <span>@match.LeagueName</span>
+                                <span>@match.SeasonName</span>
+                            </div>
+                        </a>
+                    }
+                }
+            </div>
+        </section>
+    </div>
+
+    <!-- Hızlı Erişim -->
+    <section class="zf-dashboard-section">
+        <h2 class="zf-dashboard-section-title">Hızlı Erişim</h2>
+
+        <div class="zf-dashboard-quick-links">
+            <a class="zf-dashboard-quick-link" href="/admin/incidents/pending">
+                <span class="zf-dashboard-quick-link-icon">⏳</span>
+                <span>Onay Bekleyenler</span>
+                @if (Model.PendingIncidents > 0)
+                {
+                    <span class="zf-badge zf-badge-yellow">@Model.PendingIncidents</span>
+                }
+            </a>
+
+            <a class="zf-dashboard-quick-link" href="/admin/matches/create">
+                <span class="zf-dashboard-quick-link-icon">➕</span>
+                <span>Maç Ekle</span>
+            </a>
+
+            <a class="zf-dashboard-quick-link" href="/admin/teams">
+                <span class="zf-dashboard-quick-link-icon">⚽</span>
+                <span>Takım Yönetimi</span>
+            </a>
+
+            <a class="zf-dashboard-quick-link" href="/admin/leagues">
+                <span class="zf-dashboard-quick-link-icon">🏆</span>
+                <span>Lig Yönetimi</span>
+            </a>
+
+            <a class="zf-dashboard-quick-link" href="/admin/seasons">
+                <span class="zf-dashboard-quick-link-icon">📅</span>
+                <span>Sezon Yönetimi</span>
+            </a>
+        </div>
+    </section>
+</div>
