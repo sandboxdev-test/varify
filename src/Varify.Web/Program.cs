@@ -2,6 +2,8 @@ using System.Text.Json.Serialization;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 using Varify.Application.Validators.Auth;
 using Varify.Infrastructure;
@@ -19,6 +21,8 @@ try
     Log.Information("Starting ZINK Futbol Web application.");
 
     var builder = WebApplication.CreateBuilder(args);
+
+    ConfigureRenderPort(builder);
 
     builder.Host.UseSerilog((context, services, configuration) =>
     {
@@ -39,6 +43,16 @@ try
 
     builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestDtoValidator>();
 
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders =
+            ForwardedHeaders.XForwardedFor |
+            ForwardedHeaders.XForwardedProto;
+
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+    });
+
     builder.Services.AddInfrastructureServices(builder.Configuration);
 
     var app = builder.Build();
@@ -51,6 +65,11 @@ try
         var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var dbContext = serviceProvider.GetRequiredService<VarifyDbContext>();
 
+        if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+        {
+            await dbContext.Database.MigrateAsync();
+        }
+
         await IdentitySeeder.SeedAsync(
             userManager,
             roleManager,
@@ -60,6 +79,8 @@ try
     }
 
     app.UseGlobalExceptionHandling();
+
+    app.UseForwardedHeaders();
 
     if (!app.Environment.IsDevelopment())
     {
@@ -98,4 +119,16 @@ catch (Exception exception)
 finally
 {
     Log.CloseAndFlush();
+}
+
+static void ConfigureRenderPort(WebApplicationBuilder builder)
+{
+    var port = Environment.GetEnvironmentVariable("PORT");
+    var urls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS");
+
+    if (!string.IsNullOrWhiteSpace(port) &&
+        string.IsNullOrWhiteSpace(urls))
+    {
+        builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+    }
 }

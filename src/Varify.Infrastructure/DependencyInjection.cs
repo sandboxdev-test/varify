@@ -5,12 +5,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using Npgsql;
 using Varify.Application.Abstractions.Services;
 using Varify.Infrastructure.Authentication;
 using Varify.Infrastructure.Identity;
+using Varify.Infrastructure.FileStorage;
 using Varify.Infrastructure.Persistence;
 using Varify.Infrastructure.Services;
-using Varify.Infrastructure.FileStorage;
 
 namespace Varify.Infrastructure;
 
@@ -20,11 +21,19 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        var connectionString = GetDatabaseConnectionString(configuration);
 
         services.AddDbContext<VarifyDbContext>(options =>
         {
-            options.UseNpgsql(connectionString);
+            options.UseNpgsql(
+                connectionString,
+                npgsqlOptions =>
+                {
+                    npgsqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(10),
+                        errorCodesToAdd: null);
+                });
         });
 
         services.AddMemoryCache();
@@ -46,17 +55,15 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<VarifyDbContext>()
             .AddDefaultTokenProviders();
 
-        services.Configure<JwtOptions>(
-            configuration.GetSection("Jwt"));
+        var jwtOptions = GetJwtOptions(configuration);
 
-        var jwtOptions = configuration
-            .GetSection("Jwt")
-            .Get<JwtOptions>();
-
-        if (jwtOptions is null)
+        services.Configure<JwtOptions>(options =>
         {
-            throw new InvalidOperationException("Jwt configuration is missing.");
-        }
+            options.Issuer = jwtOptions.Issuer;
+            options.Audience = jwtOptions.Audience;
+            options.SecretKey = jwtOptions.SecretKey;
+            options.ExpirationMinutes = jwtOptions.ExpirationMinutes;
+        });
 
         services
             .AddAuthentication(options =>
@@ -106,5 +113,120 @@ public static class DependencyInjection
         services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 
         return services;
+    }
+
+    private static string GetDatabaseConnectionString(IConfiguration configuration)
+    {
+        var databaseUrl = configuration["DATABASE_URL"];
+
+        if (!string.IsNullOrWhiteSpace(databaseUrl))
+        {
+            return ConvertDatabaseUrlToConnectionString(databaseUrl);
+        }
+
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
+
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "Database connection string is missing. Set DATABASE_URL or ConnectionStrings:DefaultConnection.");
+        }
+
+        return connectionString;
+    }
+
+    private static string ConvertDatabaseUrlToConnectionString(string databaseUrl)
+    {
+        if (!Uri.TryCreate(databaseUrl, UriKind.Absolute, out var uri))
+        {
+            throw new InvalidOperationException("DATABASE_URL is not a valid absolute URL.");
+        }
+
+        if (!string.Equals(uri.Scheme, "postgres", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(uri.Scheme, "postgresql", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("DATABASE_URL must use the postgres or postgresql scheme.");
+        }
+
+        var userInfoParts = uri.UserInfo.Split(':', 2);
+
+        if (userInfoParts.Length != 2)
+        {
+            throw new InvalidOperationException("DATABASE_URL must include username and password.");
+        }
+
+        var databaseName = uri.AbsolutePath.TrimStart('/');
+
+        if (string.IsNullOrWhiteSpace(databaseName))
+        {
+            throw new InvalidOperationException("DATABASE_URL must include a database name.");
+        }
+
+        var builder = new NpgsqlConnectionStringBuilder
+        {
+            Host = uri.Host,
+            Port = uri.Port > 0 ? uri.Port : 5432,
+            Database = Uri.UnescapeDataString(databaseName),
+            Username = Uri.UnescapeDataString(userInfoParts[0]),
+            Password = Uri.UnescapeDataString(userInfoParts[1]),
+            SslMode = SslMode.Require
+        };
+
+        return builder.ConnectionString;
+    }
+
+    private static JwtOptions GetJwtOptions(IConfiguration configuration)
+    {
+        var jwtOptions = configuration
+            .GetSection("Jwt")
+            .Get<JwtOptions>() ?? new JwtOptions();
+
+        jwtOptions.SecretKey =
+            configuration["JWT_SECRET"] ??
+            jwtOptions.SecretKey;
+
+        jwtOptions.Issuer =
+            configuration["JWT_ISSUER"] ??
+            jwtOptions.Issuer;
+
+        jwtOptions.Audience =
+            configuration["JWT_AUDIENCE"] ??
+            jwtOptions.Audience;
+
+        var expirationMinutes =
+            configuration["JWT_EXPIRATION_MINUTES"] ??
+            configuration["Jwt:ExpiresInMinutes"];
+
+        if (int.TryParse(expirationMinutes, out var parsedExpirationMinutes))
+        {
+            jwtOptions.ExpirationMinutes = parsedExpirationMinutes;
+        }
+
+        if (string.IsNullOrWhiteSpace(jwtOptions.SecretKey))
+        {
+            throw new InvalidOperationException("Jwt SecretKey is missing. Set JWT_SECRET or Jwt:SecretKey.");
+        }
+
+        if (jwtOptions.SecretKey.Length < 32)
+        {
+            throw new InvalidOperationException("Jwt SecretKey must be at least 32 characters long.");
+        }
+
+        if (string.IsNullOrWhiteSpace(jwtOptions.Issuer))
+        {
+            throw new InvalidOperationException("Jwt Issuer is missing. Set JWT_ISSUER or Jwt:Issuer.");
+        }
+
+        if (string.IsNullOrWhiteSpace(jwtOptions.Audience))
+        {
+            throw new InvalidOperationException("Jwt Audience is missing. Set JWT_AUDIENCE or Jwt:Audience.");
+        }
+
+        if (jwtOptions.ExpirationMinutes <= 0)
+        {
+            jwtOptions.ExpirationMinutes = 120;
+        }
+
+        return jwtOptions;
     }
 }
