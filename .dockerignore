@@ -1,0 +1,13 @@
+**/.git
+**/.vs
+**/.vscode
+**/bin
+**/obj
+**/out
+**/publish
+**/docs
+Dockerfile
+.dockerignore
+render.yaml
+*.db
+*.log

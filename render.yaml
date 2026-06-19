@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: varify-web
+    env: docker
+    dockerfilePath: Dockerfile
+    plan: free # Can be changed to starter, standard etc. in Render dashboard
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DATABASE_URL
+        sync: false # Set this to your Neon PostgreSQL connection string (postgresql://...)
+      - key: JWT_SECRET
+        generateValue: true # Generates a secure random 256-bit string automatically
+      - key: JWT_ISSUER
+        value: Varify
+      - key: JWT_AUDIENCE
+        value: VarifyUsers
+      - key: JWT_EXPIRATION_MINUTES
+        value: "120"
+      - key: Database__ApplyMigrationsOnStartup
+        value: "true" # Set to true for the first deploy to auto-create schema, then set to false
+      # - key: SeedAdmin__Email
+      #   value: admin@varify.com
+      # - key: SeedAdmin__Password
+      #   value: YourSecureAdminPassword123!
+      # - key: SeedAdmin__DisplayName
+      #   value: System Admin
