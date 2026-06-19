@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
@@ -19,17 +19,17 @@
                 </a>
 
                 <nav class="zf-nav-links">
-                    <a class="zf-nav-link" asp-controller="Home" asp-action="Index">Ak��</a>
-                    <a class="zf-nav-link" href="/matches">Ma�lar</a>
-                    <a class="zf-nav-link" href="/teams">Tak�mlar</a>
+                    <a class="zf-nav-link" asp-controller="Home" asp-action="Index">Akış</a>
+                    <a class="zf-nav-link" href="/matches">Maçlar</a>
+                    <a class="zf-nav-link" href="/teams">Takımlar</a>
 
                     @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
                     {
                         <a class="zf-nav-link" href="/admin/dashboard">Dashboard</a>
-                        <a class="zf-nav-link" href="/admin/matches/create">Ma� Ekle</a>
-                        <a class="zf-nav-link" href="/admin/teams">Tak�m Y�netimi</a>
-                        <a class="zf-nav-link" href="/admin/leagues">Lig Y�netimi</a>
-                        <a class="zf-nav-link" href="/admin/seasons">Sezon Y�netimi</a>
+                        <a class="zf-nav-link" href="/admin/matches/create">Maç Ekle</a>
+                        <a class="zf-nav-link" href="/admin/teams">Takım Yönetimi</a>
+                        <a class="zf-nav-link" href="/admin/leagues">Lig Yönetimi</a>
+                        <a class="zf-nav-link" href="/admin/seasons">Sezon Yönetimi</a>
                         <a class="zf-nav-link" href="/admin/incidents/pending">Onay Bekleyenler</a>
                     }
                 </nav>
@@ -37,28 +37,28 @@
                 <div class="zf-nav-actions">
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        var displayName = User.FindFirst("displayName")?.Value ?? "Kullan�c�";
+                        var displayName = User.FindFirst("displayName")?.Value ?? "Kullanıcı";
 
                         <a class="zf-user-pill" href="/profile">
                             @displayName
                         </a>
 
                         <a class="zf-btn zf-btn-ghost" href="/my/incidents">
-                            Pozisyonlar�m
+                            Pozisyonlarım
                         </a>
 
                         <form asp-controller="Auth" asp-action="Logout" method="post" class="zf-inline-form">
                             @Html.AntiForgeryToken()
 
                             <button type="submit" class="zf-btn zf-btn-ghost">
-                                ��k�� Yap
+                                Çıkış Yap
                             </button>
                         </form>
                     }
                     else
                     {
-                        <a class="zf-btn zf-btn-ghost" href="/auth/login">Giri�</a>
-                        <a class="zf-btn zf-btn-primary" href="/auth/register">Kat�l</a>
+                        <a class="zf-btn zf-btn-ghost" href="/auth/login">Giriş</a>
+                        <a class="zf-btn zf-btn-primary" href="/auth/register">Katıl</a>
                     }
                 </div>
             </div>
@@ -85,9 +85,9 @@
         </main>
 
         <nav class="zf-bottom-nav">
-            <a asp-controller="Home" asp-action="Index">Ak��</a>
-            <a href="/matches">Ma�lar</a>
-            <a href="/teams">Tak�mlar</a>
+            <a asp-controller="Home" asp-action="Index">Akış</a>
+            <a href="/matches">Maçlar</a>
+            <a href="/teams">Takımlar</a>
 
             @if (User.Identity?.IsAuthenticated == true)
             {
@@ -95,7 +95,7 @@
             }
             else
             {
-                <a href="/auth/login">Giri�</a>
+                <a href="/auth/login">Giriş</a>
             }
 
             @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
