@@ -15,13 +15,71 @@
         </div>
     </section>
 
+    <form method="get" action="/matches" class="zf-filter-form">
+        <div class="zf-filter-group">
+            <label for="search">Arama</label>
+            <input type="text" id="search" name="search" value="@Model.Search"
+                   placeholder="Takım adı veya stad..." />
+        </div>
+
+        @if (Model.Leagues.Any())
+        {
+            <div class="zf-filter-group">
+                <label for="leagueId">Lig</label>
+                <select id="leagueId" name="leagueId">
+                    <option value="">Tüm Ligler</option>
+                    @foreach (var league in Model.Leagues)
+                    {
+                        if (Model.LeagueId == league.Id)
+                        {
+                            <option value="@league.Id" selected>@league.Name</option>
+                        }
+                        else
+                        {
+                            <option value="@league.Id">@league.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+        }
+
+        @if (Model.Teams.Any())
+        {
+            <div class="zf-filter-group">
+                <label for="teamId">Takım</label>
+                <select id="teamId" name="teamId">
+                    <option value="">Tüm Takımlar</option>
+                    @foreach (var team in Model.Teams)
+                    {
+                        if (Model.TeamId == team.Id)
+                        {
+                            <option value="@team.Id" selected>@team.Name</option>
+                        }
+                        else
+                        {
+                            <option value="@team.Id">@team.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+        }
+
+        <div class="zf-filter-group" style="justify-content: flex-end;">
+            <button type="submit" class="zf-btn zf-btn-primary zf-btn-sm">Filtrele</button>
+            @if (Model.Search is not null || Model.LeagueId.HasValue || Model.TeamId.HasValue)
+            {
+                <a href="/matches" class="zf-btn zf-btn-ghost zf-btn-sm">Temizle</a>
+            }
+        </div>
+    </form>
+
     <div class="zf-feed">
         @if (!Model.Matches.Any())
         {
             <article class="zf-card">
-                <h3 class="zf-incident-title">Henüz maç eklenmedi.</h3>
+                <h3 class="zf-incident-title">Maç bulunamadı.</h3>
                 <p class="zf-incident-desc">
-                    Admin veya moderatör maç ekledikçe burada listelenecek.
+                    Filtre kriterlerinizi değiştirmeyi deneyin.
                 </p>
             </article>
         }
@@ -67,6 +125,8 @@
             }
         }
     </div>
+
+    <partial name="_Pagination" model="Model.Pagination" />
 </div>
 
 @functions {

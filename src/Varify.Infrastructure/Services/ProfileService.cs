@@ -120,6 +120,60 @@ public class ProfileService : IProfileService
         return Result<List<MyIncidentDto>>.Ok(incidents);
     }
 
+    public async Task<Result<PagedResult<MyIncidentDto>>> GetMyIncidentsPagedAsync(
+        string userId,
+        int page,
+        int pageSize)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Result<PagedResult<MyIncidentDto>>.Fail("Kullanıcı bilgisi bulunamadı.");
+        }
+
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+
+        var query = _context.MatchIncidents
+            .AsNoTracking()
+            .Where(x => x.CreatedByUserId == userId && !x.IsDeleted);
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .Include(x => x.Match)
+                .ThenInclude(x => x.HomeTeam)
+            .Include(x => x.Match)
+                .ThenInclude(x => x.AwayTeam)
+            .Include(x => x.Comments)
+            .Include(x => x.Votes)
+            .OrderByDescending(x => x.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(x => new MyIncidentDto
+            {
+                Id = x.Id,
+                MatchId = x.MatchId,
+                MatchTitle = x.Match.HomeTeam.Name + " - " + x.Match.AwayTeam.Name,
+                Minute = x.Minute,
+                ExtraMinute = x.ExtraMinute,
+                IncidentType = x.IncidentType.ToString(),
+                Title = x.Title,
+                Status = x.Status.ToString(),
+                CommentCount = x.Comments.Count(c => !c.IsDeleted),
+                VoteCount = x.Votes.Count,
+                CreatedAt = x.CreatedAt
+            })
+            .ToListAsync();
+
+        return Result<PagedResult<MyIncidentDto>>.Ok(new PagedResult<MyIncidentDto>
+        {
+            Items = items,
+            TotalCount = totalCount,
+            Page = page,
+            PageSize = pageSize
+        });
+    }
+
     private async Task<Result<ProfileDto>> BuildProfileDtoAsync(ApplicationUser user)
     {
         var roles = await _userManager.GetRolesAsync(user);

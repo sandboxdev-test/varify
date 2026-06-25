@@ -13,6 +13,8 @@ public interface IMatchIncidentService
 
     Task<Result<List<IncidentListDto>>> GetPendingAsync();
 
+    Task<Result<PagedResult<IncidentListDto>>> GetPendingPagedAsync(int page, int pageSize);
+
     Task<Result<IncidentDetailDto>> ApproveAsync(int id, string approvedByUserId);
 
     Task<Result<IncidentDetailDto>> RejectAsync(int id, string rejectedByUserId);

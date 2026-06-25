@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.DTOs.Profile;
 using Varify.Web.ViewModels.Profile;
+using Varify.Web.ViewModels.Shared;
 
 namespace Varify.Web.Controllers;
 
@@ -75,7 +76,7 @@ public class ProfileController : Controller
     }
 
     [HttpGet("/my/incidents")]
-    public async Task<IActionResult> MyIncidents()
+    public async Task<IActionResult> MyIncidents([FromQuery] int page = 1)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -84,7 +85,8 @@ public class ProfileController : Controller
             return Unauthorized();
         }
 
-        var result = await _profileService.GetMyIncidentsAsync(userId);
+        const int pageSize = 15;
+        var result = await _profileService.GetMyIncidentsPagedAsync(userId, page, pageSize);
 
         var viewModel = new MyIncidentsViewModel();
 
@@ -94,7 +96,7 @@ public class ProfileController : Controller
             return View(viewModel);
         }
 
-        viewModel.Incidents = result.Data
+        viewModel.Incidents = result.Data.Items
             .Select(x => new MyIncidentListItemViewModel
             {
                 Id = x.Id,
@@ -110,6 +112,16 @@ public class ProfileController : Controller
                 CreatedAt = x.CreatedAt
             })
             .ToList();
+
+        viewModel.Pagination = new PaginationViewModel
+        {
+            CurrentPage = result.Data.Page,
+            TotalPages = result.Data.TotalPages,
+            TotalCount = result.Data.TotalCount,
+            ActionName = nameof(MyIncidents),
+            ControllerName = "Profile",
+            RouteValues = []
+        };
 
         return View(viewModel);
     }

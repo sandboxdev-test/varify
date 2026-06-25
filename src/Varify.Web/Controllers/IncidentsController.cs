@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.DTOs.Comments;
 using Varify.Application.DTOs.Incidents;
@@ -119,6 +120,7 @@ public class IncidentsController : Controller
     [Authorize]
     [HttpPost("/matches/{matchId:int}/incidents/create")]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("write")]
     public async Task<IActionResult> Create(
         int matchId,
         [FromForm] IncidentCreateViewModel model)
@@ -168,6 +170,7 @@ public class IncidentsController : Controller
     [HttpPost("/incidents/{id:int}/media/upload")]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(10 * 1024 * 1024)]
+    [EnableRateLimiting("write")]
     public async Task<IActionResult> UploadMedia(int id, IFormFile file)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -207,6 +210,7 @@ public class IncidentsController : Controller
     [Authorize]
     [HttpPost("/incidents/{id:int}/comments/create")]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("write")]
     public async Task<IActionResult> CreateComment(
         int id,
         [FromForm] string content)
@@ -246,6 +250,7 @@ public class IncidentsController : Controller
     [Authorize]
     [HttpPost("/comments/{commentId:int}/replies/create")]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("write")]
     public async Task<IActionResult> CreateReply(
         int commentId,
         [FromForm] int incidentId,
@@ -286,6 +291,7 @@ public class IncidentsController : Controller
     [Authorize]
     [HttpPost("/incidents/{id:int}/votes")]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("write")]
     public async Task<IActionResult> Vote(
         int id,
         [FromForm] VoteType voteType)

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.DTOs.Auth;
 using Varify.Web.ViewModels.Auth;
@@ -25,6 +26,7 @@ public class AuthController : Controller
 
     [HttpPost("/auth/register")]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> Register([FromForm] RegisterViewModel model)
     {
         if (!ModelState.IsValid)
@@ -59,6 +61,7 @@ public class AuthController : Controller
 
     [HttpPost("/auth/login")]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> Login([FromForm] LoginViewModel model)
     {
         if (!ModelState.IsValid)

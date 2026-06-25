@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Varify.Application.Abstractions.Services;
+using Varify.Application.DTOs.Matches;
 using Varify.Web.ViewModels.Matches;
+using Varify.Web.ViewModels.Shared;
 
 namespace Varify.Web.Controllers;
 
@@ -8,28 +10,70 @@ public class MatchesController : Controller
 {
     private readonly IMatchService _matchService;
     private readonly IMatchIncidentService _incidentService;
+    private readonly ILeagueService _leagueService;
+    private readonly ITeamService _teamService;
 
     public MatchesController(
         IMatchService matchService,
-        IMatchIncidentService incidentService)
+        IMatchIncidentService incidentService,
+        ILeagueService leagueService,
+        ITeamService teamService)
     {
         _matchService = matchService;
         _incidentService = incidentService;
+        _leagueService = leagueService;
+        _teamService = teamService;
     }
 
     [HttpGet("/matches")]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(
+        [FromQuery] int page = 1,
+        [FromQuery] int? leagueId = null,
+        [FromQuery] int? teamId = null,
+        [FromQuery] string? search = null)
     {
-        var result = await _matchService.GetAllAsync();
+        var filter = new MatchFilterDto
+        {
+            Page = page,
+            PageSize = 15,
+            LeagueId = leagueId,
+            TeamId = teamId,
+            Search = search
+        };
 
-        var viewModel = new MatchListPageViewModel();
+        var result = await _matchService.GetFilteredAsync(filter);
+
+        var viewModel = new MatchListPageViewModel
+        {
+            Search = search,
+            LeagueId = leagueId,
+            TeamId = teamId
+        };
+
+        var leaguesResult = await _leagueService.GetAllAsync();
+        if (leaguesResult.Success && leaguesResult.Data is not null)
+        {
+            viewModel.Leagues = leaguesResult.Data
+                .OrderBy(x => x.Name)
+                .Select(x => (x.Id, x.Name))
+                .ToList();
+        }
+
+        var teamsResult = await _teamService.GetAllAsync();
+        if (teamsResult.Success && teamsResult.Data is not null)
+        {
+            viewModel.Teams = teamsResult.Data
+                .OrderBy(x => x.Name)
+                .Select(x => (x.Id, x.Name))
+                .ToList();
+        }
 
         if (!result.Success || result.Data is null)
         {
             return View(viewModel);
         }
 
-        viewModel.Matches = result.Data
+        viewModel.Matches = result.Data.Items
             .Select(x => new MatchListItemViewModel
             {
                 Id = x.Id,
@@ -45,6 +89,21 @@ public class MatchesController : Controller
                 Status = x.Status
             })
             .ToList();
+
+        viewModel.Pagination = new PaginationViewModel
+        {
+            CurrentPage = result.Data.Page,
+            TotalPages = result.Data.TotalPages,
+            TotalCount = result.Data.TotalCount,
+            ActionName = nameof(Index),
+            ControllerName = "Matches",
+            RouteValues = new Dictionary<string, string?>
+            {
+                ["search"] = search,
+                ["leagueId"] = leagueId?.ToString(),
+                ["teamId"] = teamId?.ToString()
+            }
+        };
 
         return View(viewModel);
     }

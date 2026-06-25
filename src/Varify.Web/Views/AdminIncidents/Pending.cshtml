@@ -15,7 +15,7 @@
         </div>
 
         <span class="zf-badge zf-badge-yellow">
-            @Model.Incidents.Count bekleyen
+            @Model.Pagination.TotalCount bekleyen
         </span>
     </section>
 
@@ -94,4 +94,6 @@
             }
         }
     </div>
+
+    <partial name="_Pagination" model="Model.Pagination" />
 </div>

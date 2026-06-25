@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.Common;
 using Varify.Application.DTOs.Incidents;
 using Varify.Domain.Entities;
 using Varify.Domain.Enums;
+using Varify.Infrastructure.Caching;
 using Varify.Infrastructure.Persistence;
 using Varify.Application.DTOs.Comments;
 using Varify.Application.DTOs.Media;
@@ -17,17 +19,20 @@ public class MatchIncidentService : IMatchIncidentService
     private readonly IVoteService _voteService;
     private readonly IMediaService _mediaService;
     private readonly ICommentService _commentService;
+    private readonly IMemoryCache _cache;
 
     public MatchIncidentService(
         VarifyDbContext context,
         IVoteService voteService,
         IMediaService mediaService,
-        ICommentService commentService)
+        ICommentService commentService,
+        IMemoryCache cache)
     {
         _context = context;
         _voteService = voteService;
         _mediaService = mediaService;
         _commentService = commentService;
+        _cache = cache;
     }
 
     public async Task<Result<List<IncidentListDto>>> GetApprovedByMatchIdAsync(int matchId)
@@ -242,6 +247,54 @@ public class MatchIncidentService : IMatchIncidentService
         return Result<List<IncidentListDto>>.Ok(incidents);
     }
 
+    public async Task<Result<PagedResult<IncidentListDto>>> GetPendingPagedAsync(int page, int pageSize)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+
+        var query = _context.MatchIncidents
+            .AsNoTracking()
+            .Where(x => x.Status == IncidentStatus.PendingApproval && !x.IsDeleted);
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .Include(x => x.Match)
+                .ThenInclude(x => x.HomeTeam)
+            .Include(x => x.Match)
+                .ThenInclude(x => x.AwayTeam)
+            .Include(x => x.Comments)
+            .Include(x => x.Votes)
+            .OrderByDescending(x => x.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(x => new IncidentListDto
+            {
+                Id = x.Id,
+                MatchId = x.MatchId,
+                MatchTitle = x.Match.HomeTeam.Name + " - " + x.Match.AwayTeam.Name,
+                Minute = x.Minute,
+                ExtraMinute = x.ExtraMinute,
+                IncidentType = x.IncidentType.ToString(),
+                Title = x.Title,
+                RefereeDecision = x.RefereeDecision.ToString(),
+                VarDecision = x.VarDecision.ToString(),
+                Status = x.Status.ToString(),
+                CommentCount = x.Comments.Count(c => !c.IsDeleted),
+                VoteCount = x.Votes.Count,
+                CreatedAt = x.CreatedAt
+            })
+            .ToListAsync();
+
+        return Result<PagedResult<IncidentListDto>>.Ok(new PagedResult<IncidentListDto>
+        {
+            Items = items,
+            TotalCount = totalCount,
+            Page = page,
+            PageSize = pageSize
+        });
+    }
+
     public async Task<Result<IncidentDetailDto>> ApproveAsync(int id, string approvedByUserId)
     {
         if (string.IsNullOrWhiteSpace(approvedByUserId))
@@ -268,6 +321,9 @@ public class MatchIncidentService : IMatchIncidentService
         incident.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
+
+        _cache.Remove(CacheKeys.HomeFeed);
+        _cache.Remove(CacheKeys.AdminDashboard);
 
         return await GetByIdAsync(incident.Id);
     }
@@ -298,6 +354,9 @@ public class MatchIncidentService : IMatchIncidentService
         incident.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
+
+        _cache.Remove(CacheKeys.HomeFeed);
+        _cache.Remove(CacheKeys.AdminDashboard);
 
         return await GetByIdAsync(incident.Id);
     }

@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.Common;
 using Varify.Application.DTOs.Home;
 using Varify.Domain.Enums;
+using Varify.Infrastructure.Caching;
 using Varify.Infrastructure.Persistence;
 
 namespace Varify.Infrastructure.Services;
@@ -10,14 +12,21 @@ namespace Varify.Infrastructure.Services;
 public class HomeFeedService : IHomeFeedService
 {
     private readonly VarifyDbContext _context;
+    private readonly IMemoryCache _cache;
 
-    public HomeFeedService(VarifyDbContext context)
+    public HomeFeedService(VarifyDbContext context, IMemoryCache cache)
     {
         _context = context;
+        _cache = cache;
     }
 
     public async Task<Result<HomeFeedDto>> GetHomeFeedAsync()
     {
+        if (_cache.TryGetValue(CacheKeys.HomeFeed, out HomeFeedDto? cached) && cached is not null)
+        {
+            return Result<HomeFeedDto>.Ok(cached);
+        }
+
         var recentMatches = await _context.Matches
             .AsNoTracking()
             .Include(x => x.Season)
@@ -100,6 +109,8 @@ public class HomeFeedService : IHomeFeedService
             TotalVotes = await _context.Votes.CountAsync(),
             TotalComments = await _context.Comments.CountAsync(x => !x.IsDeleted)
         };
+
+        _cache.Set(CacheKeys.HomeFeed, result, TimeSpan.FromMinutes(2));
 
         return Result<HomeFeedDto>.Ok(result);
     }

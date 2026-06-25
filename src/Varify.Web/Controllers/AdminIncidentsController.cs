@@ -18,9 +18,10 @@ public class AdminIncidentsController : Controller
     }
 
     [HttpGet("/admin/incidents/pending")]
-    public async Task<IActionResult> Pending()
+    public async Task<IActionResult> Pending([FromQuery] int page = 1)
     {
-        var result = await _incidentService.GetPendingAsync();
+        const int pageSize = 20;
+        var result = await _incidentService.GetPendingPagedAsync(page, pageSize);
 
         var viewModel = new AdminPendingIncidentsViewModel();
 
@@ -30,7 +31,7 @@ public class AdminIncidentsController : Controller
             return View(viewModel);
         }
 
-        viewModel.Incidents = result.Data
+        viewModel.Incidents = result.Data.Items
             .Select(x => new AdminIncidentListItemViewModel
             {
                 Id = x.Id,
@@ -48,6 +49,16 @@ public class AdminIncidentsController : Controller
                 CreatedAt = x.CreatedAt
             })
             .ToList();
+
+        viewModel.Pagination = new Varify.Web.ViewModels.Shared.PaginationViewModel
+        {
+            CurrentPage = result.Data.Page,
+            TotalPages = result.Data.TotalPages,
+            TotalCount = result.Data.TotalCount,
+            ActionName = nameof(Pending),
+            ControllerName = "AdminIncidents",
+            RouteValues = []
+        };
 
         return View(viewModel);
     }

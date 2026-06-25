@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.Common;
 using Varify.Application.DTOs.Admin;
 using Varify.Domain.Enums;
+using Varify.Infrastructure.Caching;
 using Varify.Infrastructure.Identity;
 using Varify.Infrastructure.Persistence;
 
@@ -13,17 +15,25 @@ public class AdminDashboardService : IAdminDashboardService
 {
     private readonly VarifyDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IMemoryCache _cache;
 
     public AdminDashboardService(
         VarifyDbContext context,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        IMemoryCache cache)
     {
         _context = context;
         _userManager = userManager;
+        _cache = cache;
     }
 
     public async Task<Result<AdminDashboardDto>> GetDashboardAsync()
     {
+        if (_cache.TryGetValue(CacheKeys.AdminDashboard, out AdminDashboardDto? cached) && cached is not null)
+        {
+            return Result<AdminDashboardDto>.Ok(cached);
+        }
+
         var totalUsers = await _userManager.Users.CountAsync();
         var totalTeams = await _context.Teams.CountAsync();
         var totalLeagues = await _context.Leagues.CountAsync();
@@ -114,6 +124,8 @@ public class AdminDashboardService : IAdminDashboardService
             RecentIncidents = recentIncidents,
             RecentMatches = recentMatches
         };
+
+        _cache.Set(CacheKeys.AdminDashboard, dashboard, TimeSpan.FromMinutes(1));
 
         return Result<AdminDashboardDto>.Ok(dashboard);
     }

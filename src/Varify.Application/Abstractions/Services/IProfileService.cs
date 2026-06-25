@@ -12,4 +12,6 @@ public interface IProfileService
         UpdateFavoriteTeamDto request);
 
     Task<Result<List<MyIncidentDto>>> GetMyIncidentsAsync(string userId);
+
+    Task<Result<PagedResult<MyIncidentDto>>> GetMyIncidentsPagedAsync(string userId, int page, int pageSize);
 }
