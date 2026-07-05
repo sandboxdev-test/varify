@@ -17,6 +17,7 @@
 
             <form action="/admin/teams/@Model.Id/edit"
                   method="post"
+                  enctype="multipart/form-data"
                   class="zf-form">
 
                 @Html.AntiForgeryToken()
@@ -24,6 +25,7 @@
                 <div asp-validation-summary="ModelOnly" class="zf-validation-summary"></div>
 
                 <input asp-for="Id" type="hidden" />
+                <input asp-for="LogoUrl" type="hidden" />
 
                 <div class="zf-form-grid">
                     <div class="zf-form-group">
@@ -42,38 +44,52 @@
                 </div>
 
                 <div class="zf-form-group">
-                    <label asp-for="LogoUrl">Logo URL</label>
-                    <input asp-for="LogoUrl"
-                           class="zf-input"
-                           placeholder="https://..." />
-                    <span asp-validation-for="LogoUrl" class="zf-field-error"></span>
+                    <label asp-for="LeagueId">Lig / Organizasyon</label>
+                    <select asp-for="LeagueId" asp-items="Model.LeagueOptions" class="zf-input">
+                        <option value="">Lig seçilmedi</option>
+                    </select>
+                    <span asp-validation-for="LeagueId" class="zf-field-error"></span>
+                </div>
+
+                <div class="zf-form-group">
+                    <label asp-for="LogoFile">Logo</label>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.LogoUrl))
+                    {
+                        <img src="@Model.LogoUrl" alt="Mevcut logo" class="zf-logo-preview" />
+                    }
+
+                    <input asp-for="LogoFile"
+                           type="file"
+                           accept="image/png,image/jpeg,image/webp"
+                           class="zf-input" />
+                    <span asp-validation-for="LogoFile" class="zf-field-error"></span>
                 </div>
 
                 <div class="zf-form-grid">
                     <div class="zf-form-group">
                         <label asp-for="PrimaryColor">Ana renk</label>
-                        <input asp-for="PrimaryColor"
-                               type="text"
-                               class="zf-input"
-                               placeholder="#A90432" />
+                        <div class="zf-color-field">
+                            <input type="color" class="zf-color-swatch" value="@(Model.PrimaryColor ?? "#22C55E")" />
+                            <input asp-for="PrimaryColor"
+                                   type="text"
+                                   class="zf-input"
+                                   placeholder="#A90432" />
+                        </div>
                         <span asp-validation-for="PrimaryColor" class="zf-field-error"></span>
                     </div>
 
                     <div class="zf-form-group">
                         <label asp-for="SecondaryColor">İkincil renk</label>
-                        <input asp-for="SecondaryColor"
-                               type="text"
-                               class="zf-input"
-                               placeholder="#FDB912" />
+                        <div class="zf-color-field">
+                            <input type="color" class="zf-color-swatch" value="@(Model.SecondaryColor ?? "#111827")" />
+                            <input asp-for="SecondaryColor"
+                                   type="text"
+                                   class="zf-input"
+                                   placeholder="#FDB912" />
+                        </div>
                         <span asp-validation-for="SecondaryColor" class="zf-field-error"></span>
                     </div>
-                </div>
-
-                <div class="zf-form-group">
-                    <label asp-for="Slug">Slug</label>
-                    <input asp-for="Slug"
-                           class="zf-input" />
-                    <span asp-validation-for="Slug" class="zf-field-error"></span>
                 </div>
 
                 <button type="submit" class="zf-btn zf-btn-primary zf-auth-submit">

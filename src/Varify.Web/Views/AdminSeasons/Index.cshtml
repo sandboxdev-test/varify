@@ -38,7 +38,7 @@
         {
             foreach (var season in Model.Seasons)
             {
-                <article class="zf-card zf-admin-incident-card">
+                <article class="zf-card zf-admin-incident-card zf-card-clickable" data-href="/admin/seasons/@season.Id/edit">
                     <div class="zf-incident-top">
                         @if (season.IsActive)
                         {

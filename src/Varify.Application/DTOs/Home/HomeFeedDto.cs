@@ -6,6 +6,8 @@ public class HomeFeedDto
 
     public List<HomeFeedIncidentDto> TrendIncidents { get; set; } = [];
 
+    public List<HomeFeedIncidentDto> WeeklyAgenda { get; set; } = [];
+
     public int TotalMatches { get; set; }
 
     public int TotalIncidents { get; set; }

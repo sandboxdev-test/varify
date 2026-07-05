@@ -35,5 +35,10 @@ public class TeamConfiguration : IEntityTypeConfiguration<Team>
 
         builder.HasIndex(x => x.Slug)
             .IsUnique();
+
+        builder.HasOne(x => x.League)
+            .WithMany(x => x.Teams)
+            .HasForeignKey(x => x.LeagueId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

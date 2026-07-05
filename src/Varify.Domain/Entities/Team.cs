@@ -4,6 +4,10 @@ namespace Varify.Domain.Entities;
 
 public class Team : AuditableEntity
 {
+    public int? LeagueId { get; set; }
+
+    public League? League { get; set; }
+
     public string Name { get; set; } = null!;
 
     public string ShortName { get; set; } = null!;

@@ -62,6 +62,25 @@ public class HomeController : Controller
                     VoteCount = x.VoteCount,
                     NoPercentage = x.NoPercentage
                 })
+                .ToList(),
+
+            WeeklyAgenda = result.Data.WeeklyAgenda
+                .Select(x => new HomeIncidentViewModel
+                {
+                    Id = x.Id,
+                    MatchId = x.MatchId,
+                    MatchTitle = x.MatchTitle,
+                    Minute = x.Minute,
+                    ExtraMinute = x.ExtraMinute,
+                    IncidentType = x.IncidentType,
+                    Title = x.Title,
+                    Description = x.Description,
+                    RefereeDecision = x.RefereeDecision,
+                    VarDecision = x.VarDecision,
+                    CommentCount = x.CommentCount,
+                    VoteCount = x.VoteCount,
+                    NoPercentage = x.NoPercentage
+                })
                 .ToList()
         };
 

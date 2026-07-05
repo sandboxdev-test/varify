@@ -6,6 +6,8 @@ public class HomeIndexViewModel
 
     public List<HomeIncidentViewModel> TrendIncidents { get; set; } = [];
 
+    public List<HomeIncidentViewModel> WeeklyAgenda { get; set; } = [];
+
     public int TotalMatches { get; set; }
 
     public int TotalIncidents { get; set; }

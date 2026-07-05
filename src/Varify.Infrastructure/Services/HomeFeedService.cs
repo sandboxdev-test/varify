@@ -100,10 +100,35 @@ public class HomeFeedService : IHomeFeedService
             })
             .ToList();
 
+        var weeklyAgendaCutoff = DateTime.UtcNow.AddDays(-7);
+
+        var weeklyAgenda = trendIncidentRawData
+            .Where(x => x.CreatedAt >= weeklyAgendaCutoff)
+            .OrderByDescending(x => x.VoteCount + x.CommentCount)
+            .Take(2)
+            .Select(x => new HomeFeedIncidentDto
+            {
+                Id = x.Id,
+                MatchId = x.MatchId,
+                MatchTitle = x.MatchTitle,
+                Minute = x.Minute,
+                ExtraMinute = x.ExtraMinute,
+                IncidentType = x.IncidentType,
+                Title = x.Title,
+                Description = x.Description,
+                RefereeDecision = x.RefereeDecision,
+                VarDecision = x.VarDecision,
+                CommentCount = x.CommentCount,
+                VoteCount = x.VoteCount,
+                NoPercentage = CalculatePercentage(x.NoVoteCount, x.VoteCount)
+            })
+            .ToList();
+
         var result = new HomeFeedDto
         {
             RecentMatches = recentMatches,
             TrendIncidents = trendIncidents,
+            WeeklyAgenda = weeklyAgenda,
             TotalMatches = await _context.Matches.CountAsync(),
             TotalIncidents = await _context.MatchIncidents.CountAsync(x => !x.IsDeleted),
             TotalVotes = await _context.Votes.CountAsync(),

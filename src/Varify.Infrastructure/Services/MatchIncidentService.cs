@@ -16,23 +16,23 @@ namespace Varify.Infrastructure.Services;
 public class MatchIncidentService : IMatchIncidentService
 {
     private readonly VarifyDbContext _context;
-    private readonly IVoteService _voteService;
     private readonly IMediaService _mediaService;
     private readonly ICommentService _commentService;
     private readonly IMemoryCache _cache;
+    private readonly IAuditLogService _auditLogService;
 
     public MatchIncidentService(
         VarifyDbContext context,
-        IVoteService voteService,
         IMediaService mediaService,
         ICommentService commentService,
-        IMemoryCache cache)
+        IMemoryCache cache,
+        IAuditLogService auditLogService)
     {
         _context = context;
-        _voteService = voteService;
         _mediaService = mediaService;
         _commentService = commentService;
         _cache = cache;
+        _auditLogService = auditLogService;
     }
 
     public async Task<Result<List<IncidentListDto>>> GetApprovedByMatchIdAsync(int matchId)
@@ -122,12 +122,29 @@ public class MatchIncidentService : IMatchIncidentService
             return Result<IncidentDetailDto>.Fail("Pozisyon bulunamadı.");
         }
 
-        var voteSummaryResult = await _voteService.GetSummaryAsync(id, currentUserId);
+        var totalVotes = incident.YesVoteCount + incident.NoVoteCount;
 
-        if (voteSummaryResult.Success)
+        string? currentUserVote = null;
+
+        if (!string.IsNullOrWhiteSpace(currentUserId))
         {
-            incident.VoteSummary = voteSummaryResult.Data;
+            currentUserVote = await _context.Votes
+                .AsNoTracking()
+                .Where(x => x.MatchIncidentId == id && x.UserId == currentUserId)
+                .Select(x => x.VoteType.ToString())
+                .FirstOrDefaultAsync();
         }
+
+        incident.VoteSummary = new VoteSummaryDto
+        {
+            IncidentId = id,
+            TotalVotes = totalVotes,
+            YesVotes = incident.YesVoteCount,
+            NoVotes = incident.NoVoteCount,
+            YesPercentage = totalVotes == 0 ? 0 : Math.Round((double)incident.YesVoteCount / totalVotes * 100, 2),
+            NoPercentage = totalVotes == 0 ? 0 : Math.Round((double)incident.NoVoteCount / totalVotes * 100, 2),
+            CurrentUserVote = currentUserVote
+        };
 
         var mediaResult = await _mediaService.GetByIncidentIdAsync(id);
 
@@ -325,6 +342,12 @@ public class MatchIncidentService : IMatchIncidentService
         _cache.Remove(CacheKeys.HomeFeed);
         _cache.Remove(CacheKeys.AdminDashboard);
 
+        await _auditLogService.LogAsync(
+            approvedByUserId,
+            "IncidentApproved",
+            nameof(MatchIncident),
+            incident.Id);
+
         return await GetByIdAsync(incident.Id);
     }
 
@@ -357,6 +380,12 @@ public class MatchIncidentService : IMatchIncidentService
 
         _cache.Remove(CacheKeys.HomeFeed);
         _cache.Remove(CacheKeys.AdminDashboard);
+
+        await _auditLogService.LogAsync(
+            rejectedByUserId,
+            "IncidentRejected",
+            nameof(MatchIncident),
+            incident.Id);
 
         return await GetByIdAsync(incident.Id);
     }

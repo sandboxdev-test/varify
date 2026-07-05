@@ -15,9 +15,31 @@ public class LocalFileStorageService : IFileStorageService
         _options = options.Value;
     }
 
-    public async Task<Result<FileUploadResultDto>> UploadIncidentImageAsync(
+    public Task<Result<FileUploadResultDto>> UploadIncidentImageAsync(
         IFormFile file,
         int incidentId)
+    {
+        var relativeFolderPath = Path.Combine(
+            _options.IncidentImagesPath,
+            incidentId.ToString());
+
+        return SaveImageAsync(file, relativeFolderPath);
+    }
+
+    public Task<Result<FileUploadResultDto>> UploadTeamLogoAsync(
+        IFormFile file,
+        int teamId)
+    {
+        var relativeFolderPath = Path.Combine(
+            _options.TeamLogosPath,
+            teamId.ToString());
+
+        return SaveImageAsync(file, relativeFolderPath);
+    }
+
+    private async Task<Result<FileUploadResultDto>> SaveImageAsync(
+        IFormFile file,
+        string relativeFolderPath)
     {
         if (file is null || file.Length == 0)
         {
@@ -42,10 +64,6 @@ public class LocalFileStorageService : IFileStorageService
         }
 
         var safeFileName = $"{Guid.NewGuid():N}{extension}";
-
-        var relativeFolderPath = Path.Combine(
-            _options.IncidentImagesPath,
-            incidentId.ToString());
 
         var absoluteFolderPath = Path.Combine(
             _options.RootPath,

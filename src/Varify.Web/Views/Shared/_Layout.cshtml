@@ -8,6 +8,15 @@
 
     <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script>
+        (function () {
+            var storedTheme = localStorage.getItem('zf-theme');
+
+            if (storedTheme === 'light' || storedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', storedTheme);
+            }
+        })();
+    </script>
 </head>
 <body>
     <div class="zf-page">
@@ -35,6 +44,10 @@
                 </nav>
 
                 <div class="zf-nav-actions">
+                    <button type="button" id="zf-theme-toggle" class="zf-btn zf-btn-ghost zf-theme-toggle" aria-label="Temayı değiştir">
+                        <span class="zf-theme-toggle-icon">🌙</span>
+                    </button>
+
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         var displayName = User.FindFirst("displayName")?.Value ?? "Kullanıcı";

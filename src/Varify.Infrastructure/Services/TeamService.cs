@@ -36,6 +36,8 @@ public class TeamService : ITeamService
                     .Select(x => new TeamDto
                     {
                         Id = x.Id,
+                        LeagueId = x.LeagueId,
+                        LeagueName = x.League != null ? x.League.Name : null,
                         Name = x.Name,
                         ShortName = x.ShortName,
                         LogoUrl = x.LogoUrl,
@@ -57,6 +59,8 @@ public class TeamService : ITeamService
             .Select(x => new TeamDto
             {
                 Id = x.Id,
+                LeagueId = x.LeagueId,
+                LeagueName = x.League != null ? x.League.Name : null,
                 Name = x.Name,
                 ShortName = x.ShortName,
                 LogoUrl = x.LogoUrl,
@@ -85,10 +89,19 @@ public class TeamService : ITeamService
             return Result<TeamDto>.Fail(validationResult.Message);
         }
 
-        var slug = NormalizeSlug(
-            string.IsNullOrWhiteSpace(request.Slug)
-                ? request.Name
-                : request.Slug);
+        if (request.LeagueId.HasValue)
+        {
+            var leagueExists = await _context.Leagues
+                .AsNoTracking()
+                .AnyAsync(x => x.Id == request.LeagueId.Value);
+
+            if (!leagueExists)
+            {
+                return Result<TeamDto>.Fail("Seçilen lig bulunamadı.");
+            }
+        }
+
+        var slug = NormalizeSlug(request.Name);
 
         var nameExists = await _context.Teams
             .AsNoTracking()
@@ -110,6 +123,7 @@ public class TeamService : ITeamService
 
         var team = new Team
         {
+            LeagueId = request.LeagueId,
             Name = request.Name.Trim(),
             ShortName = request.ShortName.Trim().ToUpperInvariant(),
             LogoUrl = NormalizeNullable(request.LogoUrl),
@@ -139,6 +153,18 @@ public class TeamService : ITeamService
             return Result<TeamDto>.Fail(validationResult.Message);
         }
 
+        if (request.LeagueId.HasValue)
+        {
+            var leagueExists = await _context.Leagues
+                .AsNoTracking()
+                .AnyAsync(x => x.Id == request.LeagueId.Value);
+
+            if (!leagueExists)
+            {
+                return Result<TeamDto>.Fail("Seçilen lig bulunamadı.");
+            }
+        }
+
         var team = await _context.Teams
             .FirstOrDefaultAsync(x => x.Id == id);
 
@@ -147,10 +173,7 @@ public class TeamService : ITeamService
             return Result<TeamDto>.Fail("Takım bulunamadı.");
         }
 
-        var slug = NormalizeSlug(
-            string.IsNullOrWhiteSpace(request.Slug)
-                ? request.Name
-                : request.Slug);
+        var slug = NormalizeSlug(request.Name);
 
         var nameExists = await _context.Teams
             .AsNoTracking()
@@ -174,6 +197,7 @@ public class TeamService : ITeamService
             return Result<TeamDto>.Fail("Bu slug değerine sahip başka bir takım zaten var.");
         }
 
+        team.LeagueId = request.LeagueId;
         team.Name = request.Name.Trim();
         team.ShortName = request.ShortName.Trim().ToUpperInvariant();
         team.LogoUrl = NormalizeNullable(request.LogoUrl);
@@ -194,6 +218,7 @@ public class TeamService : ITeamService
         return new TeamDto
         {
             Id = team.Id,
+            LeagueId = team.LeagueId,
             Name = team.Name,
             ShortName = team.ShortName,
             LogoUrl = team.LogoUrl,

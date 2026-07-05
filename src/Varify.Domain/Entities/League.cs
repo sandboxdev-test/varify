@@ -13,4 +13,6 @@ public class League : AuditableEntity
     public string Slug { get; set; } = null!;
 
     public ICollection<Season> Seasons { get; set; } = new List<Season>();
+
+    public ICollection<Team> Teams { get; set; } = new List<Team>();
 }

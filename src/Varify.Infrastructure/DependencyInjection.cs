@@ -111,6 +111,7 @@ public static class DependencyInjection
         services.AddScoped<IHomeFeedService, HomeFeedService>();
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+        services.AddScoped<IAuditLogService, AuditLogService>();
 
         return services;
     }

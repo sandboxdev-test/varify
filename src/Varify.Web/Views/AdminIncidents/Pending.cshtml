@@ -33,7 +33,7 @@
         {
             foreach (var incident in Model.Incidents)
             {
-                <article class="zf-card zf-admin-incident-card">
+                <article class="zf-card zf-admin-incident-card zf-card-clickable" data-href="/incidents/@incident.Id">
                     <div class="zf-incident-top">
                         <span class="zf-badge @TurkishTextHelper.StatusBadgeClass(incident.Status)">
                             @TurkishTextHelper.IncidentStatus(incident.Status)

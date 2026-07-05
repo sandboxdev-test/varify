@@ -12,6 +12,7 @@ using Varify.Infrastructure;
 using Varify.Infrastructure.Identity;
 using Varify.Infrastructure.Persistence;
 using Varify.Infrastructure.Seed;
+using Varify.Web.HealthChecks;
 using Varify.Web.Middlewares;
 
 Log.Logger = new LoggerConfiguration()
@@ -130,6 +131,9 @@ try
 
     builder.Services.AddInfrastructureServices(builder.Configuration);
 
+    builder.Services.AddHealthChecks()
+        .AddCheck<DatabaseHealthCheck>("database");
+
     var app = builder.Build();
 
     using (var scope = app.Services.CreateScope())
@@ -193,6 +197,8 @@ try
     app.UseAuthorization();
 
     app.MapControllers();
+
+    app.MapHealthChecks("/health");
 
     app.MapControllerRoute(
         name: "default",

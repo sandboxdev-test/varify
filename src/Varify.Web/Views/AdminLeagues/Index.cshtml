@@ -38,7 +38,7 @@
         <div class="zf-team-grid">
             @foreach (var league in Model.Leagues)
             {
-                <article class="zf-card zf-team-card">
+                <article class="zf-card zf-team-card zf-card-clickable" data-href="/admin/leagues/@league.Id/edit">
                     <div class="zf-team-card-header">
                         @if (!string.IsNullOrWhiteSpace(league.LogoUrl))
                         {

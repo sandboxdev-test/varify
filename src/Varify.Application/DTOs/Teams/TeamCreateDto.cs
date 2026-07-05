@@ -2,6 +2,8 @@ namespace Varify.Application.DTOs.Teams;
 
 public class TeamCreateDto
 {
+    public int? LeagueId { get; set; }
+
     public string Name { get; set; } = null!;
 
     public string ShortName { get; set; } = null!;
@@ -11,6 +13,4 @@ public class TeamCreateDto
     public string? PrimaryColor { get; set; }
 
     public string? SecondaryColor { get; set; }
-
-    public string? Slug { get; set; }
 }

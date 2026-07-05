@@ -11,7 +11,7 @@ public class SecurityHeadersMiddleware(RequestDelegate next)
         context.Response.Headers["Content-Security-Policy"] =
             "default-src 'self'; " +
             "style-src 'self' 'unsafe-inline'; " +
-            "script-src 'self' 'unsafe-inline'; " +
+            "script-src 'self'; " +
             "img-src 'self' data:; " +
             "font-src 'self'; " +
             "connect-src 'self'";

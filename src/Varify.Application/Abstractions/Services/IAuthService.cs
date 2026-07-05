@@ -8,4 +8,8 @@ public interface IAuthService
     Task<Result<AuthResponseDto>> RegisterAsync(RegisterRequestDto request);
 
     Task<Result<AuthResponseDto>> LoginAsync(LoginRequestDto request);
+
+    Task<Result<bool>> ForgotPasswordAsync(ForgotPasswordRequestDto request);
+
+    Task<Result<bool>> ResetPasswordAsync(ResetPasswordRequestDto request);
 }

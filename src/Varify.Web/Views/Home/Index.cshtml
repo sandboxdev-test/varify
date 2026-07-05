@@ -1,166 +1,155 @@
-﻿@model Varify.Web.ViewModels.Home.HomeIndexViewModel
-@using Varify.Web.Helpers
-
-@{
-    ViewData["Title"] = "Ana Sayfa";
-}
-
-<div class="zf-container">
-    <section class="zf-hero">
-        <div class="zf-hero-card">
-            <div class="zf-eyebrow">
-                ? VARify · Futbol karar arşivi
-            </div>
-
-            <h1 class="zf-hero-title">
-                Tartışmalı kararlar burada <span>kaybolmaz.</span>
-            </h1>
-
-            <p class="zf-hero-text">
-                VARify; hakem kararları, VAR pozisyonları, taraftar yorumları ve topluluk oylamaları için
-                geliştirilen modern bir futbol tartışma platformudur. Maçları takip et, pozisyonları incele,
-                kararını ver ve futbol gündeminin arşivini birlikte oluştur.
-            </p>
-
-            <div class="zf-hero-actions">
-                <a class="zf-btn zf-btn-primary" href="/matches">Maçları Gör</a>
-
-                @if (Model.TrendIncidents.Any())
-                {
-                    <a class="zf-btn zf-btn-ghost" href="/incidents/@Model.TrendIncidents.First().Id">
-                        Öne Çıkan Pozisyon
-                    </a>
-                }
-                else
-                {
-                    <a class="zf-btn zf-btn-ghost" href="/teams">
-                        Takımları Gör
-                    </a>
-                }
-            </div>
-        </div>
-
-        <aside class="zf-side-panel">
-            <h2 class="zf-side-title">Platform Özeti</h2>
-
-            <div class="zf-stat-list">
-                <div class="zf-stat">
-                    <div class="zf-stat-value">@Model.TotalMatches</div>
-                    <div class="zf-stat-label">Kayıtlı maç</div>
-                </div>
-
-                <div class="zf-stat">
-                    <div class="zf-stat-value">@Model.TotalIncidents</div>
-                    <div class="zf-stat-label">Tartışmalı pozisyon</div>
-                </div>
-
-                <div class="zf-stat">
-                    <div class="zf-stat-value">@Model.TotalVotes</div>
-                    <div class="zf-stat-label">Toplam oy</div>
-                </div>
-            </div>
-        </aside>
-    </section>
-
-    <div class="zf-layout">
-        <section>
-            <div class="zf-section-header">
-                <div>
-                    <h2 class="zf-section-title">Trend Tartışmalı Pozisyonlar</h2>
-                    <p class="zf-section-subtitle">
-                        Topluluğun en çok etkileşim verdiği pozisyonlar.
-                    </p>
-                </div>
-            </div>
-
-            <div class="zf-feed">
-                @if (!Model.TrendIncidents.Any())
-                {
-                    <article class="zf-card">
-                        <h3 class="zf-incident-title">Henüz onaylanmış pozisyon yok.</h3>
-                        <p class="zf-incident-desc">
-                            Kullanıcılar pozisyon ekledikçe ve admin/moderatör onayladıkça burada görünecek.
-                        </p>
-                    </article>
-                }
-                else
-                {
-                    foreach (var incident in Model.TrendIncidents)
-                    {
-                        <article class="zf-card zf-incident-card">
-                            <div class="zf-incident-top">
-                                <span class="zf-badge zf-badge-green">
-                                    @incident.Minute@(incident.ExtraMinute.HasValue ? $"+{incident.ExtraMinute}" : "")'
-                                    @TurkishTextHelper.IncidentType(incident.IncidentType)
-                                </span>
-
-                                <span class="zf-badge zf-badge-yellow">
-                                    @TurkishTextHelper.VarDecision(incident.VarDecision)
-                                </span>
-                            </div>
-
-                            <h3 class="zf-incident-title">
-                                <a href="/incidents/@incident.Id">@incident.Title</a>
-                            </h3>
-
-                            <p class="zf-incident-desc">
-                                @incident.Description
-                            </p>
-
-                            <div class="zf-card-footer">
-                                <span>@incident.MatchTitle</span>
-                                <span>@incident.NoPercentage% hakem kararı yanlış · @incident.CommentCount yorum</span>
-                            </div>
-                        </article>
-                    }
-                }
-            </div>
-        </section>
-
-        <aside class="zf-sidebar">
-            <section class="zf-card">
-                <h3 class="zf-panel-title">Son Maçlar</h3>
-
-                <div class="zf-mini-list">
-                    @if (!Model.RecentMatches.Any())
-                    {
-                        <div class="zf-mini-item">
-                            <div class="zf-mini-title">Henüz maç eklenmedi.</div>
-                            <div class="zf-mini-meta">Admin veya moderatör maç ekledikçe burada görünecek.</div>
-                        </div>
-                    }
-                    else
-                    {
-                        foreach (var match in Model.RecentMatches)
-                        {
-                            <a class="zf-mini-item" href="/matches/@match.Id">
-                                <div class="zf-mini-title">
-                                    @match.HomeTeamName - @match.AwayTeamName
-                                </div>
-                                <div class="zf-mini-meta">
-                                    @match.LeagueName · @match.MatchDate.ToString("dd.MM.yyyy HH:mm") · @TurkishTextHelper.MatchStatus(match.Status)
-                                </div>
-                            </a>
-                        }
-                    }
-                </div>
-            </section>
-
-            <section class="zf-card">
-                <h3 class="zf-panel-title">Haftanın Gündemi</h3>
-
-                <div class="zf-mini-list">
-                    <div class="zf-mini-item">
-                        <div class="zf-mini-title">VAR müdahale standardı</div>
-                        <div class="zf-mini-meta">Toplulukta en çok tartışılan konu</div>
-                    </div>
-
-                    <div class="zf-mini-item">
-                        <div class="zf-mini-title">Ofsayt çizgisi kararları</div>
-                        <div class="zf-mini-meta">Yeni pozisyonlar ekleniyor</div>
-                    </div>
-                </div>
-            </section>
-        </aside>
-    </div>
-</div>
+﻿@model Varify.Web.ViewModels.Home.HomeIndexViewModel
+@using Varify.Web.Helpers
+
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="zf-container">
+    <section class="zf-hero">
+        <div class="zf-hero-card">
+            <div class="zf-eyebrow">
+                VARify · Futbol karar arşivi
+            </div>
+
+            <h1 class="zf-hero-title">
+                Tartışmalı kararlar burada <span>kaybolmaz.</span>
+            </h1>
+
+            <p class="zf-hero-text">
+                VARify; hakem kararları, VAR pozisyonları, taraftar yorumları ve topluluk oylamaları için
+                geliştirilen modern bir futbol tartışma platformudur. Maçları takip et, pozisyonları incele,
+                kararını ver ve futbol gündeminin arşivini birlikte oluştur.
+            </p>
+
+            <div class="zf-hero-actions">
+                <a class="zf-btn zf-btn-primary" href="/matches">Maçları Gör</a>
+
+                @if (Model.TrendIncidents.Any())
+                {
+                    <a class="zf-btn zf-btn-ghost" href="/incidents/@Model.TrendIncidents.First().Id">
+                        Öne Çıkan Pozisyon
+                    </a>
+                }
+                else
+                {
+                    <a class="zf-btn zf-btn-ghost" href="/teams">
+                        Takımları Gör
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+
+    <div class="zf-layout">
+        <section>
+            <div class="zf-section-header">
+                <div>
+                    <h2 class="zf-section-title">Trend Tartışmalı Pozisyonlar</h2>
+                    <p class="zf-section-subtitle">
+                        Topluluğun en çok etkileşim verdiği pozisyonlar.
+                    </p>
+                </div>
+            </div>
+
+            <div class="zf-feed">
+                @if (!Model.TrendIncidents.Any())
+                {
+                    <article class="zf-card">
+                        <h3 class="zf-incident-title">Henüz onaylanmış pozisyon yok.</h3>
+                        <p class="zf-incident-desc">
+                            Kullanıcılar pozisyon ekledikçe ve admin/moderatör onayladıkça burada görünecek.
+                        </p>
+                    </article>
+                }
+                else
+                {
+                    foreach (var incident in Model.TrendIncidents)
+                    {
+                        <article class="zf-card zf-incident-card zf-card-clickable" data-href="/incidents/@incident.Id">
+                            <div class="zf-incident-top">
+                                <span class="zf-badge zf-badge-green">
+                                    @incident.Minute@(incident.ExtraMinute.HasValue ? $"+{incident.ExtraMinute}" : "")'
+                                    @TurkishTextHelper.IncidentType(incident.IncidentType)
+                                </span>
+
+                                <span class="zf-badge zf-badge-yellow">
+                                    @TurkishTextHelper.VarDecision(incident.VarDecision)
+                                </span>
+                            </div>
+
+                            <h3 class="zf-incident-title">
+                                <a href="/incidents/@incident.Id">@incident.Title</a>
+                            </h3>
+
+                            <p class="zf-incident-desc">
+                                @incident.Description
+                            </p>
+
+                            <div class="zf-card-footer">
+                                <span>@incident.MatchTitle</span>
+                                <span>@incident.NoPercentage% hakem kararı yanlış · @incident.CommentCount yorum</span>
+                            </div>
+                        </article>
+                    }
+                }
+            </div>
+        </section>
+
+        <aside class="zf-sidebar">
+            <section class="zf-card">
+                <h3 class="zf-panel-title">Son Maçlar</h3>
+
+                <div class="zf-mini-list">
+                    @if (!Model.RecentMatches.Any())
+                    {
+                        <div class="zf-mini-item">
+                            <div class="zf-mini-title">Henüz maç eklenmedi.</div>
+                            <div class="zf-mini-meta">Admin veya moderatör maç ekledikçe burada görünecek.</div>
+                        </div>
+                    }
+                    else
+                    {
+                        foreach (var match in Model.RecentMatches)
+                        {
+                            <a class="zf-mini-item" href="/matches/@match.Id">
+                                <div class="zf-mini-title">
+                                    @match.HomeTeamName - @match.AwayTeamName
+                                </div>
+                                <div class="zf-mini-meta">
+                                    @match.LeagueName · @match.MatchDate.ToString("dd.MM.yyyy HH:mm") · @TurkishTextHelper.MatchStatus(match.Status)
+                                </div>
+                            </a>
+                        }
+                    }
+                </div>
+            </section>
+
+            <section class="zf-card">
+                <h3 class="zf-panel-title">Haftanın Gündemi</h3>
+
+                <div class="zf-mini-list">
+                    @if (!Model.WeeklyAgenda.Any())
+                    {
+                        <div class="zf-mini-item">
+                            <div class="zf-mini-title">Bu hafta henüz gündem oluşmadı.</div>
+                            <div class="zf-mini-meta">Yeni pozisyonlar onaylandıkça burada görünecek.</div>
+                        </div>
+                    }
+                    else
+                    {
+                        foreach (var agendaItem in Model.WeeklyAgenda)
+                        {
+                            <a class="zf-mini-item" href="/incidents/@agendaItem.Id">
+                                <div class="zf-mini-title">@agendaItem.Title</div>
+                                <div class="zf-mini-meta">
+                                    @agendaItem.MatchTitle · @agendaItem.CommentCount yorum
+                                </div>
+                            </a>
+                        }
+                    }
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>

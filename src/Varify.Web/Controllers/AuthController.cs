@@ -96,6 +96,70 @@ public class AuthController : Controller
         return RedirectToAction("Index", "Home");
     }
 
+    [HttpGet("/auth/forgot-password")]
+    public IActionResult ForgotPassword()
+    {
+        return View(new ForgotPasswordViewModel());
+    }
+
+    [HttpPost("/auth/forgot-password")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> ForgotPassword([FromForm] ForgotPasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var result = await _authService.ForgotPasswordAsync(new ForgotPasswordRequestDto
+        {
+            Email = model.Email
+        });
+
+        TempData["SuccessMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Login));
+    }
+
+    [HttpGet("/auth/reset-password")]
+    public IActionResult ResetPassword([FromQuery] string? email, [FromQuery] string? token)
+    {
+        return View(new ResetPasswordViewModel
+        {
+            Email = email ?? string.Empty,
+            Token = token ?? string.Empty
+        });
+    }
+
+    [HttpPost("/auth/reset-password")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> ResetPassword([FromForm] ResetPasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var result = await _authService.ResetPasswordAsync(new ResetPasswordRequestDto
+        {
+            Email = model.Email,
+            Token = model.Token,
+            NewPassword = model.NewPassword
+        });
+
+        if (!result.Success)
+        {
+            AddErrorsToModelState(result.Errors, result.Message);
+            return View(model);
+        }
+
+        TempData["SuccessMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Login));
+    }
+
     private void SetAuthCookie(string token, DateTime expiresAt)
     {
         Response.Cookies.Delete(LegacyAuthCookieName);

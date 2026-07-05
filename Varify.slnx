@@ -5,5 +5,8 @@
     <Project Path="src/Varify.Infrastructure/Varify.Infrastructure.csproj" />
     <Project Path="src/Varify.Web/Varify.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Varify.UnitTests/Varify.UnitTests.csproj" />
+  </Folder>
 </Solution>
 

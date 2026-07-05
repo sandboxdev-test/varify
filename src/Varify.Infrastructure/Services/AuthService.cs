@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.Common;
 using Varify.Application.DTOs.Auth;
@@ -12,13 +13,16 @@ public class AuthService : IAuthService
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly JwtTokenGenerator _jwtTokenGenerator;
+    private readonly ILogger<AuthService> _logger;
 
     public AuthService(
         UserManager<ApplicationUser> userManager,
-        JwtTokenGenerator jwtTokenGenerator)
+        JwtTokenGenerator jwtTokenGenerator,
+        ILogger<AuthService> logger)
     {
         _userManager = userManager;
         _jwtTokenGenerator = jwtTokenGenerator;
+        _logger = logger;
     }
 
     public async Task<Result<AuthResponseDto>> RegisterAsync(RegisterRequestDto request)
@@ -103,5 +107,48 @@ public class AuthService : IAuthService
         };
 
         return Result<AuthResponseDto>.Ok(response, "Giriş başarılı.");
+    }
+
+    public async Task<Result<bool>> ForgotPasswordAsync(ForgotPasswordRequestDto request)
+    {
+        var user = await _userManager.FindByEmailAsync(request.Email);
+
+        if (user is not null)
+        {
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            // NOT: E-posta gönderim altyapısı henüz kurulmadı (MVP aşaması).
+            // Sıfırlama linki geliştirici loglarına yazılıyor, gerçek bir e-posta gönderilmiyor.
+            _logger.LogInformation(
+                "Şifre sıfırlama talebi oluşturuldu. Email: {Email}, Link: /auth/reset-password?email={EncodedEmail}&token={EncodedToken}",
+                user.Email,
+                Uri.EscapeDataString(user.Email!),
+                Uri.EscapeDataString(token));
+        }
+
+        return Result<bool>.Ok(true, "Bu email adresine ait bir hesap varsa, şifre sıfırlama linki oluşturuldu.");
+    }
+
+    public async Task<Result<bool>> ResetPasswordAsync(ResetPasswordRequestDto request)
+    {
+        var user = await _userManager.FindByEmailAsync(request.Email);
+
+        if (user is null)
+        {
+            return Result<bool>.Fail("Şifre sıfırlanamadı.");
+        }
+
+        var resetResult = await _userManager.ResetPasswordAsync(user, request.Token, request.NewPassword);
+
+        if (!resetResult.Succeeded)
+        {
+            var errors = resetResult.Errors
+                .Select(x => x.Description)
+                .ToList();
+
+            return Result<bool>.Fail("Şifre sıfırlanamadı.", errors);
+        }
+
+        return Result<bool>.Ok(true, "Şifren başarıyla güncellendi.");
     }
 }

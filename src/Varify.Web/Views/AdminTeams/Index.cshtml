@@ -24,6 +24,37 @@
         </div>
     </section>
 
+    @if (Model.LeagueOptions.Any())
+    {
+        <form method="get" action="/admin/teams" class="zf-filter-form">
+            <div class="zf-filter-group">
+                <label for="leagueId">Lig / Organizasyon</label>
+                <select id="leagueId" name="leagueId">
+                    <option value="">Tüm Ligler</option>
+                    @foreach (var league in Model.LeagueOptions)
+                    {
+                        if (league.Selected)
+                        {
+                            <option value="@league.Value" selected>@league.Text</option>
+                        }
+                        else
+                        {
+                            <option value="@league.Value">@league.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="zf-filter-group" style="justify-content: flex-end;">
+                <button type="submit" class="zf-btn zf-btn-primary zf-btn-sm">Filtrele</button>
+                @if (Model.LeagueId.HasValue)
+                {
+                    <a href="/admin/teams" class="zf-btn zf-btn-ghost zf-btn-sm">Temizle</a>
+                }
+            </div>
+        </form>
+    }
+
     @if (!Model.Teams.Any())
     {
         <article class="zf-card">
@@ -38,7 +69,7 @@
         <div class="zf-team-grid">
             @foreach (var team in Model.Teams)
             {
-                <article class="zf-card zf-team-card">
+                <article class="zf-card zf-team-card zf-card-clickable" data-href="/admin/teams/@team.Id/edit">
                     <div class="zf-team-card-header">
                         @if (!string.IsNullOrWhiteSpace(team.LogoUrl))
                         {
@@ -75,7 +106,7 @@
                     </div>
 
                     <div class="zf-card-footer">
-                        <span>Takım kaydı</span>
+                        <span>@(team.LeagueName ?? "Lig atanmadı")</span>
 
                         <a class="zf-badge zf-badge-green" href="/admin/teams/@team.Id/edit">
                             Düzenle
