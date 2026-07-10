@@ -36,6 +36,13 @@ public class TeamConfiguration : IEntityTypeConfiguration<Team>
         builder.HasIndex(x => x.Slug)
             .IsUnique();
 
+        builder.Property(x => x.ExternalId)
+            .HasMaxLength(50);
+
+        builder.HasIndex(x => x.ExternalId)
+            .IsUnique()
+            .HasFilter("\"ExternalId\" IS NOT NULL");
+
         builder.HasOne(x => x.League)
             .WithMany(x => x.Teams)
             .HasForeignKey(x => x.LeagueId)

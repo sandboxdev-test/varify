@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "Fikstür İçe Aktarma";
+}
+
+<div class="zf-container">
+    <section class="zf-section-header">
+        <div>
+            <h1 class="zf-section-title">Fikstür İçe Aktarma</h1>
+            <p class="zf-section-subtitle">
+                Trendyol Süper Lig'in güncel sezon takımlarını ve fikstürünü SportAPI7 üzerinden çeker.
+            </p>
+        </div>
+    </section>
+
+    <article class="zf-card">
+        <h3 class="zf-incident-title">Nasıl çalışır?</h3>
+        <p class="zf-incident-desc">
+            Senkronizasyon, güncel sezonu, takımları ve tüm hafta fikstürünü tek seferde çeker.
+            Hakem ve stadyum bilgisi bu kaynakta yer almadığı için maçlarda boş bırakılır;
+            bu alanlar maç günü yaklaştıkça admin panelinden elle girilmelidir.
+            Kullanılan API'nin ücretsiz planı aylık 50 istekle sınırlıdır; tam bir senkronizasyon
+            yaklaşık 35-40 istek harcar, bu yüzden sık tekrarlamak yerine sezon başında bir kez
+            veya fikstür değiştiğinde çalıştırman önerilir.
+        </p>
+
+        <form method="post" action="/admin/fixture-import/sync">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="zf-btn zf-btn-primary">
+                Fikstürü Senkronize Et
+            </button>
+        </form>
+    </article>
+</div>

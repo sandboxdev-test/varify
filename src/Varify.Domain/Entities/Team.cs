@@ -20,6 +20,8 @@ public class Team : AuditableEntity
 
     public string Slug { get; set; } = null!;
 
+    public string? ExternalId { get; set; }
+
     public ICollection<Match> HomeMatches { get; set; } = new List<Match>();
 
     public ICollection<Match> AwayMatches { get; set; } = new List<Match>();

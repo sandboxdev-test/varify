@@ -31,5 +31,9 @@ public class Match : AuditableEntity
 
     public MatchStatus Status { get; set; } = MatchStatus.Scheduled;
 
+    public int? Round { get; set; }
+
+    public string? ExternalId { get; set; }
+
     public ICollection<MatchIncident> Incidents { get; set; } = new List<MatchIncident>();
 }

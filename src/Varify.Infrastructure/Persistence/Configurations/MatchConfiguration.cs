@@ -40,6 +40,13 @@ public class MatchConfiguration : IEntityTypeConfiguration<Match>
             .HasForeignKey(x => x.AwayTeamId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.Property(x => x.ExternalId)
+            .HasMaxLength(50);
+
+        builder.HasIndex(x => x.ExternalId)
+            .IsUnique()
+            .HasFilter("\"ExternalId\" IS NOT NULL");
+
         builder.HasIndex(x => x.MatchDate);
         builder.HasIndex(x => new { x.HomeTeamId, x.AwayTeamId, x.MatchDate });
     }

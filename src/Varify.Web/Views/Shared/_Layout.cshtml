@@ -8,15 +8,7 @@
 
     <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <script>
-        (function () {
-            var storedTheme = localStorage.getItem('zf-theme');
-
-            if (storedTheme === 'light' || storedTheme === 'dark') {
-                document.documentElement.setAttribute('data-theme', storedTheme);
-            }
-        })();
-    </script>
+    <script src="~/js/theme-init.js" asp-append-version="true"></script>
 </head>
 <body>
     <div class="zf-page">
@@ -40,6 +32,11 @@
                         <a class="zf-nav-link" href="/admin/leagues">Lig Yönetimi</a>
                         <a class="zf-nav-link" href="/admin/seasons">Sezon Yönetimi</a>
                         <a class="zf-nav-link" href="/admin/incidents/pending">Onay Bekleyenler</a>
+                    }
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a class="zf-nav-link" href="/admin/fixture-import">Fikstür İçe Aktar</a>
                     }
                 </nav>
 

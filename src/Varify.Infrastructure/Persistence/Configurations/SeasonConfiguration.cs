@@ -23,5 +23,12 @@ public class SeasonConfiguration : IEntityTypeConfiguration<Season>
 
         builder.HasIndex(x => new { x.LeagueId, x.Name })
             .IsUnique();
+
+        builder.Property(x => x.ExternalId)
+            .HasMaxLength(50);
+
+        builder.HasIndex(x => x.ExternalId)
+            .IsUnique()
+            .HasFilter("\"ExternalId\" IS NOT NULL");
     }
 }

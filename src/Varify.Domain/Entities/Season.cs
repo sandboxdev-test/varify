@@ -16,5 +16,7 @@ public class Season : AuditableEntity
 
     public bool IsActive { get; set; }
 
+    public string? ExternalId { get; set; }
+
     public ICollection<Match> Matches { get; set; } = new List<Match>();
 }

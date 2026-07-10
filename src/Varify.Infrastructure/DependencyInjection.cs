@@ -10,6 +10,7 @@ using Varify.Application.Abstractions.Services;
 using Varify.Infrastructure.Authentication;
 using Varify.Infrastructure.Identity;
 using Varify.Infrastructure.FileStorage;
+using Varify.Infrastructure.Integrations.SportApi7;
 using Varify.Infrastructure.Persistence;
 using Varify.Infrastructure.Services;
 
@@ -112,6 +113,25 @@ public static class DependencyInjection
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IAdminDashboardService, AdminDashboardService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
+
+        var sportApi7Options = configuration.GetSection("SportApi7").Get<SportApi7Options>() ?? new SportApi7Options();
+
+        services.Configure<SportApi7Options>(options =>
+        {
+            options.ApiKey = sportApi7Options.ApiKey;
+            options.Host = sportApi7Options.Host;
+            options.BaseUrl = sportApi7Options.BaseUrl;
+            options.SuperLigTournamentId = sportApi7Options.SuperLigTournamentId;
+        });
+
+        services.AddHttpClient<ISportApi7Client, SportApi7Client>(client =>
+        {
+            client.BaseAddress = new Uri(sportApi7Options.BaseUrl);
+            client.DefaultRequestHeaders.Add("X-RapidAPI-Key", sportApi7Options.ApiKey);
+            client.DefaultRequestHeaders.Add("X-RapidAPI-Host", sportApi7Options.Host);
+        });
+
+        services.AddScoped<IFixtureImportService, FixtureImportService>();
 
         return services;
     }
