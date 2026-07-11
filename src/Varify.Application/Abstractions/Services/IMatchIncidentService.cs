@@ -7,7 +7,10 @@ public interface IMatchIncidentService
 {
     Task<Result<List<IncidentListDto>>> GetApprovedByMatchIdAsync(int matchId);
 
-    Task<Result<IncidentDetailDto>> GetByIdAsync(int id, string? currentUserId = null);
+    Task<Result<IncidentDetailDto>> GetByIdAsync(
+        int id,
+        string? currentUserId = null,
+        bool isAdminOrModerator = false);
 
     Task<Result<IncidentDetailDto>> CreateAsync(IncidentCreateDto request, string userId);
 

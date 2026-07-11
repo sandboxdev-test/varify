@@ -81,7 +81,8 @@ public class MatchIncidentService : IMatchIncidentService
 
     public async Task<Result<IncidentDetailDto>> GetByIdAsync(
     int id,
-    string? currentUserId = null)
+    string? currentUserId = null,
+    bool isAdminOrModerator = false)
     {
         var incident = await _context.MatchIncidents
             .AsNoTracking()
@@ -146,7 +147,7 @@ public class MatchIncidentService : IMatchIncidentService
             CurrentUserVote = currentUserVote
         };
 
-        var mediaResult = await _mediaService.GetByIncidentIdAsync(id);
+        var mediaResult = await _mediaService.GetByIncidentIdAsync(id, currentUserId, isAdminOrModerator);
 
         if (mediaResult.Success && mediaResult.Data is not null)
         {
@@ -348,7 +349,7 @@ public class MatchIncidentService : IMatchIncidentService
             nameof(MatchIncident),
             incident.Id);
 
-        return await GetByIdAsync(incident.Id);
+        return await GetByIdAsync(incident.Id, isAdminOrModerator: true);
     }
 
     public async Task<Result<IncidentDetailDto>> RejectAsync(int id, string rejectedByUserId)
@@ -387,6 +388,6 @@ public class MatchIncidentService : IMatchIncidentService
             nameof(MatchIncident),
             incident.Id);
 
-        return await GetByIdAsync(incident.Id);
+        return await GetByIdAsync(incident.Id, isAdminOrModerator: true);
     }
 }

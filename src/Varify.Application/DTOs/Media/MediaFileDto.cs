@@ -20,5 +20,7 @@ public class MediaFileDto
 
     public string MediaType { get; set; } = null!;
 
+    public string Status { get; set; } = null!;
+
     public DateTime CreatedAt { get; set; }
 }

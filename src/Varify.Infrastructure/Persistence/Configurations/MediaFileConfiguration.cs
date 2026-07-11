@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Varify.Domain.Entities;
+using Varify.Domain.Enums;
 
 namespace Varify.Infrastructure.Persistence.Configurations;
 
@@ -40,6 +41,14 @@ public class MediaFileConfiguration : IEntityTypeConfiguration<MediaFile>
             .HasConversion<string>()
             .HasMaxLength(30);
 
+        builder.Property(x => x.Status)
+            .HasConversion<string>()
+            .HasMaxLength(30)
+            .HasDefaultValue(MediaStatus.Pending);
+
+        builder.Property(x => x.ApprovedByUserId)
+            .HasMaxLength(450);
+
         builder.HasOne(x => x.MatchIncident)
             .WithMany(x => x.MediaFiles)
             .HasForeignKey(x => x.MatchIncidentId)
@@ -47,5 +56,6 @@ public class MediaFileConfiguration : IEntityTypeConfiguration<MediaFile>
 
         builder.HasIndex(x => x.MatchIncidentId);
         builder.HasIndex(x => x.UploadedByUserId);
+        builder.HasIndex(x => x.Status);
     }
 }

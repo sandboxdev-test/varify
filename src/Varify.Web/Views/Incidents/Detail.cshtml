@@ -309,6 +309,13 @@
                         {
                             <a href="@media.FileUrl" target="_blank" class="zf-media-item">
                                 <img src="@media.FileUrl" alt="@media.OriginalFileName" />
+
+                                @if (media.Status != "Approved")
+                                {
+                                    <span class="zf-badge zf-badge-yellow zf-media-status-badge">
+                                        @TurkishTextHelper.MediaStatus(media.Status)
+                                    </span>
+                                }
                             </a>
                         }
                     </div>

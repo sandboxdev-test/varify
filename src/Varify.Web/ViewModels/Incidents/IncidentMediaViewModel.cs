@@ -11,4 +11,6 @@ public class IncidentMediaViewModel
     public string ContentType { get; set; } = null!;
 
     public string MediaType { get; set; } = null!;
+
+    public string Status { get; set; } = null!;
 }

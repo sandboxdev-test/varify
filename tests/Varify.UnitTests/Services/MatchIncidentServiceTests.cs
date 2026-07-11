@@ -11,10 +11,10 @@ public class MatchIncidentServiceTests
 {
     private static MatchIncidentService CreateSut(Varify.Infrastructure.Persistence.VarifyDbContext context)
     {
-        var mediaService = new MediaService(context, null!);
-        var commentService = new CommentService(context);
         var cache = new MemoryCache(new MemoryCacheOptions());
         var auditLogService = new AuditLogService(context);
+        var mediaService = new MediaService(context, null!, cache, auditLogService);
+        var commentService = new CommentService(context);
 
         return new MatchIncidentService(context, mediaService, commentService, cache, auditLogService);
     }

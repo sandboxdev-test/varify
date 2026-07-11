@@ -161,9 +161,9 @@ try
 
     app.UseSecurityHeaders();
 
-    app.UseRateLimiter();
-
     app.UseForwardedHeaders();
+
+    app.UseRateLimiter();
 
     if (app.Environment.IsDevelopment())
     {

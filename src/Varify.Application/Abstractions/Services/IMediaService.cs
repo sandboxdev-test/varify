@@ -12,5 +12,14 @@ public interface IMediaService
         string userId,
         bool isAdminOrModerator);
 
-    Task<Result<List<MediaFileDto>>> GetByIncidentIdAsync(int incidentId);
+    Task<Result<List<MediaFileDto>>> GetByIncidentIdAsync(
+        int incidentId,
+        string? currentUserId,
+        bool isAdminOrModerator);
+
+    Task<Result<PagedResult<MediaFileDto>>> GetPendingPagedAsync(int page, int pageSize);
+
+    Task<Result<MediaFileDto>> ApproveAsync(int mediaFileId, string approvedByUserId);
+
+    Task<Result<MediaFileDto>> RejectAsync(int mediaFileId, string rejectedByUserId);
 }

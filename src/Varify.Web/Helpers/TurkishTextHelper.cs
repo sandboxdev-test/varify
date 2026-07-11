@@ -81,6 +81,17 @@ public static class TurkishTextHelper
         };
     }
 
+    public static string MediaStatus(string? value)
+    {
+        return value switch
+        {
+            "Pending" => "Onay Bekliyor",
+            "Approved" => "Onaylandı",
+            "Rejected" => "Reddedildi",
+            _ => value ?? "-"
+        };
+    }
+
     public static string MatchStatus(string? value)
     {
         return value switch
@@ -122,6 +133,7 @@ public static class TurkishTextHelper
             "Approved" => "zf-badge-green",
             "Rejected" => "zf-badge-red",
             "PendingApproval" => "zf-badge-yellow",
+            "Pending" => "zf-badge-yellow",
             "Scheduled" => "zf-badge-yellow",
             "Live" => "zf-badge-green",
             "Finished" => "zf-badge-green",

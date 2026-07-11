@@ -113,6 +113,7 @@ public static class DependencyInjection
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IAdminDashboardService, AdminDashboardService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
+        services.AddScoped<IUserAdminService, UserAdminService>();
 
         var sportApi7Options = configuration.GetSection("SportApi7").Get<SportApi7Options>() ?? new SportApi7Options();
 

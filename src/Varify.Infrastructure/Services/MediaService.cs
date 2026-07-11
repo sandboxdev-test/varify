@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.Common;
 using Varify.Application.DTOs.Media;
 using Varify.Domain.Entities;
 using Varify.Domain.Enums;
+using Varify.Infrastructure.Caching;
 using Varify.Infrastructure.Persistence;
 
 namespace Varify.Infrastructure.Services;
@@ -13,13 +15,19 @@ public class MediaService : IMediaService
 {
     private readonly VarifyDbContext _context;
     private readonly IFileStorageService _fileStorageService;
+    private readonly IMemoryCache _cache;
+    private readonly IAuditLogService _auditLogService;
 
     public MediaService(
         VarifyDbContext context,
-        IFileStorageService fileStorageService)
+        IFileStorageService fileStorageService,
+        IMemoryCache cache,
+        IAuditLogService auditLogService)
     {
         _context = context;
         _fileStorageService = fileStorageService;
+        _cache = cache;
+        _auditLogService = auditLogService;
     }
 
     public async Task<Result<MediaFileDto>> UploadIncidentMediaAsync(
@@ -73,6 +81,9 @@ public class MediaService : IMediaService
             ContentType = uploadResult.Data.ContentType,
             FileSize = uploadResult.Data.FileSize,
             MediaType = MediaType.Image,
+            Status = isAdminOrModerator ? MediaStatus.Approved : MediaStatus.Pending,
+            ApprovedAt = isAdminOrModerator ? DateTime.UtcNow : null,
+            ApprovedByUserId = isAdminOrModerator ? userId : null,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -84,7 +95,10 @@ public class MediaService : IMediaService
             "Medya dosyası eklendi.");
     }
 
-    public async Task<Result<List<MediaFileDto>>> GetByIncidentIdAsync(int incidentId)
+    public async Task<Result<List<MediaFileDto>>> GetByIncidentIdAsync(
+        int incidentId,
+        string? currentUserId,
+        bool isAdminOrModerator)
     {
         var incidentExists = await _context.MatchIncidents
             .AsNoTracking()
@@ -95,9 +109,15 @@ public class MediaService : IMediaService
             return Result<List<MediaFileDto>>.Fail("Pozisyon bulunamadı.");
         }
 
+        var hasCurrentUser = !string.IsNullOrWhiteSpace(currentUserId);
+
         var mediaFiles = await _context.MediaFiles
             .AsNoTracking()
             .Where(x => x.MatchIncidentId == incidentId)
+            .Where(x =>
+                isAdminOrModerator ||
+                x.Status == MediaStatus.Approved ||
+                (hasCurrentUser && x.UploadedByUserId == currentUserId))
             .OrderBy(x => x.CreatedAt)
             .Select(x => new MediaFileDto
             {
@@ -110,11 +130,130 @@ public class MediaService : IMediaService
                 ContentType = x.ContentType,
                 FileSize = x.FileSize,
                 MediaType = x.MediaType.ToString(),
+                Status = x.Status.ToString(),
                 CreatedAt = x.CreatedAt
             })
             .ToListAsync();
 
         return Result<List<MediaFileDto>>.Ok(mediaFiles);
+    }
+
+    public async Task<Result<PagedResult<MediaFileDto>>> GetPendingPagedAsync(int page, int pageSize)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+
+        var query = _context.MediaFiles
+            .AsNoTracking()
+            .Where(x => x.Status == MediaStatus.Pending);
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .OrderByDescending(x => x.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(x => new MediaFileDto
+            {
+                Id = x.Id,
+                MatchIncidentId = x.MatchIncidentId,
+                UploadedByUserId = x.UploadedByUserId,
+                FileName = x.FileName,
+                OriginalFileName = x.OriginalFileName,
+                FileUrl = x.FileUrl,
+                ContentType = x.ContentType,
+                FileSize = x.FileSize,
+                MediaType = x.MediaType.ToString(),
+                Status = x.Status.ToString(),
+                CreatedAt = x.CreatedAt
+            })
+            .ToListAsync();
+
+        return Result<PagedResult<MediaFileDto>>.Ok(new PagedResult<MediaFileDto>
+        {
+            Items = items,
+            TotalCount = totalCount,
+            Page = page,
+            PageSize = pageSize
+        });
+    }
+
+    public async Task<Result<MediaFileDto>> ApproveAsync(int mediaFileId, string approvedByUserId)
+    {
+        if (string.IsNullOrWhiteSpace(approvedByUserId))
+        {
+            return Result<MediaFileDto>.Fail("Onaylayan kullanıcı bilgisi bulunamadı.");
+        }
+
+        var mediaFile = await _context.MediaFiles
+            .FirstOrDefaultAsync(x => x.Id == mediaFileId);
+
+        if (mediaFile is null)
+        {
+            return Result<MediaFileDto>.Fail("Medya bulunamadı.");
+        }
+
+        if (mediaFile.Status == MediaStatus.Approved)
+        {
+            return Result<MediaFileDto>.Fail("Medya zaten onaylanmış.");
+        }
+
+        mediaFile.Status = MediaStatus.Approved;
+        mediaFile.ApprovedAt = DateTime.UtcNow;
+        mediaFile.ApprovedByUserId = approvedByUserId;
+        mediaFile.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        _cache.Remove(CacheKeys.HomeFeed);
+        _cache.Remove(CacheKeys.AdminDashboard);
+
+        await _auditLogService.LogAsync(
+            approvedByUserId,
+            "MediaApproved",
+            nameof(MediaFile),
+            mediaFile.Id);
+
+        return Result<MediaFileDto>.Ok(MapToDto(mediaFile), "Medya onaylandı.");
+    }
+
+    public async Task<Result<MediaFileDto>> RejectAsync(int mediaFileId, string rejectedByUserId)
+    {
+        if (string.IsNullOrWhiteSpace(rejectedByUserId))
+        {
+            return Result<MediaFileDto>.Fail("Reddeden kullanıcı bilgisi bulunamadı.");
+        }
+
+        var mediaFile = await _context.MediaFiles
+            .FirstOrDefaultAsync(x => x.Id == mediaFileId);
+
+        if (mediaFile is null)
+        {
+            return Result<MediaFileDto>.Fail("Medya bulunamadı.");
+        }
+
+        if (mediaFile.Status == MediaStatus.Rejected)
+        {
+            return Result<MediaFileDto>.Fail("Medya zaten reddedilmiş.");
+        }
+
+        mediaFile.Status = MediaStatus.Rejected;
+        mediaFile.ApprovedAt = null;
+        mediaFile.ApprovedByUserId = null;
+        mediaFile.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        _cache.Remove(CacheKeys.HomeFeed);
+        _cache.Remove(CacheKeys.AdminDashboard);
+
+        await _auditLogService.LogAsync(
+            rejectedByUserId,
+            "MediaRejected",
+            nameof(MediaFile),
+            mediaFile.Id);
+
+        return Result<MediaFileDto>.Ok(MapToDto(mediaFile), "Medya reddedildi.");
     }
 
     private static MediaFileDto MapToDto(MediaFile mediaFile)
@@ -130,6 +269,7 @@ public class MediaService : IMediaService
             ContentType = mediaFile.ContentType,
             FileSize = mediaFile.FileSize,
             MediaType = mediaFile.MediaType.ToString(),
+            Status = mediaFile.Status.ToString(),
             CreatedAt = mediaFile.CreatedAt
         };
     }

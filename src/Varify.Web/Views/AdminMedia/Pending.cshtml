@@ -1,0 +1,89 @@
+@model Varify.Web.ViewModels.Admin.AdminPendingMediaViewModel
+@using Varify.Web.Helpers
+
+@{
+    ViewData["Title"] = "Bekleyen Medya";
+}
+
+<div class="zf-container">
+    <section class="zf-section-header">
+        <div>
+            <h1 class="zf-section-title">Bekleyen Medya</h1>
+            <p class="zf-section-subtitle">
+                Normal kullanıcıların yüklediği ve admin/moderatör onayı bekleyen görseller.
+            </p>
+        </div>
+
+        <span class="zf-badge zf-badge-yellow">
+            @Model.Pagination.TotalCount bekleyen
+        </span>
+    </section>
+
+    <div class="zf-feed">
+        @if (!Model.MediaFiles.Any())
+        {
+            <article class="zf-card">
+                <h3 class="zf-incident-title">Bekleyen medya yok.</h3>
+                <p class="zf-incident-desc">
+                    Kullanıcılar yeni görsel yükledikçe burada listelenecek.
+                </p>
+            </article>
+        }
+        else
+        {
+            foreach (var media in Model.MediaFiles)
+            {
+                <article class="zf-card zf-admin-incident-card">
+                    <div class="zf-incident-top">
+                        <span class="zf-badge @TurkishTextHelper.StatusBadgeClass(media.Status)">
+                            @TurkishTextHelper.MediaStatus(media.Status)
+                        </span>
+                    </div>
+
+                    <a href="@media.FileUrl" target="_blank" class="zf-media-item" style="max-width: 320px;">
+                        <img src="@media.FileUrl" alt="@media.OriginalFileName" />
+                    </a>
+
+                    <p class="zf-incident-desc">
+                        @media.OriginalFileName
+                    </p>
+
+                    <div class="zf-admin-meta">
+                        <span>@media.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                    </div>
+
+                    <div class="zf-admin-actions">
+                        <a class="zf-btn zf-btn-ghost" href="/incidents/@media.MatchIncidentId">
+                            Pozisyona Git
+                        </a>
+
+                        <form action="/admin/media/@media.Id/approve"
+                              method="post"
+                              class="zf-inline-form">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit" class="zf-btn zf-btn-primary">
+                                Onayla
+                            </button>
+                        </form>
+
+                        <form action="/admin/media/@media.Id/reject"
+                              method="post"
+                              class="zf-inline-form"
+                              onsubmit="return confirm('Bu medyayı reddetmek istediğine emin misin?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit" class="zf-btn zf-btn-danger">
+                                Reddet
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            }
+        }
+    </div>
+
+    <partial name="_Pagination" model="Model.Pagination" />
+</div>

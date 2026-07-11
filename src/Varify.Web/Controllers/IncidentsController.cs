@@ -38,7 +38,11 @@ public class IncidentsController : Controller
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        var result = await _incidentService.GetByIdAsync(id, userId);
+        var isAdminOrModerator =
+            User.IsInRole(Varify.Domain.Constants.RoleNames.Admin) ||
+            User.IsInRole(Varify.Domain.Constants.RoleNames.Moderator);
+
+        var result = await _incidentService.GetByIdAsync(id, userId, isAdminOrModerator);
 
         if (!result.Success || result.Data is null)
         {
@@ -81,7 +85,8 @@ public class IncidentsController : Controller
                     FileUrl = x.FileUrl,
                     OriginalFileName = x.OriginalFileName,
                     ContentType = x.ContentType,
-                    MediaType = x.MediaType
+                    MediaType = x.MediaType,
+                    Status = x.Status
                 })
                 .ToList(),
 

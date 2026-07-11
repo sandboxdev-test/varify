@@ -24,4 +24,10 @@ public class MediaFile : AuditableEntity
     public long FileSize { get; set; }
 
     public MediaType MediaType { get; set; }
+
+    public MediaStatus Status { get; set; } = MediaStatus.Pending;
+
+    public DateTime? ApprovedAt { get; set; }
+
+    public string? ApprovedByUserId { get; set; }
 }

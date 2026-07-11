@@ -20,7 +20,10 @@ public class MediaApiController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetByIncidentId(int incidentId)
     {
-        var result = await _mediaService.GetByIncidentIdAsync(incidentId);
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isAdminOrModerator = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Moderator);
+
+        var result = await _mediaService.GetByIncidentIdAsync(incidentId, currentUserId, isAdminOrModerator);
 
         if (!result.Success)
         {

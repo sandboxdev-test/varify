@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.DTOs.Incidents;
+using Varify.Domain.Constants;
 
 namespace Varify.Web.Api;
 
@@ -35,7 +36,9 @@ public class IncidentsApiController : ControllerBase
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        var result = await _incidentService.GetByIdAsync(id, userId);
+        var isAdminOrModerator = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Moderator);
+
+        var result = await _incidentService.GetByIdAsync(id, userId, isAdminOrModerator);
 
         if (!result.Success)
         {
