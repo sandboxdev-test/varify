@@ -103,3 +103,46 @@
         }
     });
 })();
+
+(function () {
+    function closeDropdown(dropdown) {
+        dropdown.classList.remove('zf-nav-dropdown-open');
+
+        var toggle = dropdown.querySelector('.zf-nav-dropdown-toggle');
+
+        if (toggle) {
+            toggle.setAttribute('aria-expanded', 'false');
+        }
+    }
+
+    document.querySelectorAll('.zf-nav-dropdown-toggle').forEach(function (toggle) {
+        var dropdown = toggle.closest('.zf-nav-dropdown');
+
+        if (!dropdown) {
+            return;
+        }
+
+        toggle.addEventListener('click', function (event) {
+            event.stopPropagation();
+
+            var isOpen = dropdown.classList.toggle('zf-nav-dropdown-open');
+            toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+    });
+
+    document.addEventListener('click', function (event) {
+        document.querySelectorAll('.zf-nav-dropdown.zf-nav-dropdown-open').forEach(function (dropdown) {
+            if (!dropdown.contains(event.target)) {
+                closeDropdown(dropdown);
+            }
+        });
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') {
+            return;
+        }
+
+        document.querySelectorAll('.zf-nav-dropdown.zf-nav-dropdown-open').forEach(closeDropdown);
+    });
+})();

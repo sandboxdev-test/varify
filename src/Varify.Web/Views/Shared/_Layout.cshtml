@@ -26,19 +26,27 @@
 
                     @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
                     {
-                        <a class="zf-nav-link" href="/admin/dashboard">Dashboard</a>
-                        <a class="zf-nav-link" href="/admin/matches/create">Maç Ekle</a>
-                        <a class="zf-nav-link" href="/admin/teams">Takım Yönetimi</a>
-                        <a class="zf-nav-link" href="/admin/leagues">Lig Yönetimi</a>
-                        <a class="zf-nav-link" href="/admin/seasons">Sezon Yönetimi</a>
-                        <a class="zf-nav-link" href="/admin/incidents/pending">Onay Bekleyenler</a>
-                        <a class="zf-nav-link" href="/admin/media/pending">Bekleyen Medya</a>
-                    }
+                        <div class="zf-nav-dropdown">
+                            <button type="button" class="zf-nav-link zf-nav-dropdown-toggle" aria-haspopup="true" aria-expanded="false">
+                                Yönetim <span class="zf-nav-dropdown-caret">▾</span>
+                            </button>
 
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <a class="zf-nav-link" href="/admin/fixture-import">Fikstür İçe Aktar</a>
-                        <a class="zf-nav-link" href="/admin/users">Kullanıcı Yönetimi</a>
+                            <div class="zf-nav-dropdown-menu">
+                                <a href="/admin/dashboard">Dashboard</a>
+                                <a href="/admin/matches/create">Maç Ekle</a>
+                                <a href="/admin/teams">Takım Yönetimi</a>
+                                <a href="/admin/leagues">Lig Yönetimi</a>
+                                <a href="/admin/seasons">Sezon Yönetimi</a>
+                                <a href="/admin/incidents/pending">Onay Bekleyenler</a>
+                                <a href="/admin/media/pending">Bekleyen Medya</a>
+
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a href="/admin/fixture-import">Fikstür İçe Aktar</a>
+                                    <a href="/admin/users">Kullanıcı Yönetimi</a>
+                                }
+                            </div>
+                        </div>
                     }
                 </nav>
 
