@@ -571,6 +571,33 @@ namespace Varify.Infrastructure.Persistence.Migrations
                     b.ToTable("Seasons", (string)null);
                 });
 
+            modelBuilder.Entity("Varify.Domain.Entities.SportApiUsage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("RequestCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("YearMonth")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("YearMonth")
+                        .IsUnique();
+
+                    b.ToTable("SportApiUsages", (string)null);
+                });
+
             modelBuilder.Entity("Varify.Domain.Entities.Team", b =>
                 {
                     b.Property<int>("Id")

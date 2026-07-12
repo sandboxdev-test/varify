@@ -1,3 +1,5 @@
+@model Varify.Web.ViewModels.Admin.FixtureImportIndexViewModel
+
 @{
     ViewData["Title"] = "Fikstür İçe Aktarma";
 }
@@ -22,6 +24,19 @@
             yaklaşık 35-40 istek harcar, bu yüzden sık tekrarlamak yerine sezon başında bir kez
             veya fikstür değiştiğinde çalıştırman önerilir.
         </p>
+
+        <p class="zf-incident-desc">
+            <strong>Bu ay kullanılan: @Model.RequestCount/@Model.MonthlyLimit istek</strong>
+            (kalan: @Model.RemainingRequests)
+        </p>
+
+        @if (Model.RemainingRequests < 40)
+        {
+            <div class="zf-badge zf-badge-yellow">
+                Senkronizasyon yaklaşık 35-40 istek gerektirir; bu ay yalnızca @Model.RemainingRequests istek kaldı.
+                Senkron yarıda kesilebilir.
+            </div>
+        }
 
         <form method="post" action="/admin/fixture-import/sync">
             @Html.AntiForgeryToken()

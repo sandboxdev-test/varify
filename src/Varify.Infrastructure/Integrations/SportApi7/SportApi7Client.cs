@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using Varify.Application.Abstractions.Services;
 
 namespace Varify.Infrastructure.Integrations.SportApi7;
 
@@ -11,10 +12,12 @@ public class SportApi7Client : ISportApi7Client
     };
 
     private readonly HttpClient _httpClient;
+    private readonly ISportApiUsageService _usageService;
 
-    public SportApi7Client(HttpClient httpClient)
+    public SportApi7Client(HttpClient httpClient, ISportApiUsageService usageService)
     {
         _httpClient = httpClient;
+        _usageService = usageService;
     }
 
     public async Task<List<SofaSeasonDto>> GetSeasonsAsync(int tournamentId, CancellationToken cancellationToken)
@@ -60,6 +63,8 @@ public class SportApi7Client : ISportApi7Client
     private async Task<T?> GetAsync<T>(string requestUri, CancellationToken cancellationToken)
     {
         using var response = await _httpClient.GetAsync(requestUri, cancellationToken);
+
+        await _usageService.IncrementAsync(cancellationToken);
 
         response.EnsureSuccessStatusCode();
 

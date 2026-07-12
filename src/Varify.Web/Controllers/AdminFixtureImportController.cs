@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Varify.Application.Abstractions.Services;
 using Varify.Domain.Constants;
+using Varify.Web.ViewModels.Admin;
 
 namespace Varify.Web.Controllers;
 
@@ -9,16 +10,29 @@ namespace Varify.Web.Controllers;
 public class AdminFixtureImportController : Controller
 {
     private readonly IFixtureImportService _fixtureImportService;
+    private readonly ISportApiUsageService _sportApiUsageService;
 
-    public AdminFixtureImportController(IFixtureImportService fixtureImportService)
+    public AdminFixtureImportController(
+        IFixtureImportService fixtureImportService,
+        ISportApiUsageService sportApiUsageService)
     {
         _fixtureImportService = fixtureImportService;
+        _sportApiUsageService = sportApiUsageService;
     }
 
     [HttpGet("/admin/fixture-import")]
-    public IActionResult Index()
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        return View();
+        var usage = await _sportApiUsageService.GetCurrentUsageAsync(cancellationToken);
+
+        var viewModel = new FixtureImportIndexViewModel
+        {
+            RequestCount = usage.RequestCount,
+            MonthlyLimit = usage.MonthlyLimit,
+            RemainingRequests = usage.RemainingRequests
+        };
+
+        return View(viewModel);
     }
 
     [HttpPost("/admin/fixture-import/sync")]
