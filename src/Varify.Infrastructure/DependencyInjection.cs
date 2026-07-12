@@ -128,8 +128,16 @@ public static class DependencyInjection
         services.AddHttpClient<ISportApi7Client, SportApi7Client>(client =>
         {
             client.BaseAddress = new Uri(sportApi7Options.BaseUrl);
-            client.DefaultRequestHeaders.Add("X-RapidAPI-Key", sportApi7Options.ApiKey);
-            client.DefaultRequestHeaders.Add("X-RapidAPI-Host", sportApi7Options.Host);
+
+            if (!string.IsNullOrWhiteSpace(sportApi7Options.ApiKey))
+            {
+                client.DefaultRequestHeaders.Add("X-RapidAPI-Key", sportApi7Options.ApiKey);
+            }
+
+            if (!string.IsNullOrWhiteSpace(sportApi7Options.Host))
+            {
+                client.DefaultRequestHeaders.Add("X-RapidAPI-Host", sportApi7Options.Host);
+            }
         });
 
         services.AddScoped<IFixtureImportService, FixtureImportService>();

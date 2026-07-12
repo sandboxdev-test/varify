@@ -19,6 +19,8 @@ services:
         value: "120"
       - key: Database__ApplyMigrationsOnStartup
         value: "true" # Set to true for the first deploy to auto-create schema, then set to false
+      - key: SportApi7__ApiKey
+        sync: false # Required for /admin/fixture-import. Set this to your RapidAPI "SportAPI7" key
       # - key: SeedAdmin__Email
       #   value: admin@varify.com
       # - key: SeedAdmin__Password

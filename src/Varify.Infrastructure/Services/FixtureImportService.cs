@@ -39,25 +39,52 @@ public class FixtureImportService : IFixtureImportService
 
     public async Task<Result<FixtureImportResultDto>> ImportSuperLigFixtureAsync(CancellationToken cancellationToken)
     {
-        var tournamentId = _options.SuperLigTournamentId;
-
-        var seasons = await _client.GetSeasonsAsync(tournamentId, cancellationToken);
-        var sofaSeason = seasons.MaxBy(x => x.Id);
-
-        if (sofaSeason is null)
+        if (string.IsNullOrWhiteSpace(_options.ApiKey))
         {
-            return Result<FixtureImportResultDto>.Fail("SportAPI7'den sezon bilgisi alınamadı.");
+            return Result<FixtureImportResultDto>.Fail(
+                "SportAPI7 API anahtarı yapılandırılmamış. Render ortam değişkenlerinde SportApi7__ApiKey değerini ayarlayın.");
         }
 
-        var league = await EnsureLeagueAsync(cancellationToken);
-        var season = await EnsureSeasonAsync(league, sofaSeason, cancellationToken);
+        var tournamentId = _options.SuperLigTournamentId;
 
-        var sofaTeams = await _client.GetTeamsAsync(tournamentId, sofaSeason.Id, cancellationToken);
-        var (teamIdByExternalId, teamsCreated, teamsUpdated) = await UpsertTeamsAsync(league, sofaTeams, cancellationToken);
+        List<SofaTeamDto> sofaTeams;
+        League league;
+        Season season;
+        SofaSeasonDto sofaSeason;
+        Dictionary<int, int> teamIdByExternalId;
+        int teamsCreated;
+        int teamsUpdated;
+        List<int> rounds;
 
-        await _context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            var seasons = await _client.GetSeasonsAsync(tournamentId, cancellationToken);
+            var maxSeason = seasons.MaxBy(x => x.Id);
 
-        var rounds = await _client.GetRoundNumbersAsync(tournamentId, sofaSeason.Id, cancellationToken);
+            if (maxSeason is null)
+            {
+                return Result<FixtureImportResultDto>.Fail("SportAPI7'den sezon bilgisi alınamadı.");
+            }
+
+            sofaSeason = maxSeason;
+
+            league = await EnsureLeagueAsync(cancellationToken);
+            season = await EnsureSeasonAsync(league, sofaSeason, cancellationToken);
+
+            sofaTeams = await _client.GetTeamsAsync(tournamentId, sofaSeason.Id, cancellationToken);
+            (teamIdByExternalId, teamsCreated, teamsUpdated) = await UpsertTeamsAsync(league, sofaTeams, cancellationToken);
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            rounds = await _client.GetRoundNumbersAsync(tournamentId, sofaSeason.Id, cancellationToken);
+        }
+        catch (HttpRequestException exception)
+        {
+            _logger.LogError(exception, "SportAPI7 request failed during fixture import setup.");
+
+            return Result<FixtureImportResultDto>.Fail(
+                $"SportAPI7 isteği başarısız oldu (API anahtarı geçersiz olabilir veya aylık istek limiti dolmuş olabilir): {exception.Message}");
+        }
 
         if (rounds.Count == 0)
         {
