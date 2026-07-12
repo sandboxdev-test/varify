@@ -7,6 +7,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Varify.UnitTests/Varify.UnitTests.csproj" />
+    <Project Path="tests/Varify.IntegrationTests/Varify.IntegrationTests.csproj" />
   </Folder>
 </Solution>
 
