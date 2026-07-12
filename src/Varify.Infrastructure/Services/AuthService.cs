@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.Common;
 using Varify.Application.DTOs.Auth;
 using Varify.Domain.Constants;
 using Varify.Infrastructure.Authentication;
+using Varify.Infrastructure.Email;
 using Varify.Infrastructure.Identity;
 
 namespace Varify.Infrastructure.Services;
@@ -13,15 +15,21 @@ public class AuthService : IAuthService
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly JwtTokenGenerator _jwtTokenGenerator;
+    private readonly IEmailSender _emailSender;
+    private readonly SmtpOptions _smtpOptions;
     private readonly ILogger<AuthService> _logger;
 
     public AuthService(
         UserManager<ApplicationUser> userManager,
         JwtTokenGenerator jwtTokenGenerator,
+        IEmailSender emailSender,
+        IOptions<SmtpOptions> smtpOptions,
         ILogger<AuthService> logger)
     {
         _userManager = userManager;
         _jwtTokenGenerator = jwtTokenGenerator;
+        _emailSender = emailSender;
+        _smtpOptions = smtpOptions.Value;
         _logger = logger;
     }
 
@@ -117,13 +125,33 @@ public class AuthService : IAuthService
         {
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
 
-            // NOT: E-posta gönderim altyapısı henüz kurulmadı (MVP aşaması).
-            // Sıfırlama linki geliştirici loglarına yazılıyor, gerçek bir e-posta gönderilmiyor.
-            _logger.LogInformation(
-                "Şifre sıfırlama talebi oluşturuldu. Email: {Email}, Link: /auth/reset-password?email={EncodedEmail}&token={EncodedToken}",
-                user.Email,
-                Uri.EscapeDataString(user.Email!),
-                Uri.EscapeDataString(token));
+            var link =
+                $"{_smtpOptions.PublicBaseUrl}/auth/reset-password?email={Uri.EscapeDataString(user.Email!)}&token={Uri.EscapeDataString(token)}";
+
+            var htmlBody =
+                $"<p>Merhaba,</p>" +
+                $"<p>Varify hesabın için bir şifre sıfırlama talebi aldık. Şifreni sıfırlamak için aşağıdaki linke tıkla:</p>" +
+                $"<p><a href=\"{link}\">{link}</a></p>" +
+                $"<p>Bu talebi sen oluşturmadıysan bu e-postayı yok sayabilirsin.</p>";
+
+            var plainTextBody =
+                $"Varify hesabın için şifre sıfırlama talebi aldık. Şifreni sıfırlamak için: {link}\n\n" +
+                "Bu talebi sen oluşturmadıysan bu e-postayı yok sayabilirsin.";
+
+            var sent = await _emailSender.SendAsync(
+                user.Email!,
+                "Varify - Şifre Sıfırlama",
+                htmlBody,
+                plainTextBody,
+                CancellationToken.None);
+
+            if (!sent)
+            {
+                _logger.LogWarning(
+                    "Şifre sıfırlama e-postası gönderilemedi. Email: {Email}, Link: {Link}",
+                    user.Email,
+                    link);
+            }
         }
 
         return Result<bool>.Ok(true, "Bu email adresine ait bir hesap varsa, şifre sıfırlama linki oluşturuldu.");

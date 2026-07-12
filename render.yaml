@@ -21,6 +21,20 @@ services:
         value: "true" # Set to true for the first deploy to auto-create schema, then set to false
       - key: SportApi7__ApiKey
         sync: false # Required for /admin/fixture-import. Set this to your RapidAPI "SportAPI7" key
+      - key: Smtp__Host
+        value: smtp.gmail.com
+      - key: Smtp__Port
+        value: "587"
+      - key: Smtp__User
+        sync: false # Set this to your Gmail address
+      - key: Smtp__Password
+        sync: false # Set this to your Gmail App Password (not your regular password)
+      - key: Smtp__FromAddress
+        sync: false # Usually the same as Smtp__User
+      - key: Smtp__FromName
+        value: Varify
+      - key: Smtp__PublicBaseUrl
+        sync: false # Set this to your public Render URL, e.g. https://varify-web.onrender.com
       # - key: SeedAdmin__Email
       #   value: admin@varify.com
       # - key: SeedAdmin__Password

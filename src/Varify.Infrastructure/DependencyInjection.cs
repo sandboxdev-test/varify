@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using Npgsql;
 using Varify.Application.Abstractions.Services;
 using Varify.Infrastructure.Authentication;
+using Varify.Infrastructure.Email;
 using Varify.Infrastructure.Identity;
 using Varify.Infrastructure.FileStorage;
 using Varify.Infrastructure.Integrations.SportApi7;
@@ -92,6 +93,22 @@ public static class DependencyInjection
                 };
             });
 
+        var smtpOptions = configuration.GetSection("Smtp").Get<SmtpOptions>() ?? new SmtpOptions();
+
+        services.Configure<SmtpOptions>(options =>
+        {
+            options.Host = smtpOptions.Host;
+            options.Port = smtpOptions.Port;
+            options.EnableStartTls = smtpOptions.EnableStartTls;
+            options.User = smtpOptions.User;
+            options.Password = smtpOptions.Password;
+            options.FromAddress = smtpOptions.FromAddress;
+            options.FromName = smtpOptions.FromName;
+            options.PublicBaseUrl = smtpOptions.PublicBaseUrl;
+        });
+
+        services.AddScoped<IEmailSender, MailKitEmailSender>();
+
         services.AddScoped<JwtTokenGenerator>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITeamService, TeamService>();
@@ -124,6 +141,8 @@ public static class DependencyInjection
             options.BaseUrl = sportApi7Options.BaseUrl;
             options.SuperLigTournamentId = sportApi7Options.SuperLigTournamentId;
         });
+
+        services.AddScoped<ISportApiUsageService, SportApiUsageService>();
 
         services.AddHttpClient<ISportApi7Client, SportApi7Client>(client =>
         {
