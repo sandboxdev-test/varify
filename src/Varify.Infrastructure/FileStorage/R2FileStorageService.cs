@@ -133,4 +133,14 @@ public class R2FileStorageService : IFileStorageService
 
         return Result<FileUploadResultDto>.Ok(result, "Dosya yüklendi.");
     }
+
+    public async Task DeleteFileAsync(string filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath))
+        {
+            return;
+        }
+
+        await _client.DeleteObjectAsync(_r2Options.BucketName, filePath);
+    }
 }

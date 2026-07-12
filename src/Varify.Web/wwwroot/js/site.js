@@ -146,3 +146,14 @@
         document.querySelectorAll('.zf-nav-dropdown.zf-nav-dropdown-open').forEach(closeDropdown);
     });
 })();
+
+(function () {
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        var message = form.dataset ? form.dataset.confirm : null;
+
+        if (message && !window.confirm(message)) {
+            event.preventDefault();
+        }
+    });
+})();

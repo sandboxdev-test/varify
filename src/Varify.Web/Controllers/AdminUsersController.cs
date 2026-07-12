@@ -39,7 +39,8 @@ public class AdminUsersController : Controller
                 Email = x.Email,
                 Role = x.Role,
                 CreatedAt = x.CreatedAt,
-                LastLoginAt = x.LastLoginAt
+                LastLoginAt = x.LastLoginAt,
+                IsBanned = x.IsBanned
             })
             .ToList();
 
@@ -68,6 +69,42 @@ public class AdminUsersController : Controller
         }
 
         var result = await _userAdminService.ChangeRoleAsync(id, role, actorUserId);
+
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost("/admin/users/{id}/ban")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Ban(string id)
+    {
+        var actorUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _userAdminService.BanAsync(id, actorUserId);
+
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost("/admin/users/{id}/unban")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Unban(string id)
+    {
+        var actorUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _userAdminService.UnbanAsync(id, actorUserId);
 
         TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
 

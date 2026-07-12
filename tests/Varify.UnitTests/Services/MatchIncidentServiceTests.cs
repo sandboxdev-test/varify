@@ -17,7 +17,7 @@ public class MatchIncidentServiceTests
         var auditLogService = new AuditLogService(context);
         var fileUploadOptions = Options.Create(new FileUploadOptions());
         var mediaService = new MediaService(context, null!, fileUploadOptions, cache, auditLogService);
-        var commentService = new CommentService(context);
+        var commentService = new CommentService(context, auditLogService);
 
         return new MatchIncidentService(context, mediaService, commentService, cache, auditLogService);
     }
@@ -104,5 +104,36 @@ public class MatchIncidentServiceTests
         Assert.Equal("IncidentApproved", auditLog.Action);
         Assert.Equal("admin-1", auditLog.ActorUserId);
         Assert.Equal(incident.Id, auditLog.EntityId);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_HidesIncidentFromReads_AndWritesAuditLog()
+    {
+        var context = InMemoryDbContextFactory.Create();
+        var incident = await SeedHelper.CreateApprovedIncidentAsync(context);
+        var sut = CreateSut(context);
+
+        var result = await sut.DeleteAsync(incident.Id, "admin-1");
+
+        Assert.True(result.Success);
+
+        var afterDelete = await sut.GetByIdAsync(incident.Id);
+        Assert.False(afterDelete.Success);
+
+        var auditLog = Assert.Single(context.AuditLogs);
+        Assert.Equal("IncidentDeleted", auditLog.Action);
+        Assert.Equal("admin-1", auditLog.ActorUserId);
+        Assert.Equal(incident.Id, auditLog.EntityId);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_Fails_WhenIncidentDoesNotExist()
+    {
+        var context = InMemoryDbContextFactory.Create();
+        var sut = CreateSut(context);
+
+        var result = await sut.DeleteAsync(999, "admin-1");
+
+        Assert.False(result.Success);
     }
 }

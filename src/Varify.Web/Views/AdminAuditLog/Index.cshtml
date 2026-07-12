@@ -1,0 +1,63 @@
+@model Varify.Web.ViewModels.Admin.AdminAuditLogListViewModel
+@using Varify.Web.Helpers
+
+@{
+    ViewData["Title"] = "Denetim Kayıtları";
+}
+
+<div class="zf-container">
+    <section class="zf-section-header">
+        <div>
+            <h1 class="zf-section-title">Denetim Kayıtları</h1>
+            <p class="zf-section-subtitle">
+                Admin/moderatörlerin onay, red, silme ve rol değişikliği işlemlerinin geçmişi.
+            </p>
+        </div>
+
+        <span class="zf-badge zf-badge-green">
+            @Model.Pagination.TotalCount kayıt
+        </span>
+    </section>
+
+    <div class="zf-feed">
+        @if (!Model.Logs.Any())
+        {
+            <article class="zf-card">
+                <h3 class="zf-incident-title">Henüz kayıt yok.</h3>
+                <p class="zf-incident-desc">
+                    Onay, red, silme gibi işlemler yapıldıkça burada listelenecek.
+                </p>
+            </article>
+        }
+        else
+        {
+            foreach (var log in Model.Logs)
+            {
+                <article class="zf-card zf-admin-incident-card">
+                    <div class="zf-incident-top">
+                        <span class="zf-badge zf-badge-green">
+                            @TurkishTextHelper.AuditAction(log.Action)
+                        </span>
+
+                        <span>@log.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                    </div>
+
+                    <h3 class="zf-incident-title">
+                        @(log.ActorDisplayName ?? "Bilinmeyen kullanıcı")
+                    </h3>
+
+                    <div class="zf-admin-meta">
+                        <span>@log.EntityType #@log.EntityId</span>
+
+                        @if (!string.IsNullOrWhiteSpace(log.Details))
+                        {
+                            <span>@log.Details</span>
+                        }
+                    </div>
+                </article>
+            }
+        }
+    </div>
+
+    <partial name="_Pagination" model="Model.Pagination" />
+</div>

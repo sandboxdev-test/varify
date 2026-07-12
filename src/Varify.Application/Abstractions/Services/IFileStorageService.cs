@@ -17,4 +17,6 @@ public interface IFileStorageService
     Task<Result<FileUploadResultDto>> UploadTeamLogoAsync(
         IFormFile file,
         int teamId);
+
+    Task DeleteFileAsync(string filePath);
 }

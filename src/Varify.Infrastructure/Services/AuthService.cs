@@ -90,6 +90,11 @@ public class AuthService : IAuthService
             return Result<AuthResponseDto>.Fail("Email veya şifre hatalı.");
         }
 
+        if (await _userManager.IsLockedOutAsync(user))
+        {
+            return Result<AuthResponseDto>.Fail("Hesabınız engellenmiştir.");
+        }
+
         var passwordValid = await _userManager.CheckPasswordAsync(user, request.Password);
 
         if (!passwordValid)

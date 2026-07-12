@@ -98,7 +98,7 @@
                         <form action="/admin/media/@media.Id/reject"
                               method="post"
                               class="zf-inline-form"
-                              onsubmit="return confirm('Bu medyayı reddetmek istediğine emin misin?');">
+                              data-confirm="Bu medyayı reddetmek istediğine emin misin?">
 
                             @Html.AntiForgeryToken()
 
@@ -106,6 +106,21 @@
                                 Reddet
                             </button>
                         </form>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <form action="/admin/media/@media.Id/delete"
+                                  method="post"
+                                  class="zf-inline-form"
+                                  data-confirm="Bu medyayı kalıcı olarak silmek istediğine emin misin? Bu işlem geri alınamaz.">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit" class="zf-btn zf-btn-danger">
+                                    Kalıcı Sil
+                                </button>
+                            </form>
+                        }
                     </div>
                 </article>
             }

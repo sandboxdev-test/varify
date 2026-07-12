@@ -131,4 +131,14 @@ public class LocalFileStorageService : IFileStorageService
 
         return Result<FileUploadResultDto>.Ok(result, "Dosya yüklendi.");
     }
+
+    public Task DeleteFileAsync(string filePath)
+    {
+        if (!string.IsNullOrWhiteSpace(filePath) && File.Exists(filePath))
+        {
+            File.Delete(filePath);
+        }
+
+        return Task.CompletedTask;
+    }
 }

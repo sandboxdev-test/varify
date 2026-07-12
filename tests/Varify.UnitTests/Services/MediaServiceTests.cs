@@ -209,6 +209,35 @@ public class MediaServiceTests
         Assert.Single(uploaderView.Data!);
     }
 
+    [Fact]
+    public async Task DeleteAsync_RemovesMediaPermanently_AndWritesAuditLog()
+    {
+        var context = InMemoryDbContextFactory.Create();
+        var incident = await SeedHelper.CreatePendingIncidentAsync(context, "user-1");
+        var sut = CreateSut(context);
+
+        var uploaded = await sut.UploadIncidentMediaAsync(incident.Id, new FakeFormFile("test.jpg"), "user-1", isAdminOrModerator: false);
+
+        var result = await sut.DeleteAsync(uploaded.Data!.Id, "admin-1");
+
+        Assert.True(result.Success);
+        Assert.Empty(context.MediaFiles);
+
+        var auditEntry = Assert.Single(context.AuditLogs);
+        Assert.Equal("MediaDeleted", auditEntry.Action);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_Fails_WhenMediaDoesNotExist()
+    {
+        var context = InMemoryDbContextFactory.Create();
+        var sut = CreateSut(context);
+
+        var result = await sut.DeleteAsync(999, "admin-1");
+
+        Assert.False(result.Success);
+    }
+
     private class FakeFormFile : IFormFile
     {
         public FakeFormFile(string fileName)
@@ -260,5 +289,7 @@ public class MediaServiceTests
         {
             throw new NotImplementedException();
         }
+
+        public Task DeleteFileAsync(string filePath) => Task.CompletedTask;
     }
 }

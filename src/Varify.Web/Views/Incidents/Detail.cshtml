@@ -30,6 +30,21 @@
             </span>
         </div>
 
+        @if (User.IsInRole("Admin"))
+        {
+            <form action="/incidents/@Model.Id/delete"
+                  method="post"
+                  class="zf-inline-form"
+                  data-confirm="Bu pozisyonu kalıcı olarak silmek istediğine emin misin?">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit" class="zf-btn zf-btn-danger zf-btn-sm">
+                    Pozisyonu Sil
+                </button>
+            </form>
+        }
+
         <p class="zf-incident-detail-description">
             @Model.Description
         </p>
@@ -210,6 +225,22 @@
                             <div class="zf-comment-header">
                                 <strong>@(comment.DisplayName ?? "Kullanıcı")</strong>
                                 <span>@comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+
+                                @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+                                {
+                                    <form action="/comments/@comment.Id/delete"
+                                          method="post"
+                                          class="zf-inline-form"
+                                          data-confirm="Bu yorumu silmek istediğine emin misin?">
+
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="incidentId" value="@Model.Id" />
+
+                                        <button type="submit" class="zf-btn zf-btn-ghost zf-btn-sm">
+                                            Sil
+                                        </button>
+                                    </form>
+                                }
                             </div>
 
                             <p>@comment.Content</p>
@@ -244,6 +275,22 @@
                                             <div class="zf-comment-header">
                                                 <strong>@(reply.DisplayName ?? "Kullanıcı")</strong>
                                                 <span>@reply.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+
+                                                @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+                                                {
+                                                    <form action="/comments/@reply.Id/delete"
+                                                          method="post"
+                                                          class="zf-inline-form"
+                                                          data-confirm="Bu cevabı silmek istediğine emin misin?">
+
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="incidentId" value="@Model.Id" />
+
+                                                        <button type="submit" class="zf-btn zf-btn-ghost zf-btn-sm">
+                                                            Sil
+                                                        </button>
+                                                    </form>
+                                                }
                                             </div>
 
                                             <p>@reply.Content</p>

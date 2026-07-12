@@ -81,6 +81,24 @@ public static class TurkishTextHelper
         };
     }
 
+    public static string AuditAction(string? value)
+    {
+        return value switch
+        {
+            "IncidentApproved" => "Pozisyon Onaylandı",
+            "IncidentRejected" => "Pozisyon Reddedildi",
+            "IncidentDeleted" => "Pozisyon Silindi",
+            "CommentDeleted" => "Yorum Silindi",
+            "MediaApproved" => "Medya Onaylandı",
+            "MediaRejected" => "Medya Reddedildi",
+            "MediaDeleted" => "Medya Kalıcı Olarak Silindi",
+            "UserRoleChanged" => "Kullanıcı Rolü Değiştirildi",
+            "UserBanned" => "Kullanıcı Engellendi",
+            "UserUnbanned" => "Kullanıcının Engeli Kaldırıldı",
+            _ => value ?? "-"
+        };
+    }
+
     public static string MediaStatus(string? value)
     {
         return value switch

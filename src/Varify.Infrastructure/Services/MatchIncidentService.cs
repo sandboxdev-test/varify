@@ -390,4 +390,36 @@ public class MatchIncidentService : IMatchIncidentService
 
         return await GetByIdAsync(incident.Id, isAdminOrModerator: true);
     }
+
+    public async Task<Result<bool>> DeleteAsync(int id, string deletedByUserId)
+    {
+        if (string.IsNullOrWhiteSpace(deletedByUserId))
+        {
+            return Result<bool>.Fail("Silen kullanıcı bilgisi bulunamadı.");
+        }
+
+        var incident = await _context.MatchIncidents
+            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+
+        if (incident is null)
+        {
+            return Result<bool>.Fail("Pozisyon bulunamadı.");
+        }
+
+        incident.IsDeleted = true;
+        incident.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        _cache.Remove(CacheKeys.HomeFeed);
+        _cache.Remove(CacheKeys.AdminDashboard);
+
+        await _auditLogService.LogAsync(
+            deletedByUserId,
+            "IncidentDeleted",
+            nameof(MatchIncident),
+            incident.Id);
+
+        return Result<bool>.Ok(true, "Pozisyon silindi.");
+    }
 }

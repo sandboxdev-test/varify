@@ -37,6 +37,13 @@
                         <span class="zf-badge zf-badge-green">
                             @TurkishTextHelper.Role(user.Role)
                         </span>
+
+                        @if (user.IsBanned)
+                        {
+                            <span class="zf-badge zf-badge-red">
+                                Engellenmiş
+                            </span>
+                        }
                     </div>
 
                     <h3 class="zf-incident-title">
@@ -57,27 +64,57 @@
                     @if (user.Id == currentUserId)
                     {
                         <p class="zf-incident-desc">
-                            Kendi rolünüzü buradan değiştiremezsiniz.
+                            Kendi rolünüzü/durumunuzu buradan değiştiremezsiniz.
                         </p>
                     }
                     else
                     {
-                        <form action="/admin/users/@user.Id/role"
-                              method="post"
-                              class="zf-inline-form">
+                        <div class="zf-admin-actions">
+                            <form action="/admin/users/@user.Id/role"
+                                  method="post"
+                                  class="zf-inline-form">
 
-                            @Html.AntiForgeryToken()
+                                @Html.AntiForgeryToken()
 
-                            <select name="role">
-                                <option value="User" selected="@(user.Role == "User")">Kullanıcı</option>
-                                <option value="Moderator" selected="@(user.Role == "Moderator")">Moderatör</option>
-                                <option value="Admin" selected="@(user.Role == "Admin")">Yönetici</option>
-                            </select>
+                                <select name="role">
+                                    <option value="User" selected="@(user.Role == "User")">Kullanıcı</option>
+                                    <option value="Moderator" selected="@(user.Role == "Moderator")">Moderatör</option>
+                                    <option value="Admin" selected="@(user.Role == "Admin")">Yönetici</option>
+                                </select>
 
-                            <button type="submit" class="zf-btn zf-btn-primary">
-                                Rolü Güncelle
-                            </button>
-                        </form>
+                                <button type="submit" class="zf-btn zf-btn-primary">
+                                    Rolü Güncelle
+                                </button>
+                            </form>
+
+                            @if (user.IsBanned)
+                            {
+                                <form action="/admin/users/@user.Id/unban"
+                                      method="post"
+                                      class="zf-inline-form">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit" class="zf-btn zf-btn-primary">
+                                        Engeli Kaldır
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form action="/admin/users/@user.Id/ban"
+                                      method="post"
+                                      class="zf-inline-form"
+                                      data-confirm="Bu kullanıcıyı engellemek istediğine emin misin?">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit" class="zf-btn zf-btn-danger">
+                                        Engelle
+                                    </button>
+                                </form>
+                            }
+                        </div>
                     }
                 </article>
             }

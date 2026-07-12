@@ -21,4 +21,6 @@ public interface IMatchIncidentService
     Task<Result<IncidentDetailDto>> ApproveAsync(int id, string approvedByUserId);
 
     Task<Result<IncidentDetailDto>> RejectAsync(int id, string rejectedByUserId);
+
+    Task<Result<bool>> DeleteAsync(int id, string deletedByUserId);
 }

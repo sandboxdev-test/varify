@@ -13,4 +13,6 @@ public class UserListItemDto
     public DateTime CreatedAt { get; set; }
 
     public DateTime? LastLoginAt { get; set; }
+
+    public bool IsBanned { get; set; }
 }

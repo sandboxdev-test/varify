@@ -12,10 +12,12 @@ namespace Varify.Infrastructure.Services;
 public class CommentService : ICommentService
 {
     private readonly VarifyDbContext _context;
+    private readonly IAuditLogService _auditLogService;
 
-    public CommentService(VarifyDbContext context)
+    public CommentService(VarifyDbContext context, IAuditLogService auditLogService)
     {
         _context = context;
+        _auditLogService = auditLogService;
     }
 
     public async Task<Result<List<CommentDto>>> GetByIncidentIdAsync(int incidentId)
@@ -184,6 +186,40 @@ public class CommentService : ICommentService
         return Result<CommentDto>.Ok(
             MapToDto(reply, displayName),
             "Cevap eklendi.");
+    }
+
+    public async Task<Result<bool>> DeleteAsync(int commentId, string userId, bool isAdminOrModerator)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Result<bool>.Fail("Kullanıcı bilgisi bulunamadı.");
+        }
+
+        if (!isAdminOrModerator)
+        {
+            return Result<bool>.Fail("Bu yorumu silme yetkiniz yok.");
+        }
+
+        var comment = await _context.Comments
+            .FirstOrDefaultAsync(x => x.Id == commentId && !x.IsDeleted);
+
+        if (comment is null)
+        {
+            return Result<bool>.Fail("Yorum bulunamadı.");
+        }
+
+        comment.IsDeleted = true;
+        comment.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        await _auditLogService.LogAsync(
+            userId,
+            "CommentDeleted",
+            nameof(Comment),
+            comment.Id);
+
+        return Result<bool>.Ok(true, "Yorum silindi.");
     }
 
     private static Result<CommentDto> ValidateContent(string? content)

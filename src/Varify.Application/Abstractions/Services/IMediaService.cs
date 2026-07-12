@@ -28,4 +28,6 @@ public interface IMediaService
     Task<Result<MediaFileDto>> ApproveAsync(int mediaFileId, string approvedByUserId);
 
     Task<Result<MediaFileDto>> RejectAsync(int mediaFileId, string rejectedByUserId);
+
+    Task<Result<bool>> DeleteAsync(int mediaFileId, string deletedByUserId);
 }

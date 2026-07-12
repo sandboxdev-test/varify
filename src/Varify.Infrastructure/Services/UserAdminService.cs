@@ -51,7 +51,8 @@ public class UserAdminService : IUserAdminService
                 Email = x.user.Email ?? string.Empty,
                 Role = x.RoleName ?? RoleNames.User,
                 CreatedAt = x.user.CreatedAt,
-                LastLoginAt = x.user.LastLoginAt
+                LastLoginAt = x.user.LastLoginAt,
+                IsBanned = x.user.LockoutEnd.HasValue && x.user.LockoutEnd > DateTimeOffset.UtcNow
             })
             .ToListAsync();
 
@@ -130,5 +131,80 @@ public class UserAdminService : IUserAdminService
             $"TargetUserId={targetUserId}; OldRole={currentRole}; NewRole={newRole}");
 
         return Result<bool>.Ok(true, "Rol güncellendi.");
+    }
+
+    public async Task<Result<bool>> BanAsync(string targetUserId, string actorUserId)
+    {
+        if (string.IsNullOrWhiteSpace(targetUserId) || string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Result<bool>.Fail("Geçersiz istek.");
+        }
+
+        if (targetUserId == actorUserId)
+        {
+            return Result<bool>.Fail("Kendinizi engelleyemezsiniz.");
+        }
+
+        var targetUser = await _userManager.FindByIdAsync(targetUserId);
+
+        if (targetUser is null)
+        {
+            return Result<bool>.Fail("Kullanıcı bulunamadı.");
+        }
+
+        var currentRoles = await _userManager.GetRolesAsync(targetUser);
+
+        if (currentRoles.Contains(RoleNames.Admin))
+        {
+            var adminCount = await (
+                from userRole in _context.UserRoles
+                join role in _context.Roles on userRole.RoleId equals role.Id
+                where role.Name == RoleNames.Admin
+                select userRole.UserId)
+                .CountAsync();
+
+            if (adminCount <= 1)
+            {
+                return Result<bool>.Fail("Platformda en az bir Admin kalmalıdır.");
+            }
+        }
+
+        targetUser.LockoutEnabled = true;
+        await _userManager.SetLockoutEndDateAsync(targetUser, DateTimeOffset.MaxValue);
+
+        await _auditLogService.LogAsync(
+            actorUserId,
+            "UserBanned",
+            nameof(ApplicationUser),
+            0,
+            $"TargetUserId={targetUserId}");
+
+        return Result<bool>.Ok(true, "Kullanıcı engellendi.");
+    }
+
+    public async Task<Result<bool>> UnbanAsync(string targetUserId, string actorUserId)
+    {
+        if (string.IsNullOrWhiteSpace(targetUserId) || string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Result<bool>.Fail("Geçersiz istek.");
+        }
+
+        var targetUser = await _userManager.FindByIdAsync(targetUserId);
+
+        if (targetUser is null)
+        {
+            return Result<bool>.Fail("Kullanıcı bulunamadı.");
+        }
+
+        await _userManager.SetLockoutEndDateAsync(targetUser, null);
+
+        await _auditLogService.LogAsync(
+            actorUserId,
+            "UserUnbanned",
+            nameof(ApplicationUser),
+            0,
+            $"TargetUserId={targetUserId}");
+
+        return Result<bool>.Ok(true, "Kullanıcının engeli kaldırıldı.");
     }
 }

@@ -343,6 +343,41 @@ public class MediaService : IMediaService
         return Result<MediaFileDto>.Ok(MapToDto(mediaFile), "Medya reddedildi.");
     }
 
+    public async Task<Result<bool>> DeleteAsync(int mediaFileId, string deletedByUserId)
+    {
+        if (string.IsNullOrWhiteSpace(deletedByUserId))
+        {
+            return Result<bool>.Fail("Silen kullanıcı bilgisi bulunamadı.");
+        }
+
+        var mediaFile = await _context.MediaFiles
+            .FirstOrDefaultAsync(x => x.Id == mediaFileId);
+
+        if (mediaFile is null)
+        {
+            return Result<bool>.Fail("Medya bulunamadı.");
+        }
+
+        if (mediaFile.MediaType != MediaType.ExternalVideoUrl)
+        {
+            await _fileStorageService.DeleteFileAsync(mediaFile.FilePath);
+        }
+
+        _context.MediaFiles.Remove(mediaFile);
+        await _context.SaveChangesAsync();
+
+        _cache.Remove(CacheKeys.HomeFeed);
+        _cache.Remove(CacheKeys.AdminDashboard);
+
+        await _auditLogService.LogAsync(
+            deletedByUserId,
+            "MediaDeleted",
+            nameof(MediaFile),
+            mediaFileId);
+
+        return Result<bool>.Ok(true, "Medya kalıcı olarak silindi.");
+    }
+
     private static MediaFileDto MapToDto(MediaFile mediaFile)
     {
         return new MediaFileDto

@@ -367,6 +367,61 @@ public class IncidentsController : Controller
         return RedirectToAction(nameof(Detail), new { id });
     }
 
+    [Authorize(Roles = Varify.Domain.Constants.RoleNames.Admin)]
+    [HttpPost("/incidents/{id:int}/delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _incidentService.DeleteAsync(id, userId);
+
+        if (!result.Success)
+        {
+            TempData["ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        TempData["SuccessMessage"] = "Pozisyon silindi.";
+
+        return RedirectToAction("Index", "Home");
+    }
+
+    [Authorize]
+    [HttpPost("/comments/{commentId:int}/delete")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("write")]
+    public async Task<IActionResult> DeleteComment(int commentId, [FromForm] int incidentId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        var isAdminOrModerator =
+            User.IsInRole(Varify.Domain.Constants.RoleNames.Admin) ||
+            User.IsInRole(Varify.Domain.Constants.RoleNames.Moderator);
+
+        var result = await _commentService.DeleteAsync(commentId, userId, isAdminOrModerator);
+
+        if (!result.Success)
+        {
+            TempData["ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Detail), new { id = incidentId });
+        }
+
+        TempData["SuccessMessage"] = "Yorum silindi.";
+
+        return RedirectToAction(nameof(Detail), new { id = incidentId });
+    }
+
     private async Task FillMatchTitleAsync(IncidentCreateViewModel model)
     {
         var matchResult = await _matchService.GetByIdAsync(model.MatchId);

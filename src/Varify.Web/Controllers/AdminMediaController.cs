@@ -106,4 +106,23 @@ public class AdminMediaController : Controller
 
         return RedirectToAction(nameof(Pending));
     }
+
+    [Authorize(Roles = RoleNames.Admin)]
+    [HttpPost("/admin/media/{id:int}/delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _mediaService.DeleteAsync(id, userId);
+
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Pending));
+    }
 }
