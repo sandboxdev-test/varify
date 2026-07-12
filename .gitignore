@@ -55,6 +55,10 @@ coverage/
 .DS_Store
 Thumbs.db
 
+# Generated report docs
+docs/Varify-Fikstur-Rapor.docx
+docs/Varify-Fikstur-Rapor.pdf
+
 # Publish outputs
 publish/
 out/
