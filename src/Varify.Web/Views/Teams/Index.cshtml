@@ -43,7 +43,7 @@
                         else
                         {
                             <div class="zf-team-card-logo zf-team-card-logo-placeholder"
-                                 style="border-color:@(team.PrimaryColor ?? "#22C55E"); color:@(team.PrimaryColor ?? "#22C55E");">
+                                 data-team-color="@(team.PrimaryColor ?? "#22C55E")">
                                 @GetInitials(team.Name)
                             </div>
                         }
@@ -56,11 +56,11 @@
 
                     <div class="zf-team-color-row">
                         <span class="zf-team-color-dot"
-                              style="background:@(team.PrimaryColor ?? "#22C55E")">
+                              data-team-color-bg="@(team.PrimaryColor ?? "#22C55E")">
                         </span>
 
                         <span class="zf-team-color-dot"
-                              style="background:@(team.SecondaryColor ?? "#1F2937")">
+                              data-team-color-bg="@(team.SecondaryColor ?? "#1F2937")">
                         </span>
 
                         <span class="zf-team-slug">

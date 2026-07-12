@@ -697,6 +697,7 @@ a {
 
 .zf-progress-fill {
     height: 100%;
+    width: 0;
     border-radius: inherit;
 }
 
@@ -766,6 +767,10 @@ a {
         object-fit: cover;
         max-height: 260px;
     }
+
+.zf-media-item-preview {
+    max-width: 320px;
+}
 
 .zf-media-status-badge {
     position: absolute;
@@ -1592,6 +1597,10 @@ a {
     flex-direction: column;
     gap: 4px;
     min-width: 160px;
+}
+
+.zf-justify-end {
+    justify-content: flex-end;
 }
 
 .zf-filter-group label {

@@ -76,3 +76,30 @@
         }
     });
 })();
+
+(function () {
+    document.querySelectorAll('[data-vote-pct]').forEach(function (el) {
+        var pct = parseFloat(el.dataset.votePct);
+
+        if (!isNaN(pct)) {
+            el.style.width = pct + '%';
+        }
+    });
+
+    document.querySelectorAll('[data-team-color]').forEach(function (el) {
+        var color = el.dataset.teamColor;
+
+        if (color) {
+            el.style.borderColor = color;
+            el.style.color = color;
+        }
+    });
+
+    document.querySelectorAll('[data-team-color-bg]').forEach(function (el) {
+        var color = el.dataset.teamColorBg;
+
+        if (color) {
+            el.style.background = color;
+        }
+    });
+})();
