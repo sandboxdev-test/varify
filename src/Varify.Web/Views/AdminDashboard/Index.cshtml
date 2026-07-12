@@ -2,13 +2,13 @@
 @using Varify.Web.Helpers
 
 @{
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Title"] = "Yönetim Paneli";
 }
 
 <div class="zf-container">
     <section class="zf-section-header">
         <div>
-            <h1 class="zf-section-title">Admin Dashboard</h1>
+            <h1 class="zf-section-title">Yönetim Paneli</h1>
             <p class="zf-section-subtitle">
                 VARify platformunun genel istatistikleri ve son aktiviteleri.
             </p>
@@ -270,6 +270,24 @@
                 <span class="zf-dashboard-quick-link-icon">📅</span>
                 <span>Sezon Yönetimi</span>
             </a>
+
+            <a class="zf-dashboard-quick-link" href="/admin/media/pending">
+                <span class="zf-dashboard-quick-link-icon">🖼️</span>
+                <span>Bekleyen Medya</span>
+            </a>
+
+            @if (User.IsInRole("Admin"))
+            {
+                <a class="zf-dashboard-quick-link" href="/admin/fixture-import">
+                    <span class="zf-dashboard-quick-link-icon">🔄</span>
+                    <span>Fikstür İçe Aktar</span>
+                </a>
+
+                <a class="zf-dashboard-quick-link" href="/admin/users">
+                    <span class="zf-dashboard-quick-link-icon">👤</span>
+                    <span>Kullanıcı Yönetimi</span>
+                </a>
+            }
         </div>
     </section>
 </div>
