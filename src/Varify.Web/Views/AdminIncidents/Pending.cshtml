@@ -81,7 +81,7 @@
                         <form action="/admin/incidents/@incident.Id/reject"
                               method="post"
                               class="zf-inline-form"
-                              onsubmit="return confirm('Bu pozisyonu reddetmek istediğine emin misin?');">
+                              data-confirm="Bu pozisyonu reddetmek istediğine emin misin?">
 
                             @Html.AntiForgeryToken()
 
