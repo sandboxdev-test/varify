@@ -40,9 +40,36 @@
                         </span>
                     </div>
 
-                    <a href="@media.FileUrl" target="_blank" class="zf-media-item zf-media-item-preview">
-                        <img src="@media.FileUrl" alt="@media.OriginalFileName" />
-                    </a>
+                    <div class="zf-media-item zf-media-item-preview">
+                        @if (media.MediaType == "Video")
+                        {
+                            <video src="@media.FileUrl" controls></video>
+                        }
+                        else if (media.MediaType == "ExternalVideoUrl")
+                        {
+                            if (VideoEmbedHelper.TryGetYouTubeEmbedUrl(media.FileUrl, out var embedUrl))
+                            {
+                                <iframe src="@embedUrl"
+                                        class="zf-media-youtube"
+                                        allowfullscreen
+                                        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"></iframe>
+                            }
+                            else
+                            {
+                                <a href="@media.FileUrl" target="_blank" rel="noopener" class="zf-media-link-card">
+                                    <span>🔗</span>
+                                    <span>@media.OriginalFileName</span>
+                                    <span class="zf-btn zf-btn-ghost zf-btn-sm">Kaynağı Görüntüle</span>
+                                </a>
+                            }
+                        }
+                        else
+                        {
+                            <a href="@media.FileUrl" target="_blank" rel="noopener">
+                                <img src="@media.FileUrl" alt="@media.OriginalFileName" />
+                            </a>
+                        }
+                    </div>
 
                     <p class="zf-incident-desc">
                         @media.OriginalFileName

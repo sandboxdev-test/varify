@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
 using Varify.Application.DTOs.Incidents;
 using Varify.Application.DTOs.Votes;
 using Varify.Domain.Enums;
+using Varify.Infrastructure.FileStorage;
 using Varify.Infrastructure.Services;
 using Varify.UnitTests.TestHelpers;
 
@@ -13,7 +15,8 @@ public class MatchIncidentServiceTests
     {
         var cache = new MemoryCache(new MemoryCacheOptions());
         var auditLogService = new AuditLogService(context);
-        var mediaService = new MediaService(context, null!, cache, auditLogService);
+        var fileUploadOptions = Options.Create(new FileUploadOptions());
+        var mediaService = new MediaService(context, null!, fileUploadOptions, cache, auditLogService);
         var commentService = new CommentService(context);
 
         return new MatchIncidentService(context, mediaService, commentService, cache, auditLogService);

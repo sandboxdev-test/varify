@@ -174,7 +174,7 @@ public class IncidentsController : Controller
     [Authorize]
     [HttpPost("/incidents/{id:int}/media/upload")]
     [ValidateAntiForgeryToken]
-    [RequestSizeLimit(10 * 1024 * 1024)]
+    [RequestSizeLimit(100 * 1024 * 1024)]
     [EnableRateLimiting("write")]
     public async Task<IActionResult> UploadMedia(int id, IFormFile file)
     {
@@ -187,7 +187,7 @@ public class IncidentsController : Controller
 
         if (file is null || file.Length == 0)
         {
-            TempData["ErrorMessage"] = "Lütfen bir görsel dosyası seç.";
+            TempData["ErrorMessage"] = "Lütfen bir görsel veya video dosyası seç.";
             return RedirectToAction(nameof(Detail), new { id });
         }
 
@@ -207,7 +207,47 @@ public class IncidentsController : Controller
             return RedirectToAction(nameof(Detail), new { id });
         }
 
-        TempData["SuccessMessage"] = "Görsel başarıyla yüklendi.";
+        TempData["SuccessMessage"] = "Medya başarıyla yüklendi.";
+
+        return RedirectToAction(nameof(Detail), new { id });
+    }
+
+    [Authorize]
+    [HttpPost("/incidents/{id:int}/media/link")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("write")]
+    public async Task<IActionResult> AddMediaLink(int id, string url)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            TempData["ErrorMessage"] = "Lütfen bir video linki gir.";
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        var isAdminOrModerator =
+            User.IsInRole(Varify.Domain.Constants.RoleNames.Admin) ||
+            User.IsInRole(Varify.Domain.Constants.RoleNames.Moderator);
+
+        var result = await _mediaService.AddExternalVideoLinkAsync(
+            id,
+            url,
+            userId,
+            isAdminOrModerator);
+
+        if (!result.Success)
+        {
+            TempData["ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        TempData["SuccessMessage"] = "Video linki başarıyla eklendi.";
 
         return RedirectToAction(nameof(Detail), new { id });
     }

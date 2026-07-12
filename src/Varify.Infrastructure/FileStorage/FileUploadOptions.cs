@@ -24,4 +24,20 @@ public class FileUploadOptions
         "image/png",
         "image/webp"
     ];
+
+    public long MaxVideoSizeInBytes { get; set; } = 100 * 1024 * 1024;
+
+    public string[] AllowedVideoExtensions { get; set; } =
+    [
+        ".mp4",
+        ".mov",
+        ".webm"
+    ];
+
+    public string[] AllowedVideoContentTypes { get; set; } =
+    [
+        "video/mp4",
+        "video/quicktime",
+        "video/webm"
+    ];
 }

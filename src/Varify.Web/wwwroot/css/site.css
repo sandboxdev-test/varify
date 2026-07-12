@@ -819,7 +819,8 @@ a {
     background: rgba(var(--zf-surface-soft-rgb), 0.6);
 }
 
-    .zf-media-item img {
+    .zf-media-item img,
+    .zf-media-item video {
         width: 100%;
         display: block;
         object-fit: cover;
@@ -829,6 +830,28 @@ a {
 .zf-media-item-preview {
     max-width: 320px;
 }
+
+.zf-media-youtube {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    display: block;
+}
+
+.zf-media-link-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px;
+    color: var(--zf-text);
+}
+
+    .zf-media-link-card span:nth-child(2) {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 
 .zf-media-status-badge {
     position: absolute;

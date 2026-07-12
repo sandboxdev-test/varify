@@ -23,7 +23,32 @@ public class LocalFileStorageService : IFileStorageService
             _options.IncidentImagesPath,
             incidentId.ToString());
 
-        return SaveImageAsync(file, relativeFolderPath);
+        return SaveFileAsync(
+            file,
+            relativeFolderPath,
+            _options.MaxImageSizeInBytes,
+            _options.AllowedImageExtensions,
+            _options.AllowedImageContentTypes,
+            "Dosya boyutu en fazla 5 MB olabilir.",
+            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
+    }
+
+    public Task<Result<FileUploadResultDto>> UploadIncidentVideoAsync(
+        IFormFile file,
+        int incidentId)
+    {
+        var relativeFolderPath = Path.Combine(
+            _options.IncidentImagesPath,
+            incidentId.ToString());
+
+        return SaveFileAsync(
+            file,
+            relativeFolderPath,
+            _options.MaxVideoSizeInBytes,
+            _options.AllowedVideoExtensions,
+            _options.AllowedVideoContentTypes,
+            "Video boyutu en fazla 100 MB olabilir.",
+            "Sadece mp4, mov ve webm dosyaları yüklenebilir.");
     }
 
     public Task<Result<FileUploadResultDto>> UploadTeamLogoAsync(
@@ -34,31 +59,43 @@ public class LocalFileStorageService : IFileStorageService
             _options.TeamLogosPath,
             teamId.ToString());
 
-        return SaveImageAsync(file, relativeFolderPath);
+        return SaveFileAsync(
+            file,
+            relativeFolderPath,
+            _options.MaxImageSizeInBytes,
+            _options.AllowedImageExtensions,
+            _options.AllowedImageContentTypes,
+            "Dosya boyutu en fazla 5 MB olabilir.",
+            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
     }
 
-    private async Task<Result<FileUploadResultDto>> SaveImageAsync(
+    private async Task<Result<FileUploadResultDto>> SaveFileAsync(
         IFormFile file,
-        string relativeFolderPath)
+        string relativeFolderPath,
+        long maxSizeInBytes,
+        string[] allowedExtensions,
+        string[] allowedContentTypes,
+        string sizeErrorMessage,
+        string extensionErrorMessage)
     {
         if (file is null || file.Length == 0)
         {
             return Result<FileUploadResultDto>.Fail("Dosya bulunamadı.");
         }
 
-        if (file.Length > _options.MaxImageSizeInBytes)
+        if (file.Length > maxSizeInBytes)
         {
-            return Result<FileUploadResultDto>.Fail("Dosya boyutu en fazla 5 MB olabilir.");
+            return Result<FileUploadResultDto>.Fail(sizeErrorMessage);
         }
 
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
 
-        if (!_options.AllowedImageExtensions.Contains(extension))
+        if (!allowedExtensions.Contains(extension))
         {
-            return Result<FileUploadResultDto>.Fail("Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
+            return Result<FileUploadResultDto>.Fail(extensionErrorMessage);
         }
 
-        if (!_options.AllowedImageContentTypes.Contains(file.ContentType))
+        if (!allowedContentTypes.Contains(file.ContentType))
         {
             return Result<FileUploadResultDto>.Fail("Geçersiz dosya tipi.");
         }

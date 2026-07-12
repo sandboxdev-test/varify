@@ -10,6 +10,10 @@ public interface IFileStorageService
         IFormFile file,
         int incidentId);
 
+    Task<Result<FileUploadResultDto>> UploadIncidentVideoAsync(
+        IFormFile file,
+        int incidentId);
+
     Task<Result<FileUploadResultDto>> UploadTeamLogoAsync(
         IFormFile file,
         int teamId);

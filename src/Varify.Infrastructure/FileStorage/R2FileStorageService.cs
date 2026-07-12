@@ -1,0 +1,136 @@
+using Amazon.Runtime;
+using Amazon.S3;
+using Amazon.S3.Model;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Options;
+using Varify.Application.Abstractions.Services;
+using Varify.Application.Common;
+using Varify.Application.DTOs.Media;
+
+namespace Varify.Infrastructure.FileStorage;
+
+public class R2FileStorageService : IFileStorageService
+{
+    private readonly FileUploadOptions _fileOptions;
+    private readonly R2Options _r2Options;
+    private readonly AmazonS3Client _client;
+
+    public R2FileStorageService(IOptions<FileUploadOptions> fileOptions, IOptions<R2Options> r2Options)
+    {
+        _fileOptions = fileOptions.Value;
+        _r2Options = r2Options.Value;
+
+        var credentials = new BasicAWSCredentials(_r2Options.AccessKeyId, _r2Options.SecretAccessKey);
+        var config = new AmazonS3Config
+        {
+            ServiceURL = $"https://{_r2Options.AccountId}.r2.cloudflarestorage.com",
+            ForcePathStyle = true
+        };
+
+        _client = new AmazonS3Client(credentials, config);
+    }
+
+    public Task<Result<FileUploadResultDto>> UploadIncidentImageAsync(IFormFile file, int incidentId)
+    {
+        var keyPrefix = $"{_fileOptions.IncidentImagesPath}/{incidentId}";
+
+        return SaveFileAsync(
+            file,
+            keyPrefix,
+            _fileOptions.MaxImageSizeInBytes,
+            _fileOptions.AllowedImageExtensions,
+            _fileOptions.AllowedImageContentTypes,
+            "Dosya boyutu en fazla 5 MB olabilir.",
+            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
+    }
+
+    public Task<Result<FileUploadResultDto>> UploadIncidentVideoAsync(IFormFile file, int incidentId)
+    {
+        var keyPrefix = $"{_fileOptions.IncidentImagesPath}/{incidentId}";
+
+        return SaveFileAsync(
+            file,
+            keyPrefix,
+            _fileOptions.MaxVideoSizeInBytes,
+            _fileOptions.AllowedVideoExtensions,
+            _fileOptions.AllowedVideoContentTypes,
+            "Video boyutu en fazla 100 MB olabilir.",
+            "Sadece mp4, mov ve webm dosyaları yüklenebilir.");
+    }
+
+    public Task<Result<FileUploadResultDto>> UploadTeamLogoAsync(IFormFile file, int teamId)
+    {
+        var keyPrefix = $"{_fileOptions.TeamLogosPath}/{teamId}";
+
+        return SaveFileAsync(
+            file,
+            keyPrefix,
+            _fileOptions.MaxImageSizeInBytes,
+            _fileOptions.AllowedImageExtensions,
+            _fileOptions.AllowedImageContentTypes,
+            "Dosya boyutu en fazla 5 MB olabilir.",
+            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
+    }
+
+    private async Task<Result<FileUploadResultDto>> SaveFileAsync(
+        IFormFile file,
+        string keyPrefix,
+        long maxSizeInBytes,
+        string[] allowedExtensions,
+        string[] allowedContentTypes,
+        string sizeErrorMessage,
+        string extensionErrorMessage)
+    {
+        if (file is null || file.Length == 0)
+        {
+            return Result<FileUploadResultDto>.Fail("Dosya bulunamadı.");
+        }
+
+        if (file.Length > maxSizeInBytes)
+        {
+            return Result<FileUploadResultDto>.Fail(sizeErrorMessage);
+        }
+
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+        if (!allowedExtensions.Contains(extension))
+        {
+            return Result<FileUploadResultDto>.Fail(extensionErrorMessage);
+        }
+
+        if (!allowedContentTypes.Contains(file.ContentType))
+        {
+            return Result<FileUploadResultDto>.Fail("Geçersiz dosya tipi.");
+        }
+
+        var safeFileName = $"{Guid.NewGuid():N}{extension}";
+        var key = $"{keyPrefix}/{safeFileName}";
+
+        await using var stream = file.OpenReadStream();
+
+        var putRequest = new PutObjectRequest
+        {
+            BucketName = _r2Options.BucketName,
+            Key = key,
+            InputStream = stream,
+            ContentType = file.ContentType,
+            AutoCloseStream = false
+        };
+
+        await _client.PutObjectAsync(putRequest);
+
+        var fileUrl = $"{_r2Options.PublicBaseUrl.TrimEnd('/')}/{key}";
+
+        var result = new FileUploadResultDto
+        {
+            FileName = safeFileName,
+            OriginalFileName = file.FileName,
+            FilePath = key,
+            FileUrl = fileUrl,
+            ContentType = file.ContentType,
+            FileSize = file.Length
+        };
+
+        return Result<FileUploadResultDto>.Ok(result, "Dosya yüklendi.");
+    }
+}

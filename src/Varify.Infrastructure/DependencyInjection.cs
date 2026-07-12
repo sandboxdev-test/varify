@@ -123,7 +123,27 @@ public static class DependencyInjection
                 Directory.GetCurrentDirectory(),
                 "wwwroot");
         });
-        services.AddScoped<IFileStorageService, LocalFileStorageService>();
+
+        var r2Options = configuration.GetSection("R2").Get<R2Options>() ?? new R2Options();
+
+        services.Configure<R2Options>(options =>
+        {
+            options.AccountId = r2Options.AccountId;
+            options.AccessKeyId = r2Options.AccessKeyId;
+            options.SecretAccessKey = r2Options.SecretAccessKey;
+            options.BucketName = r2Options.BucketName;
+            options.PublicBaseUrl = r2Options.PublicBaseUrl;
+        });
+
+        if (r2Options.IsConfigured)
+        {
+            services.AddScoped<IFileStorageService, R2FileStorageService>();
+        }
+        else
+        {
+            services.AddScoped<IFileStorageService, LocalFileStorageService>();
+        }
+
         services.AddScoped<IMediaService, MediaService>();
         services.AddScoped<IMatchIncidentService, MatchIncidentService>();
         services.AddScoped<IHomeFeedService, HomeFeedService>();

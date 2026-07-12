@@ -271,13 +271,13 @@
                         @Html.AntiForgeryToken()
 
                         <label class="zf-upload-label" for="file">
-                            Görsel yükle
+                            Görsel veya video yükle
                         </label>
 
                         <input id="file"
                                name="file"
                                type="file"
-                               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                               accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm,image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"
                                class="zf-input" />
 
                         <button type="submit" class="zf-btn zf-btn-primary zf-upload-button">
@@ -285,21 +285,42 @@
                         </button>
 
                         <p class="zf-upload-hint">
-                            Desteklenen formatlar: jpg, jpeg, png, webp. Maksimum 5 MB.
+                            Görsel: jpg, jpeg, png, webp (maks. 5 MB). Video: mp4, mov, webm (maks. 100 MB).
                         </p>
+                    </form>
+
+                    <form action="/incidents/@Model.Id/media/link"
+                          method="post"
+                          class="zf-upload-form">
+
+                        @Html.AntiForgeryToken()
+
+                        <label class="zf-upload-label" for="url">
+                            Video linki ekle (YouTube vb.)
+                        </label>
+
+                        <input id="url"
+                               name="url"
+                               type="url"
+                               placeholder="https://youtube.com/watch?v=..."
+                               class="zf-input" />
+
+                        <button type="submit" class="zf-btn zf-btn-ghost zf-upload-button">
+                            Link Ekle
+                        </button>
                     </form>
                 }
                 else
                 {
                     <p class="zf-incident-desc">
-                        Görsel yüklemek için giriş yapmalısın.
+                        Görsel veya video eklemek için giriş yapmalısın.
                     </p>
                 }
 
                 @if (!Model.MediaFiles.Any())
                 {
                     <p class="zf-incident-desc zf-media-empty">
-                        Bu pozisyon için henüz görsel yüklenmedi.
+                        Bu pozisyon için henüz görsel veya video eklenmedi.
                     </p>
                 }
                 else
@@ -307,8 +328,35 @@
                     <div class="zf-media-grid">
                         @foreach (var media in Model.MediaFiles)
                         {
-                            <a href="@media.FileUrl" target="_blank" class="zf-media-item">
-                                <img src="@media.FileUrl" alt="@media.OriginalFileName" />
+                            <div class="zf-media-item">
+                                @if (media.MediaType == "Video")
+                                {
+                                    <video src="@media.FileUrl" controls></video>
+                                }
+                                else if (media.MediaType == "ExternalVideoUrl")
+                                {
+                                    if (VideoEmbedHelper.TryGetYouTubeEmbedUrl(media.FileUrl, out var embedUrl))
+                                    {
+                                        <iframe src="@embedUrl"
+                                                class="zf-media-youtube"
+                                                allowfullscreen
+                                                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"></iframe>
+                                    }
+                                    else
+                                    {
+                                        <a href="@media.FileUrl" target="_blank" rel="noopener" class="zf-media-link-card">
+                                            <span>🔗</span>
+                                            <span>@media.OriginalFileName</span>
+                                            <span class="zf-btn zf-btn-ghost zf-btn-sm">Kaynağı Görüntüle</span>
+                                        </a>
+                                    }
+                                }
+                                else
+                                {
+                                    <a href="@media.FileUrl" target="_blank" rel="noopener">
+                                        <img src="@media.FileUrl" alt="@media.OriginalFileName" />
+                                    </a>
+                                }
 
                                 @if (media.Status != "Approved")
                                 {
@@ -316,7 +364,7 @@
                                         @TurkishTextHelper.MediaStatus(media.Status)
                                     </span>
                                 }
-                            </a>
+                            </div>
                         }
                     </div>
                 }

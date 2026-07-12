@@ -1,12 +1,14 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.Common;
 using Varify.Application.DTOs.Media;
 using Varify.Domain.Entities;
 using Varify.Domain.Enums;
 using Varify.Infrastructure.Caching;
+using Varify.Infrastructure.FileStorage;
 using Varify.Infrastructure.Persistence;
 
 namespace Varify.Infrastructure.Services;
@@ -15,17 +17,20 @@ public class MediaService : IMediaService
 {
     private readonly VarifyDbContext _context;
     private readonly IFileStorageService _fileStorageService;
+    private readonly FileUploadOptions _fileUploadOptions;
     private readonly IMemoryCache _cache;
     private readonly IAuditLogService _auditLogService;
 
     public MediaService(
         VarifyDbContext context,
         IFileStorageService fileStorageService,
+        IOptions<FileUploadOptions> fileUploadOptions,
         IMemoryCache cache,
         IAuditLogService auditLogService)
     {
         _context = context;
         _fileStorageService = fileStorageService;
+        _fileUploadOptions = fileUploadOptions.Value;
         _cache = cache;
         _auditLogService = auditLogService;
     }
@@ -36,32 +41,36 @@ public class MediaService : IMediaService
         string userId,
         bool isAdminOrModerator)
     {
-        if (string.IsNullOrWhiteSpace(userId))
+        var accessCheck = await EnsureCanAddMediaAsync(incidentId, userId, isAdminOrModerator);
+
+        if (!accessCheck.Success || accessCheck.Data is null)
         {
-            return Result<MediaFileDto>.Fail("Kullanıcı bilgisi bulunamadı.");
+            return Result<MediaFileDto>.Fail(accessCheck.Message, accessCheck.Errors);
         }
 
-        var incident = await _context.MatchIncidents
-            .FirstOrDefaultAsync(x => x.Id == incidentId && !x.IsDeleted);
-
-        if (incident is null)
+        if (file is null)
         {
-            return Result<MediaFileDto>.Fail("Pozisyon bulunamadı.");
+            return Result<MediaFileDto>.Fail("Dosya bulunamadı.");
         }
 
-        var isOwner = incident.CreatedByUserId == userId;
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        MediaType mediaType;
+        Result<FileUploadResultDto> uploadResult;
 
-        if (!isOwner && !isAdminOrModerator)
+        if (_fileUploadOptions.AllowedImageExtensions.Contains(extension))
         {
-            return Result<MediaFileDto>.Fail("Bu pozisyona medya ekleme yetkiniz yok.");
+            mediaType = MediaType.Image;
+            uploadResult = await _fileStorageService.UploadIncidentImageAsync(file, incidentId);
         }
-
-        if (!isAdminOrModerator && incident.Status != IncidentStatus.PendingApproval)
+        else if (_fileUploadOptions.AllowedVideoExtensions.Contains(extension))
         {
-            return Result<MediaFileDto>.Fail("Kullanıcılar sadece onay bekleyen kendi pozisyonlarına medya ekleyebilir.");
+            mediaType = MediaType.Video;
+            uploadResult = await _fileStorageService.UploadIncidentVideoAsync(file, incidentId);
         }
-
-        var uploadResult = await _fileStorageService.UploadIncidentImageAsync(file, incidentId);
+        else
+        {
+            return Result<MediaFileDto>.Fail("Sadece jpg, jpeg, png, webp, mp4, mov ve webm dosyaları yüklenebilir.");
+        }
 
         if (!uploadResult.Success || uploadResult.Data is null)
         {
@@ -80,7 +89,7 @@ public class MediaService : IMediaService
             FileUrl = uploadResult.Data.FileUrl,
             ContentType = uploadResult.Data.ContentType,
             FileSize = uploadResult.Data.FileSize,
-            MediaType = MediaType.Image,
+            MediaType = mediaType,
             Status = isAdminOrModerator ? MediaStatus.Approved : MediaStatus.Pending,
             ApprovedAt = isAdminOrModerator ? DateTime.UtcNow : null,
             ApprovedByUserId = isAdminOrModerator ? userId : null,
@@ -93,6 +102,84 @@ public class MediaService : IMediaService
         return Result<MediaFileDto>.Ok(
             MapToDto(mediaFile),
             "Medya dosyası eklendi.");
+    }
+
+    public async Task<Result<MediaFileDto>> AddExternalVideoLinkAsync(
+        int incidentId,
+        string url,
+        string userId,
+        bool isAdminOrModerator)
+    {
+        var accessCheck = await EnsureCanAddMediaAsync(incidentId, userId, isAdminOrModerator);
+
+        if (!accessCheck.Success || accessCheck.Data is null)
+        {
+            return Result<MediaFileDto>.Fail(accessCheck.Message, accessCheck.Errors);
+        }
+
+        if (!UrlValidator.IsValidHttpUrl(url))
+        {
+            return Result<MediaFileDto>.Fail("Geçerli bir video linki gir (http/https).");
+        }
+
+        var host = new Uri(url).Host;
+
+        var mediaFile = new MediaFile
+        {
+            MatchIncidentId = incidentId,
+            UploadedByUserId = userId,
+            FileName = "external-link",
+            OriginalFileName = host,
+            FilePath = url,
+            FileUrl = url,
+            ContentType = "text/uri-list",
+            FileSize = 0,
+            MediaType = MediaType.ExternalVideoUrl,
+            Status = isAdminOrModerator ? MediaStatus.Approved : MediaStatus.Pending,
+            ApprovedAt = isAdminOrModerator ? DateTime.UtcNow : null,
+            ApprovedByUserId = isAdminOrModerator ? userId : null,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        await _context.MediaFiles.AddAsync(mediaFile);
+        await _context.SaveChangesAsync();
+
+        return Result<MediaFileDto>.Ok(
+            MapToDto(mediaFile),
+            "Video linki eklendi.");
+    }
+
+    private async Task<Result<MatchIncident>> EnsureCanAddMediaAsync(
+        int incidentId,
+        string userId,
+        bool isAdminOrModerator)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Result<MatchIncident>.Fail("Kullanıcı bilgisi bulunamadı.");
+        }
+
+        var incident = await _context.MatchIncidents
+            .FirstOrDefaultAsync(x => x.Id == incidentId && !x.IsDeleted);
+
+        if (incident is null)
+        {
+            return Result<MatchIncident>.Fail("Pozisyon bulunamadı.");
+        }
+
+        var isOwner = incident.CreatedByUserId == userId;
+
+        if (!isOwner && !isAdminOrModerator)
+        {
+            return Result<MatchIncident>.Fail("Bu pozisyona medya ekleme yetkiniz yok.");
+        }
+
+        if (!isAdminOrModerator && incident.Status != IncidentStatus.PendingApproval)
+        {
+            return Result<MatchIncident>.Fail("Kullanıcılar sadece onay bekleyen kendi pozisyonlarına medya ekleyebilir.");
+        }
+
+        return Result<MatchIncident>.Ok(incident);
     }
 
     public async Task<Result<List<MediaFileDto>>> GetByIncidentIdAsync(

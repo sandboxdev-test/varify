@@ -35,6 +35,16 @@ services:
         value: Varify
       - key: Smtp__PublicBaseUrl
         sync: false # Set this to your public Render URL, e.g. https://varify-web.onrender.com
+      - key: R2__AccountId
+        sync: false # Cloudflare account ID for R2 (dashboard.cloudflare.com -> R2)
+      - key: R2__AccessKeyId
+        sync: false # R2 API token access key ID
+      - key: R2__SecretAccessKey
+        sync: false # R2 API token secret access key
+      - key: R2__BucketName
+        sync: false # R2 bucket name used for incident media/team logos
+      - key: R2__PublicBaseUrl
+        sync: false # Public URL the bucket is served from (r2.dev subdomain or custom domain)
       # - key: SeedAdmin__Email
       #   value: admin@varify.com
       # - key: SeedAdmin__Password

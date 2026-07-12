@@ -12,6 +12,12 @@ public interface IMediaService
         string userId,
         bool isAdminOrModerator);
 
+    Task<Result<MediaFileDto>> AddExternalVideoLinkAsync(
+        int incidentId,
+        string url,
+        string userId,
+        bool isAdminOrModerator);
+
     Task<Result<List<MediaFileDto>>> GetByIncidentIdAsync(
         int incidentId,
         string? currentUserId,
