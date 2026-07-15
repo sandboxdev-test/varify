@@ -24,7 +24,9 @@ public class R2FileStorageService : IFileStorageService
         var config = new AmazonS3Config
         {
             ServiceURL = $"https://{_r2Options.AccountId}.r2.cloudflarestorage.com",
-            ForcePathStyle = true
+            ForcePathStyle = true,
+            RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
+            ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED
         };
 
         _client = new AmazonS3Client(credentials, config);
