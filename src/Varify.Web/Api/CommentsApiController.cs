@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.DTOs.Comments;
+using Varify.Domain.Constants;
 
 namespace Varify.Web.Api;
 
@@ -42,10 +43,13 @@ public class CommentsApiController : ControllerBase
             return Unauthorized();
         }
 
+        var isAdminOrModerator = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Moderator);
+
         var result = await _commentService.CreateAsync(
             incidentId,
             request,
-            userId);
+            userId,
+            isAdminOrModerator);
 
         if (!result.Success)
         {

@@ -10,7 +10,8 @@ public interface ICommentService
     Task<Result<CommentDto>> CreateAsync(
         int incidentId,
         CommentCreateDto request,
-        string userId);
+        string userId,
+        bool isAdminOrModerator = false);
 
     Task<Result<CommentDto>> ReplyAsync(
         int parentCommentId,

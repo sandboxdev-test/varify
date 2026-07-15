@@ -14,6 +14,8 @@ public class IncidentCommentViewModel
 
     public int LikeCount { get; set; }
 
+    public string? ExpertName { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public List<IncidentCommentViewModel> Replies { get; set; } = [];

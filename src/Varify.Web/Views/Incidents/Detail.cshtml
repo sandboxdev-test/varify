@@ -192,6 +192,23 @@
                                       placeholder="Pozisyon hakkındaki görüşünü yaz..."></textarea>
                         </div>
 
+                        @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+                        {
+                            <div class="zf-form-group">
+                                <label for="commentExpertName">Hakem yorumcusu adı (opsiyonel)</label>
+
+                                <input id="commentExpertName"
+                                       name="expertName"
+                                       class="zf-input"
+                                       maxlength="120"
+                                       placeholder="Örn. Bülent Yıldırım" />
+
+                                <p class="zf-upload-hint">
+                                    Doldurursan bu yorum, girdiğin ismin görüşü olarak "Hakem Yorumu" rozetiyle gösterilir.
+                                </p>
+                            </div>
+                        }
+
                         <button type="submit" class="zf-btn zf-btn-primary">
                             Yorumu gönder
                         </button>
@@ -223,7 +240,15 @@
                     {
                         <article class="zf-card zf-comment-card">
                             <div class="zf-comment-header">
-                                <strong>@(comment.DisplayName ?? "Kullanıcı")</strong>
+                                @if (!string.IsNullOrWhiteSpace(comment.ExpertName))
+                                {
+                                    <strong>@comment.ExpertName</strong>
+                                    <span class="zf-badge zf-badge-blue">Hakem Yorumu</span>
+                                }
+                                else
+                                {
+                                    <strong>@(comment.DisplayName ?? "Kullanıcı")</strong>
+                                }
                                 <span>@comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
 
                                 @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))

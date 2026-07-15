@@ -19,4 +19,6 @@ public class Comment : SoftDeleteEntity
     public string Content { get; set; } = null!;
 
     public int LikeCount { get; set; }
+
+    public string? ExpertName { get; set; }
 }

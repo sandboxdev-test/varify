@@ -47,6 +47,7 @@ public class CommentService : ICommentService
                 ParentCommentId = comment.ParentCommentId,
                 Content = comment.Content,
                 LikeCount = comment.LikeCount,
+                ExpertName = comment.ExpertName,
                 CreatedAt = comment.CreatedAt
             })
             .ToListAsync();
@@ -73,7 +74,8 @@ public class CommentService : ICommentService
     public async Task<Result<CommentDto>> CreateAsync(
         int incidentId,
         CommentCreateDto request,
-        string userId)
+        string userId,
+        bool isAdminOrModerator = false)
     {
         if (string.IsNullOrWhiteSpace(userId))
         {
@@ -85,6 +87,13 @@ public class CommentService : ICommentService
         if (!validationResult.Success)
         {
             return validationResult;
+        }
+
+        var expertName = isAdminOrModerator ? request.ExpertName?.Trim() : null;
+
+        if (!string.IsNullOrEmpty(expertName) && expertName.Length > 120)
+        {
+            return Result<CommentDto>.Fail("Hakem adı en fazla 120 karakter olabilir.");
         }
 
         var incident = await _context.MatchIncidents
@@ -109,6 +118,7 @@ public class CommentService : ICommentService
             UserId = userId,
             Content = request.Content.Trim(),
             LikeCount = 0,
+            ExpertName = string.IsNullOrEmpty(expertName) ? null : expertName,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -248,6 +258,7 @@ public class CommentService : ICommentService
             ParentCommentId = comment.ParentCommentId,
             Content = comment.Content,
             LikeCount = comment.LikeCount,
+            ExpertName = comment.ExpertName,
             CreatedAt = comment.CreatedAt
         };
     }

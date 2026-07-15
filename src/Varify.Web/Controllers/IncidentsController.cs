@@ -264,7 +264,8 @@ public class IncidentsController : Controller
     [EnableRateLimiting("write")]
     public async Task<IActionResult> CreateComment(
         int id,
-        [FromForm] string content)
+        [FromForm] string content,
+        [FromForm] string? expertName)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -279,13 +280,17 @@ public class IncidentsController : Controller
             return RedirectToAction(nameof(Detail), new { id });
         }
 
+        var isAdminOrModerator = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Moderator);
+
         var result = await _commentService.CreateAsync(
             id,
             new CommentCreateDto
             {
-                Content = content
+                Content = content,
+                ExpertName = expertName
             },
-            userId);
+            userId,
+            isAdminOrModerator);
 
         if (!result.Success)
         {
@@ -448,6 +453,7 @@ public class IncidentsController : Controller
             ParentCommentId = comment.ParentCommentId,
             Content = comment.Content,
             LikeCount = comment.LikeCount,
+            ExpertName = comment.ExpertName,
             CreatedAt = comment.CreatedAt,
             Replies = comment.Replies.Select(MapComment).ToList()
         };

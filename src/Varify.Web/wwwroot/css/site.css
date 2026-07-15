@@ -437,6 +437,12 @@ a {
     border: 1px solid rgba(239, 68, 68, 0.24);
 }
 
+.zf-badge-blue {
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--zf-blue);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+}
+
 .zf-incident-title {
     margin: 0;
     font-size: 1.1rem;

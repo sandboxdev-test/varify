@@ -20,6 +20,9 @@ public class CommentConfiguration : IEntityTypeConfiguration<Comment>
             .IsRequired()
             .HasMaxLength(1000);
 
+        builder.Property(x => x.ExpertName)
+            .HasMaxLength(120);
+
         builder.HasOne(x => x.MatchIncident)
             .WithMany(x => x.Comments)
             .HasForeignKey(x => x.MatchIncidentId)

@@ -16,6 +16,8 @@ public class CommentDto
 
     public int LikeCount { get; set; }
 
+    public string? ExpertName { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public List<CommentDto> Replies { get; set; } = [];
