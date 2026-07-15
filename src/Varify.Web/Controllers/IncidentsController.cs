@@ -6,6 +6,7 @@ using Varify.Application.Abstractions.Services;
 using Varify.Application.DTOs.Comments;
 using Varify.Application.DTOs.Incidents;
 using Varify.Application.DTOs.Votes;
+using Varify.Domain.Constants;
 using Varify.Domain.Enums;
 using Varify.Web.ViewModels.Incidents;
 
@@ -145,6 +146,8 @@ public class IncidentsController : Controller
             return View(model);
         }
 
+        var isAdminOrModerator = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Moderator);
+
         var result = await _incidentService.CreateAsync(
             new IncidentCreateDto
             {
@@ -157,7 +160,8 @@ public class IncidentsController : Controller
                 RefereeDecision = model.RefereeDecision,
                 VarDecision = model.VarDecision
             },
-            userId);
+            userId,
+            isAdminOrModerator);
 
         if (!result.Success || result.Data is null)
         {
@@ -166,7 +170,9 @@ public class IncidentsController : Controller
             return View(model);
         }
 
-        TempData["SuccessMessage"] = "Pozisyon eklendi. Admin onayından sonra maç sayfasında görünecek.";
+        TempData["SuccessMessage"] = isAdminOrModerator
+            ? "Pozisyon eklendi ve onaylandı."
+            : "Pozisyon eklendi. Admin onayından sonra maç sayfasında görünecek.";
 
         return RedirectToAction(nameof(Detail), new { id = result.Data.Id });
     }

@@ -12,7 +12,10 @@ public interface IMatchIncidentService
         string? currentUserId = null,
         bool isAdminOrModerator = false);
 
-    Task<Result<IncidentDetailDto>> CreateAsync(IncidentCreateDto request, string userId);
+    Task<Result<IncidentDetailDto>> CreateAsync(
+        IncidentCreateDto request,
+        string userId,
+        bool isAdminOrModerator = false);
 
     Task<Result<List<IncidentListDto>>> GetPendingAsync();
 

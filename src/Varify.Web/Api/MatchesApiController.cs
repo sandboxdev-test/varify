@@ -38,7 +38,7 @@ public class MatchesApiController : ControllerBase
         return Ok(result);
     }
 
-    [Authorize(Roles = $"{RoleNames.Admin},{RoleNames.Moderator}")]
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPost]
     public async Task<IActionResult> Create(MatchCreateDto request)
     {

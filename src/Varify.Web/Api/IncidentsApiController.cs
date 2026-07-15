@@ -59,7 +59,9 @@ public class IncidentsApiController : ControllerBase
             return Unauthorized();
         }
 
-        var result = await _incidentService.CreateAsync(request, userId);
+        var isAdminOrModerator = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Moderator);
+
+        var result = await _incidentService.CreateAsync(request, userId, isAdminOrModerator);
 
         if (!result.Success)
         {

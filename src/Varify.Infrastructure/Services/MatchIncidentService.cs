@@ -164,7 +164,10 @@ public class MatchIncidentService : IMatchIncidentService
         return Result<IncidentDetailDto>.Ok(incident);
     }
 
-    public async Task<Result<IncidentDetailDto>> CreateAsync(IncidentCreateDto request, string userId)
+    public async Task<Result<IncidentDetailDto>> CreateAsync(
+        IncidentCreateDto request,
+        string userId,
+        bool isAdminOrModerator = false)
     {
         if (string.IsNullOrWhiteSpace(userId))
         {
@@ -220,7 +223,9 @@ public class MatchIncidentService : IMatchIncidentService
             Description = request.Description.Trim(),
             RefereeDecision = request.RefereeDecision,
             VarDecision = request.VarDecision,
-            Status = IncidentStatus.PendingApproval,
+            Status = isAdminOrModerator ? IncidentStatus.Approved : IncidentStatus.PendingApproval,
+            ApprovedAt = isAdminOrModerator ? DateTime.UtcNow : null,
+            ApprovedByUserId = isAdminOrModerator ? userId : null,
             CreatedAt = DateTime.UtcNow
         };
 

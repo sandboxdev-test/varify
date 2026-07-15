@@ -7,7 +7,7 @@ using Varify.Web.ViewModels.Admin;
 
 namespace Varify.Web.Controllers;
 
-[Authorize(Roles = $"{RoleNames.Admin},{RoleNames.Moderator}")]
+[Authorize(Roles = RoleNames.Admin)]
 public class AdminLeaguesController : Controller
 {
     private readonly ILeagueService _leagueService;

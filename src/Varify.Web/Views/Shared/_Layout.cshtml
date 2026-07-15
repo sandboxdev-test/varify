@@ -33,15 +33,15 @@
 
                             <div class="zf-nav-dropdown-menu">
                                 <a href="/admin/dashboard">Dashboard</a>
-                                <a href="/admin/matches/create">Maç Ekle</a>
-                                <a href="/admin/teams">Takım Yönetimi</a>
-                                <a href="/admin/leagues">Lig Yönetimi</a>
-                                <a href="/admin/seasons">Sezon Yönetimi</a>
                                 <a href="/admin/incidents/pending">Onay Bekleyenler</a>
                                 <a href="/admin/media/pending">Bekleyen Medya</a>
 
                                 @if (User.IsInRole("Admin"))
                                 {
+                                    <a href="/admin/matches/create">Maç Ekle</a>
+                                    <a href="/admin/teams">Takım Yönetimi</a>
+                                    <a href="/admin/leagues">Lig Yönetimi</a>
+                                    <a href="/admin/seasons">Sezon Yönetimi</a>
                                     <a href="/admin/fixture-import">Fikstür İçe Aktar</a>
                                     <a href="/admin/users">Kullanıcı Yönetimi</a>
                                     <a href="/admin/audit-log">Denetim Kayıtları</a>

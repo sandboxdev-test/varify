@@ -8,7 +8,7 @@ using Varify.Web.ViewModels.Admin;
 
 namespace Varify.Web.Controllers;
 
-[Authorize(Roles = $"{RoleNames.Admin},{RoleNames.Moderator}")]
+[Authorize(Roles = RoleNames.Admin)]
 public class AdminMatchesController : Controller
 {
     private readonly IMatchService _matchService;
