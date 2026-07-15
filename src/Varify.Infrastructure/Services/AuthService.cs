@@ -122,6 +122,78 @@ public class AuthService : IAuthService
         return Result<AuthResponseDto>.Ok(response, "Giriş başarılı.");
     }
 
+    public async Task<Result<AuthResponseDto>> ExternalLoginAsync(ExternalLoginRequestDto request)
+    {
+        var user = await _userManager.FindByLoginAsync(request.Provider, request.ProviderKey);
+
+        if (user is null)
+        {
+            user = await _userManager.FindByEmailAsync(request.Email);
+
+            if (user is null)
+            {
+                user = new ApplicationUser
+                {
+                    UserName = request.Email,
+                    Email = request.Email,
+                    DisplayName = request.DisplayName,
+                    EmailConfirmed = true,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                var createResult = await _userManager.CreateAsync(user);
+
+                if (!createResult.Succeeded)
+                {
+                    var errors = createResult.Errors
+                        .Select(x => x.Description)
+                        .ToList();
+
+                    return Result<AuthResponseDto>.Fail("Kullanıcı oluşturulamadı.", errors);
+                }
+
+                await _userManager.AddToRoleAsync(user, RoleNames.User);
+            }
+
+            var addLoginResult = await _userManager.AddLoginAsync(
+                user,
+                new UserLoginInfo(request.Provider, request.ProviderKey, request.Provider));
+
+            if (!addLoginResult.Succeeded)
+            {
+                var errors = addLoginResult.Errors
+                    .Select(x => x.Description)
+                    .ToList();
+
+                return Result<AuthResponseDto>.Fail("Google hesabı bağlanamadı.", errors);
+            }
+        }
+
+        if (await _userManager.IsLockedOutAsync(user))
+        {
+            return Result<AuthResponseDto>.Fail("Hesabınız engellenmiştir.");
+        }
+
+        user.LastLoginAt = DateTime.UtcNow;
+        await _userManager.UpdateAsync(user);
+
+        var roles = await _userManager.GetRolesAsync(user);
+
+        var token = _jwtTokenGenerator.GenerateToken(user, roles, out var expiresAt);
+
+        var response = new AuthResponseDto
+        {
+            UserId = user.Id,
+            DisplayName = user.DisplayName,
+            Email = user.Email!,
+            Token = token,
+            TokenExpiresAt = expiresAt,
+            Roles = roles.ToList()
+        };
+
+        return Result<AuthResponseDto>.Ok(response, "Giriş başarılı.");
+    }
+
     public async Task<Result<bool>> ForgotPasswordAsync(ForgotPasswordRequestDto request)
     {
         var user = await _userManager.FindByEmailAsync(request.Email);

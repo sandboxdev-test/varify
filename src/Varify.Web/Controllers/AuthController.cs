@@ -1,7 +1,14 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.DTOs.Auth;
+using Varify.Infrastructure.Authentication;
+using Varify.Infrastructure.Identity;
 using Varify.Web.ViewModels.Auth;
 
 namespace Varify.Web.Controllers;
@@ -12,15 +19,23 @@ public class AuthController : Controller
     private const string LegacyAuthCookieName = "ZINK_AUTH_TOKEN";
 
     private readonly IAuthService _authService;
+    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly GoogleAuthOptions _googleAuthOptions;
 
-    public AuthController(IAuthService authService)
+    public AuthController(
+        IAuthService authService,
+        SignInManager<ApplicationUser> signInManager,
+        IOptions<GoogleAuthOptions> googleAuthOptions)
     {
         _authService = authService;
+        _signInManager = signInManager;
+        _googleAuthOptions = googleAuthOptions.Value;
     }
 
     [HttpGet("/auth/register")]
     public IActionResult Register()
     {
+        ViewBag.GoogleLoginEnabled = _googleAuthOptions.IsConfigured;
         return View(new RegisterViewModel());
     }
 
@@ -29,6 +44,8 @@ public class AuthController : Controller
     [EnableRateLimiting("auth")]
     public async Task<IActionResult> Register([FromForm] RegisterViewModel model)
     {
+        ViewBag.GoogleLoginEnabled = _googleAuthOptions.IsConfigured;
+
         if (!ModelState.IsValid)
         {
             return View(model);
@@ -56,6 +73,7 @@ public class AuthController : Controller
     [HttpGet("/auth/login")]
     public IActionResult Login()
     {
+        ViewBag.GoogleLoginEnabled = _googleAuthOptions.IsConfigured;
         return View(new LoginViewModel());
     }
 
@@ -64,6 +82,8 @@ public class AuthController : Controller
     [EnableRateLimiting("auth")]
     public async Task<IActionResult> Login([FromForm] LoginViewModel model)
     {
+        ViewBag.GoogleLoginEnabled = _googleAuthOptions.IsConfigured;
+
         if (!ModelState.IsValid)
         {
             return View(model);
@@ -79,6 +99,71 @@ public class AuthController : Controller
         {
             AddErrorsToModelState(result.Errors, result.Message);
             return View(model);
+        }
+
+        SetAuthCookie(result.Data.Token, result.Data.TokenExpiresAt);
+
+        return RedirectToAction("Index", "Home");
+    }
+
+    [HttpGet("/auth/google-login")]
+    public IActionResult GoogleLogin()
+    {
+        if (!_googleAuthOptions.IsConfigured)
+        {
+            TempData["ErrorMessage"] = "Google ile giriş şu anda kullanılamıyor.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        var redirectUrl = Url.Action(nameof(GoogleCallback), "Auth");
+        var properties = _signInManager.ConfigureExternalAuthenticationProperties(
+            GoogleDefaults.AuthenticationScheme,
+            redirectUrl);
+
+        return Challenge(properties, GoogleDefaults.AuthenticationScheme);
+    }
+
+    [HttpGet("/auth/google-callback")]
+    public async Task<IActionResult> GoogleCallback(string? remoteError = null)
+    {
+        if (remoteError is not null)
+        {
+            TempData["ErrorMessage"] = "Google ile giriş iptal edildi veya başarısız oldu.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        var info = await _signInManager.GetExternalLoginInfoAsync();
+
+        await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+
+        if (info is null)
+        {
+            TempData["ErrorMessage"] = "Google hesabı bilgileri alınamadı.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        var email = info.Principal.FindFirstValue(ClaimTypes.Email);
+
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            TempData["ErrorMessage"] = "Google hesabından email bilgisi alınamadı.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        var displayName = info.Principal.FindFirstValue(ClaimTypes.Name) ?? email;
+
+        var result = await _authService.ExternalLoginAsync(new ExternalLoginRequestDto
+        {
+            Provider = info.LoginProvider,
+            ProviderKey = info.ProviderKey,
+            Email = email,
+            DisplayName = displayName
+        });
+
+        if (!result.Success || result.Data is null)
+        {
+            TempData["ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Login));
         }
 
         SetAuthCookie(result.Data.Token, result.Data.TokenExpiresAt);

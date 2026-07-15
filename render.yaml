@@ -21,6 +21,10 @@ services:
         value: "true" # Set to true for the first deploy to auto-create schema, then set to false
       - key: SportApi7__ApiKey
         sync: false # Required for /admin/fixture-import. Set this to your RapidAPI "SportAPI7" key
+      - key: Authentication__Google__ClientId
+        sync: false # Google OAuth Client ID (console.cloud.google.com -> APIs & Services -> Credentials). Enables "Sign in with Google"; leave unset to keep only email+password login
+      - key: Authentication__Google__ClientSecret
+        sync: false # Google OAuth Client Secret, paired with the Client ID above
       - key: Smtp__Host
         value: smtp.gmail.com
       - key: Smtp__Port

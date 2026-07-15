@@ -9,6 +9,8 @@ public interface IAuthService
 
     Task<Result<AuthResponseDto>> LoginAsync(LoginRequestDto request);
 
+    Task<Result<AuthResponseDto>> ExternalLoginAsync(ExternalLoginRequestDto request);
+
     Task<Result<bool>> ForgotPasswordAsync(ForgotPasswordRequestDto request);
 
     Task<Result<bool>> ResetPasswordAsync(ResetPasswordRequestDto request);

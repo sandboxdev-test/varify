@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -67,7 +68,15 @@ public static class DependencyInjection
             options.ExpirationMinutes = jwtOptions.ExpirationMinutes;
         });
 
-        services
+        var googleAuthOptions = configuration.GetSection("Authentication:Google").Get<GoogleAuthOptions>() ?? new GoogleAuthOptions();
+
+        services.Configure<GoogleAuthOptions>(options =>
+        {
+            options.ClientId = googleAuthOptions.ClientId;
+            options.ClientSecret = googleAuthOptions.ClientSecret;
+        });
+
+        var authenticationBuilder = services
             .AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -92,6 +101,19 @@ public static class DependencyInjection
                     ClockSkew = TimeSpan.Zero
                 };
             });
+
+        if (googleAuthOptions.IsConfigured)
+        {
+            authenticationBuilder
+                .AddCookie(IdentityConstants.ExternalScheme)
+                .AddGoogle(options =>
+                {
+                    options.ClientId = googleAuthOptions.ClientId;
+                    options.ClientSecret = googleAuthOptions.ClientSecret;
+                    options.SignInScheme = IdentityConstants.ExternalScheme;
+                    options.CallbackPath = "/signin-google";
+                });
+        }
 
         var smtpOptions = configuration.GetSection("Smtp").Get<SmtpOptions>() ?? new SmtpOptions();
 

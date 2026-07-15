@@ -939,6 +939,29 @@ a {
     margin-top: 6px;
 }
 
+.zf-auth-google {
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+.zf-auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--zf-text-muted);
+    font-size: 0.85rem;
+    margin: 0 0 18px;
+}
+
+    .zf-auth-divider::before,
+    .zf-auth-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: rgba(var(--zf-border-rgb), 0.9);
+    }
+
 .zf-auth-switch {
     color: var(--zf-text-muted);
     text-align: center;
