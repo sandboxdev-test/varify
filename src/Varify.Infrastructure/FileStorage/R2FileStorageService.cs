@@ -116,7 +116,9 @@ public class R2FileStorageService : IFileStorageService
             Key = key,
             InputStream = stream,
             ContentType = file.ContentType,
-            AutoCloseStream = false
+            AutoCloseStream = false,
+            DisablePayloadSigning = true,
+            UseChunkEncoding = false
         };
 
         await _client.PutObjectAsync(putRequest);
