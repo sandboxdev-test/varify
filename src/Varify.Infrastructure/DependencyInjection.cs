@@ -105,7 +105,6 @@ public static class DependencyInjection
         if (googleAuthOptions.IsConfigured)
         {
             authenticationBuilder
-                .AddCookie(IdentityConstants.ExternalScheme)
                 .AddGoogle(options =>
                 {
                     options.ClientId = googleAuthOptions.ClientId;
