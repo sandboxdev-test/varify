@@ -53,6 +53,18 @@ public class MediaService : IMediaService
             return Result<MediaFileDto>.Fail("Dosya bulunamadı.");
         }
 
+        var duplicateExists = await _context.MediaFiles
+            .AsNoTracking()
+            .AnyAsync(x =>
+                x.MatchIncidentId == incidentId &&
+                x.OriginalFileName == file.FileName &&
+                x.FileSize == file.Length);
+
+        if (duplicateExists)
+        {
+            return Result<MediaFileDto>.Fail("Bu dosya bu pozisyona zaten eklenmiş.");
+        }
+
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
         MediaType mediaType;
         Result<FileUploadResultDto> uploadResult;
@@ -122,7 +134,21 @@ public class MediaService : IMediaService
             return Result<MediaFileDto>.Fail("Geçerli bir video linki gir (http/https).");
         }
 
-        var host = new Uri(url).Host;
+        var normalizedUrl = url.Trim();
+
+        var duplicateExists = await _context.MediaFiles
+            .AsNoTracking()
+            .AnyAsync(x =>
+                x.MatchIncidentId == incidentId &&
+                x.MediaType == MediaType.ExternalVideoUrl &&
+                x.FileUrl == normalizedUrl);
+
+        if (duplicateExists)
+        {
+            return Result<MediaFileDto>.Fail("Bu video linki bu pozisyona zaten eklenmiş.");
+        }
+
+        var host = new Uri(normalizedUrl).Host;
 
         var mediaFile = new MediaFile
         {
@@ -130,8 +156,8 @@ public class MediaService : IMediaService
             UploadedByUserId = userId,
             FileName = "external-link",
             OriginalFileName = host,
-            FilePath = url,
-            FileUrl = url,
+            FilePath = normalizedUrl,
+            FileUrl = normalizedUrl,
             ContentType = "text/uri-list",
             FileSize = 0,
             MediaType = MediaType.ExternalVideoUrl,
