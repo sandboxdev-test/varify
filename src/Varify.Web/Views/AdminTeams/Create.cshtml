@@ -29,16 +29,14 @@
                     <div class="zf-form-group">
                         <label asp-for="Name">Takım adı</label>
                         <input asp-for="Name"
-                               class="zf-input"
-                               placeholder="Örn: Fenerbahçe" />
+                               class="zf-input" />
                         <span asp-validation-for="Name" class="zf-field-error"></span>
                     </div>
 
                     <div class="zf-form-group">
                         <label asp-for="ShortName">Kısa ad</label>
                         <input asp-for="ShortName"
-                               class="zf-input"
-                               placeholder="Örn: FB" />
+                               class="zf-input" />
                         <span asp-validation-for="ShortName" class="zf-field-error"></span>
                     </div>
                 </div>
@@ -67,8 +65,7 @@
                             <input type="color" class="zf-color-swatch" value="@(Model.PrimaryColor ?? "#22C55E")" />
                             <input asp-for="PrimaryColor"
                                    type="text"
-                                   class="zf-input"
-                                   placeholder="#A90432" />
+                                   class="zf-input" />
                         </div>
                         <span asp-validation-for="PrimaryColor" class="zf-field-error"></span>
                     </div>
@@ -79,8 +76,7 @@
                             <input type="color" class="zf-color-swatch" value="@(Model.SecondaryColor ?? "#111827")" />
                             <input asp-for="SecondaryColor"
                                    type="text"
-                                   class="zf-input"
-                                   placeholder="#FDB912" />
+                                   class="zf-input" />
                         </div>
                         <span asp-validation-for="SecondaryColor" class="zf-field-error"></span>
                     </div>

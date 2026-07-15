@@ -15,6 +15,8 @@ public class AdminMatchCreateViewModel
     public int AwayTeamId { get; set; }
 
     [Required(ErrorMessage = "Maç tarihi zorunludur.")]
+    [DataType(DataType.DateTime)]
+    [DisplayFormat(DataFormatString = "{0:yyyy-MM-ddTHH:mm}", ApplyFormatInEditMode = true)]
     public DateTime MatchDate { get; set; } = DateTime.Now.AddDays(1);
 
     [Range(0, 99, ErrorMessage = "Ev sahibi skoru 0 ile 99 arasında olmalıdır.")]

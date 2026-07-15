@@ -29,7 +29,6 @@
                     <select asp-for="LeagueId"
                             asp-items="Model.LeagueOptions"
                             class="zf-input">
-                        <option value="">Lig seç</option>
                     </select>
                     <span asp-validation-for="LeagueId" class="zf-field-error"></span>
                 </div>
@@ -37,8 +36,7 @@
                 <div class="zf-form-group">
                     <label asp-for="Name">Sezon adı</label>
                     <input asp-for="Name"
-                           class="zf-input"
-                           placeholder="Örn: 2025/2026" />
+                           class="zf-input" />
                     <span asp-validation-for="Name" class="zf-field-error"></span>
                 </div>
 

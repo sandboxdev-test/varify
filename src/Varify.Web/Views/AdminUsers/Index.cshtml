@@ -76,7 +76,7 @@
 
                                 @Html.AntiForgeryToken()
 
-                                <select name="role">
+                                <select name="role" class="zf-input zf-select-inline">
                                     <option value="User" selected="@(user.Role == "User")">Kullanıcı</option>
                                     <option value="Moderator" selected="@(user.Role == "Moderator")">Moderatör</option>
                                     <option value="Admin" selected="@(user.Role == "Admin")">Yönetici</option>

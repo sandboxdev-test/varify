@@ -30,7 +30,6 @@
                     <select asp-for="SeasonId"
                             asp-items="Model.SeasonOptions"
                             class="zf-input">
-                        <option value="">Sezon seç</option>
                     </select>
                     <span asp-validation-for="SeasonId" class="zf-field-error"></span>
                 </div>
@@ -41,7 +40,6 @@
                         <select asp-for="HomeTeamId"
                                 asp-items="Model.TeamOptions"
                                 class="zf-input">
-                            <option value="">Ev sahibi seç</option>
                         </select>
                         <span asp-validation-for="HomeTeamId" class="zf-field-error"></span>
                     </div>
@@ -51,16 +49,22 @@
                         <select asp-for="AwayTeamId"
                                 asp-items="Model.TeamOptions"
                                 class="zf-input">
-                            <option value="">Deplasman seç</option>
                         </select>
                         <span asp-validation-for="AwayTeamId" class="zf-field-error"></span>
                     </div>
                 </div>
 
+                <p class="zf-upload-hint">
+                    Listede aradığın takım yok mu?
+                    <a href="/admin/teams/create" target="_blank" rel="noopener">Yeni takım ekle</a>
+                    (yeni sekmede açılır, bu formu doldurmaya devam edebilirsin).
+                </p>
+
                 <div class="zf-form-group">
                     <label asp-for="MatchDate">Maç tarihi</label>
                     <input asp-for="MatchDate"
                            type="datetime-local"
+                           step="60"
                            class="zf-input" />
                     <span asp-validation-for="MatchDate" class="zf-field-error"></span>
                 </div>
@@ -92,8 +96,7 @@
                 <div class="zf-form-group">
                     <label asp-for="StadiumName">Stadyum</label>
                     <input asp-for="StadiumName"
-                           class="zf-input"
-                           placeholder="Örn: RAMS Park" />
+                           class="zf-input" />
                     <span asp-validation-for="StadiumName" class="zf-field-error"></span>
                 </div>
 
@@ -101,16 +104,14 @@
                     <div class="zf-form-group">
                         <label asp-for="RefereeName">Hakem</label>
                         <input asp-for="RefereeName"
-                               class="zf-input"
-                               placeholder="Örn: Halil Umut Meler" />
+                               class="zf-input" />
                         <span asp-validation-for="RefereeName" class="zf-field-error"></span>
                     </div>
 
                     <div class="zf-form-group">
                         <label asp-for="VarRefereeName">VAR hakemi</label>
                         <input asp-for="VarRefereeName"
-                               class="zf-input"
-                               placeholder="Örn: VAR hakemi" />
+                               class="zf-input" />
                         <span asp-validation-for="VarRefereeName" class="zf-field-error"></span>
                     </div>
                 </div>

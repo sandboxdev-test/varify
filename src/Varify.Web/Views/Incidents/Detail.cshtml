@@ -188,8 +188,7 @@
                                       name="content"
                                       class="zf-input zf-textarea"
                                       rows="4"
-                                      maxlength="1000"
-                                      placeholder="Pozisyon hakkındaki görüşünü yaz..."></textarea>
+                                      maxlength="1000"></textarea>
                         </div>
 
                         @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
@@ -200,8 +199,7 @@
                                 <input id="commentExpertName"
                                        name="expertName"
                                        class="zf-input"
-                                       maxlength="120"
-                                       placeholder="Örn. Bülent Yıldırım" />
+                                       maxlength="120" />
 
                                 <p class="zf-upload-hint">
                                     Doldurursan bu yorum, girdiğin ismin görüşü olarak "Hakem Yorumu" rozetiyle gösterilir.
@@ -374,7 +372,6 @@
                         <input id="url"
                                name="url"
                                type="url"
-                               placeholder="https://youtube.com/watch?v=..."
                                class="zf-input" />
 
                         <button type="submit" class="zf-btn zf-btn-ghost zf-upload-button">

@@ -1091,6 +1091,38 @@ a {
     line-height: 1.5;
 }
 
+.zf-input[type="file"] {
+    cursor: pointer;
+    padding: 9px 12px;
+}
+
+.zf-input[type="file"]::file-selector-button {
+    border: 1px solid var(--zf-border);
+    border-radius: 999px;
+    padding: 8px 14px;
+    margin-right: 12px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    font-family: inherit;
+    color: var(--zf-text);
+    background: rgba(var(--zf-surface-rgb), 0.65);
+    cursor: pointer;
+    transition: all 160ms ease;
+}
+
+.zf-input[type="file"]::file-selector-button:hover {
+    background: var(--zf-primary);
+    color: #052E16;
+    border-color: transparent;
+}
+
+.zf-select-inline {
+    width: auto;
+    padding: 9px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
 .zf-media-empty {
     margin-top: 12px;
 }
@@ -1175,6 +1207,9 @@ a {
 
 .zf-inline-form {
     margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .zf-btn-danger {
