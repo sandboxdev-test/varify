@@ -22,7 +22,7 @@ public class ScoutService : IScoutService
         string mode,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(_options.BaseUrl))
+        if (string.IsNullOrWhiteSpace(_options.ApiBaseUrl))
         {
             return Result<ScoutSearchResultDto>.Fail(
                 "Scout servisi yapılandırılmamış. Render ortam değişkenlerinde Scout__ApiBaseUrl değerini ayarlayın.");

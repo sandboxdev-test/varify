@@ -207,15 +207,15 @@ public static class DependencyInjection
 
         services.Configure<ScoutApiOptions>(options =>
         {
-            options.BaseUrl = scoutApiOptions.BaseUrl;
+            options.ApiBaseUrl = scoutApiOptions.ApiBaseUrl;
             options.ApiKey = scoutApiOptions.ApiKey;
         });
 
         services.AddHttpClient<IScoutApiClient, ScoutApiClient>(client =>
         {
-            if (!string.IsNullOrWhiteSpace(scoutApiOptions.BaseUrl))
+            if (!string.IsNullOrWhiteSpace(scoutApiOptions.ApiBaseUrl))
             {
-                client.BaseAddress = new Uri(scoutApiOptions.BaseUrl);
+                client.BaseAddress = new Uri(scoutApiOptions.ApiBaseUrl);
             }
 
             if (!string.IsNullOrWhiteSpace(scoutApiOptions.ApiKey))

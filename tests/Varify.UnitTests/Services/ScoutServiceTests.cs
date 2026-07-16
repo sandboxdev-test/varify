@@ -25,7 +25,7 @@ public class ScoutServiceTests
 
     private static ScoutService CreateSut(FakeScoutApiClient client, string baseUrl = "http://localhost:9001")
     {
-        var options = Options.Create(new ScoutApiOptions { BaseUrl = baseUrl });
+        var options = Options.Create(new ScoutApiOptions { ApiBaseUrl = baseUrl });
 
         return new ScoutService(client, options);
     }
