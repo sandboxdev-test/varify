@@ -86,6 +86,14 @@
         }
     });
 
+    document.querySelectorAll('[data-scout-pct]').forEach(function (el) {
+        var pct = parseFloat(el.dataset.scoutPct);
+
+        if (!isNaN(pct)) {
+            el.style.width = pct + '%';
+        }
+    });
+
     document.querySelectorAll('[data-team-color]').forEach(function (el) {
         var color = el.dataset.teamColor;
 

@@ -49,9 +49,24 @@ services:
         sync: false # R2 bucket name used for incident media/team logos
       - key: R2__PublicBaseUrl
         sync: false # Public URL the bucket is served from (r2.dev subdomain or custom domain)
+      - key: Scout__ApiBaseUrl
+        sync: false # URL of the varify-scout-api service below, e.g. https://varify-scout-api.onrender.com
+      - key: Scout__ApiKey
+        sync: false # Must match SCOUT_API_KEY set on the varify-scout-api service
       # - key: SeedAdmin__Email
       #   value: admin@varify.com
       # - key: SeedAdmin__Password
       #   value: YourSecureAdminPassword123!
       # - key: SeedAdmin__DisplayName
       #   value: System Admin
+
+  - type: web
+    name: varify-scout-api
+    env: python
+    rootDir: services/scout-api
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 1 -b 0.0.0.0:$PORT app:app
+    envVars:
+      - key: SCOUT_API_KEY
+        sync: false # Shared secret; must match Scout__ApiKey on the varify-web service

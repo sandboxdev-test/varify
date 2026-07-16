@@ -1,0 +1,84 @@
+@model Varify.Web.ViewModels.Scout.ScoutIndexViewModel
+
+@{
+    ViewData["Title"] = "Scout";
+}
+
+<div class="zf-container">
+    <section class="zf-section-header">
+        <div>
+            <h1 class="zf-section-title">Scout</h1>
+            <p class="zf-section-subtitle">
+                Bir oyuncu adı gir, yapay zeka modeli oyun tarzı ve istatistiklerine göre en benzer oyuncuları bulsun.
+            </p>
+        </div>
+    </section>
+
+    <article class="zf-card">
+        <form method="post" action="/scout/search" class="zf-form">
+            @Html.AntiForgeryToken()
+
+            <div class="zf-form-grid">
+                <div class="zf-form-group">
+                    <label for="mode">Profil</label>
+                    <select id="mode" name="mode" class="zf-input">
+                        <option value="merged" selected="@(Model.Mode != "all")">Süper Profil (Genel)</option>
+                        <option value="all" selected="@(Model.Mode == "all")">Tüm Sezonlar (Detaylı)</option>
+                    </select>
+                </div>
+
+                <div class="zf-form-group">
+                    <label for="playerName">Oyuncu adı</label>
+                    <input id="playerName"
+                           name="playerName"
+                           type="text"
+                           value="@Model.PlayerNameQuery"
+                           placeholder="Örn: Icardi"
+                           class="zf-input"
+                           required />
+                </div>
+            </div>
+
+            <button type="submit" class="zf-btn zf-btn-primary">Analiz Et</button>
+        </form>
+    </article>
+
+    @if (Model.ErrorMessage is not null)
+    {
+        <div class="zf-alert zf-alert-error">@Model.ErrorMessage</div>
+    }
+
+    @if (Model.TargetName is not null)
+    {
+        <article class="zf-card">
+            <h3 class="zf-incident-title">Analiz edilen: @Model.TargetName</h3>
+            <p class="zf-incident-desc">@Model.TargetPosition</p>
+        </article>
+
+        <article class="zf-card">
+            <h3 class="zf-incident-title">En benzer oyuncular</h3>
+
+            <div class="zf-scout-list">
+                @for (var i = 0; i < Model.SimilarPlayers.Count; i++)
+                {
+                    var player = Model.SimilarPlayers[i];
+
+                    <div class="zf-scout-row">
+                        <span class="zf-scout-rank">@(i + 1).</span>
+
+                        <div class="zf-scout-info">
+                            <span class="zf-scout-name">@player.Name</span>
+                            <span class="zf-scout-pos">@player.Position</span>
+                        </div>
+
+                        <div class="zf-progress">
+                            <div class="zf-progress-fill zf-progress-yes" data-scout-pct="@player.Score"></div>
+                        </div>
+
+                        <span class="zf-scout-score">%@player.Score</span>
+                    </div>
+                }
+            </div>
+        </article>
+    }
+</div>

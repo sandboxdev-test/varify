@@ -12,6 +12,7 @@ using Varify.Infrastructure.Authentication;
 using Varify.Infrastructure.Email;
 using Varify.Infrastructure.Identity;
 using Varify.Infrastructure.FileStorage;
+using Varify.Infrastructure.Integrations.Scout;
 using Varify.Infrastructure.Integrations.SportApi7;
 using Varify.Infrastructure.Persistence;
 using Varify.Infrastructure.Services;
@@ -201,6 +202,29 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IFixtureImportService, FixtureImportService>();
+
+        var scoutApiOptions = configuration.GetSection("Scout").Get<ScoutApiOptions>() ?? new ScoutApiOptions();
+
+        services.Configure<ScoutApiOptions>(options =>
+        {
+            options.BaseUrl = scoutApiOptions.BaseUrl;
+            options.ApiKey = scoutApiOptions.ApiKey;
+        });
+
+        services.AddHttpClient<IScoutApiClient, ScoutApiClient>(client =>
+        {
+            if (!string.IsNullOrWhiteSpace(scoutApiOptions.BaseUrl))
+            {
+                client.BaseAddress = new Uri(scoutApiOptions.BaseUrl);
+            }
+
+            if (!string.IsNullOrWhiteSpace(scoutApiOptions.ApiKey))
+            {
+                client.DefaultRequestHeaders.Add("X-Api-Key", scoutApiOptions.ApiKey);
+            }
+        });
+
+        services.AddScoped<IScoutService, ScoutService>();
 
         return services;
     }

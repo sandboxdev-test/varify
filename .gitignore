@@ -45,6 +45,12 @@ src/Varify.Web/appsettings.Local.json
 *.nupkg
 packages/
 
+# Python (services/scout-api)
+__pycache__/
+*.pyc
+services/scout-api/venv/
+services/scout-api/.venv/
+
 # Test results
 TestResults/
 coverage/
