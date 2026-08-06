@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.DTOs.Matches;
 using Varify.Domain.Constants;
+using Varify.Web.Extensions;
 
 namespace Varify.Web.Api;
 
@@ -20,7 +21,7 @@ public class MatchesApiController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var result = await _matchService.GetAllAsync();
+        var result = await _matchService.GetAllAsync(User.CanViewRestrictedMatches());
 
         return Ok(result);
     }
@@ -28,7 +29,7 @@ public class MatchesApiController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
-        var result = await _matchService.GetByIdAsync(id);
+        var result = await _matchService.GetByIdAsync(id, User.CanViewRestrictedMatches());
 
         if (!result.Success)
         {

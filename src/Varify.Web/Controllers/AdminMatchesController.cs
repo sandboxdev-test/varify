@@ -1,9 +1,11 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.DTOs.Matches;
 using Varify.Domain.Constants;
+using Varify.Domain.Enums;
 using Varify.Web.ViewModels.Admin;
 
 namespace Varify.Web.Controllers;
@@ -23,6 +25,97 @@ public class AdminMatchesController : Controller
         _matchService = matchService;
         _teamService = teamService;
         _seasonService = seasonService;
+    }
+
+    [HttpGet("/admin/matches")]
+    public async Task<IActionResult> Index([FromQuery] bool includeDeleted = false)
+    {
+        var result = await _matchService.GetAllForAdminAsync(includeDeleted);
+
+        var viewModel = new AdminMatchListViewModel
+        {
+            IncludeDeleted = includeDeleted
+        };
+
+        if (!result.Success || result.Data is null)
+        {
+            TempData["ErrorMessage"] = result.Message;
+            return View(viewModel);
+        }
+
+        viewModel.Matches = result.Data
+            .Select(x => new AdminMatchListItemViewModel
+            {
+                Id = x.Id,
+                LeagueName = x.LeagueName,
+                SeasonName = x.SeasonName,
+                HomeTeamName = x.HomeTeamName,
+                AwayTeamName = x.AwayTeamName,
+                MatchDate = x.MatchDate,
+                HomeScore = x.HomeScore,
+                AwayScore = x.AwayScore,
+                Status = x.Status,
+                Visibility = x.Visibility,
+                IsDeleted = x.IsDeleted,
+                DeletedAt = x.DeletedAt
+            })
+            .ToList();
+
+        return View(viewModel);
+    }
+
+    [HttpPost("/admin/matches/{id:int}/delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var actorUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _matchService.DeleteAsync(id, actorUserId);
+
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost("/admin/matches/{id:int}/restore")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Restore(int id)
+    {
+        var actorUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _matchService.RestoreAsync(id, actorUserId);
+
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Index), new { includeDeleted = true });
+    }
+
+    [HttpPost("/admin/matches/{id:int}/visibility")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetVisibility(int id, [FromForm] MatchVisibility visibility)
+    {
+        var actorUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _matchService.SetVisibilityAsync(id, visibility, actorUserId);
+
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpGet("/admin/matches/create")]
@@ -60,7 +153,8 @@ public class AdminMatchesController : Controller
             AwayScore = model.AwayScore,
             StadiumName = model.StadiumName,
             RefereeName = model.RefereeName,
-            VarRefereeName = model.VarRefereeName
+            VarRefereeName = model.VarRefereeName,
+            Visibility = model.Visibility
         });
 
         if (!result.Success || result.Data is null)

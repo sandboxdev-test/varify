@@ -36,5 +36,7 @@ public class MatchDetailDto
 
     public string Status { get; set; } = null!;
 
+    public string Visibility { get; set; } = null!;
+
     public int IncidentCount { get; set; }
 }

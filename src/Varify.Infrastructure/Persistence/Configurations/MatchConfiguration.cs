@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Varify.Domain.Entities;
+using Varify.Domain.Enums;
 
 namespace Varify.Infrastructure.Persistence.Configurations;
 
@@ -24,6 +25,11 @@ public class MatchConfiguration : IEntityTypeConfiguration<Match>
         builder.Property(x => x.Status)
             .HasConversion<string>()
             .HasMaxLength(30);
+
+        builder.Property(x => x.Visibility)
+            .HasConversion<string>()
+            .HasMaxLength(30)
+            .HasDefaultValue(MatchVisibility.ZinkOnly);
 
         builder.HasOne(x => x.Season)
             .WithMany(x => x.Matches)

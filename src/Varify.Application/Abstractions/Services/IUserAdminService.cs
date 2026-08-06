@@ -12,4 +12,6 @@ public interface IUserAdminService
     Task<Result<bool>> BanAsync(string targetUserId, string actorUserId);
 
     Task<Result<bool>> UnbanAsync(string targetUserId, string actorUserId);
+
+    Task<Result<bool>> SetZinkMembershipAsync(string targetUserId, bool isMember, string actorUserId);
 }

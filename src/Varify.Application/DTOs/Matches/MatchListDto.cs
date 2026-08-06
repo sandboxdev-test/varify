@@ -29,4 +29,6 @@ public class MatchListDto
     public int? AwayScore { get; set; }
 
     public string Status { get; set; } = null!;
+
+    public string Visibility { get; set; } = null!;
 }

@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Varify.Domain.Enums;
 
 namespace Varify.Web.ViewModels.Admin;
 
@@ -33,6 +34,8 @@ public class AdminMatchCreateViewModel
 
     [MaxLength(100, ErrorMessage = "VAR hakemi adı en fazla 100 karakter olabilir.")]
     public string? VarRefereeName { get; set; }
+
+    public MatchVisibility Visibility { get; set; } = MatchVisibility.ZinkOnly;
 
     public List<SelectListItem> SeasonOptions { get; set; } = [];
 

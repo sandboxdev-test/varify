@@ -114,6 +114,11 @@
                     <div class="zf-card-footer">
                         <span>
                             @match.LeagueName · @match.SeasonName · @match.MatchDate.ToString("dd.MM.yyyy HH:mm") · @TurkishTextHelper.MatchStatus(match.Status)
+
+                            @if (match.Visibility == "ZinkOnly")
+                            {
+                                <span class="zf-badge zf-badge-yellow">Sadece ZINK</span>
+                            }
                         </span>
 
                         <a class="zf-badge zf-badge-green" href="/matches/@match.Id">

@@ -116,13 +116,26 @@
                     </div>
                 </div>
 
+                <div class="zf-form-group">
+                    <label asp-for="Visibility">Görünürlük</label>
+                    <select asp-for="Visibility"
+                            asp-items="Varify.Web.Helpers.TurkishTextHelper.MatchVisibilityOptions(Model.Visibility)"
+                            class="zf-input">
+                    </select>
+                    <p class="zf-upload-hint">
+                        "Sadece ZINK" seçilirse maçı sadece ZINK grubu üyeleri ve yöneticiler görebilir.
+                        İstediğin zaman maç listesinden herkese açık yapabilirsin.
+                    </p>
+                    <span asp-validation-for="Visibility" class="zf-field-error"></span>
+                </div>
+
                 <button type="submit" class="zf-btn zf-btn-primary zf-auth-submit">
                     Maçı oluştur
                 </button>
             </form>
 
             <p class="zf-auth-switch">
-                <a href="/matches">Maç listesine dön</a>
+                <a href="/admin/matches">Maç listesine dön</a>
             </p>
         </div>
     </section>

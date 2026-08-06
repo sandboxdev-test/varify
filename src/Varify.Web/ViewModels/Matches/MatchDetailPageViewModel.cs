@@ -30,6 +30,8 @@ public class MatchDetailPageViewModel
 
     public string Status { get; set; } = null!;
 
+    public string Visibility { get; set; } = null!;
+
     public int IncidentCount { get; set; }
 
     public List<MatchIncidentItemViewModel> Incidents { get; set; } = [];

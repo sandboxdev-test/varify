@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.DTOs.Matches;
+using Varify.Web.Extensions;
 using Varify.Web.ViewModels.Matches;
 using Varify.Web.ViewModels.Shared;
 
@@ -41,7 +42,7 @@ public class MatchesController : Controller
             Search = search
         };
 
-        var result = await _matchService.GetFilteredAsync(filter);
+        var result = await _matchService.GetFilteredAsync(filter, User.CanViewRestrictedMatches());
 
         var viewModel = new MatchListPageViewModel
         {
@@ -86,7 +87,8 @@ public class MatchesController : Controller
                 MatchDate = x.MatchDate,
                 HomeScore = x.HomeScore,
                 AwayScore = x.AwayScore,
-                Status = x.Status
+                Status = x.Status,
+                Visibility = x.Visibility
             })
             .ToList();
 
@@ -111,7 +113,7 @@ public class MatchesController : Controller
     [HttpGet("/matches/{id:int}")]
     public async Task<IActionResult> Detail(int id)
     {
-        var matchResult = await _matchService.GetByIdAsync(id);
+        var matchResult = await _matchService.GetByIdAsync(id, User.CanViewRestrictedMatches());
 
         if (!matchResult.Success || matchResult.Data is null)
         {
@@ -136,6 +138,7 @@ public class MatchesController : Controller
             RefereeName = matchResult.Data.RefereeName,
             VarRefereeName = matchResult.Data.VarRefereeName,
             Status = matchResult.Data.Status,
+            Visibility = matchResult.Data.Visibility,
             IncidentCount = matchResult.Data.IncidentCount
         };
 

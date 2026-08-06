@@ -5,5 +5,5 @@ namespace Varify.Application.Abstractions.Services;
 
 public interface IHomeFeedService
 {
-    Task<Result<HomeFeedDto>> GetHomeFeedAsync();
+    Task<Result<HomeFeedDto>> GetHomeFeedAsync(bool canViewRestricted);
 }

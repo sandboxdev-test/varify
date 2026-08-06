@@ -310,6 +310,9 @@ namespace Varify.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("ExternalId")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
@@ -319,6 +322,9 @@ namespace Varify.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("HomeTeamId")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTime>("MatchDate")
                         .HasColumnType("timestamp with time zone");
@@ -348,6 +354,13 @@ namespace Varify.Infrastructure.Persistence.Migrations
                     b.Property<string>("VarRefereeName")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Visibility")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasDefaultValue("ZinkOnly");
 
                     b.HasKey("Id");
 
@@ -732,6 +745,9 @@ namespace Varify.Infrastructure.Persistence.Migrations
 
                     b.Property<int?>("FavoriteTeamId")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("IsZinkMember")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("timestamp with time zone");

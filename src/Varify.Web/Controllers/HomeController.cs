@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Varify.Application.Abstractions.Services;
+using Varify.Web.Extensions;
 using Varify.Web.ViewModels.Home;
 
 namespace Varify.Web.Controllers;
@@ -15,7 +16,7 @@ public class HomeController : Controller
 
     public async Task<IActionResult> Index()
     {
-        var result = await _homeFeedService.GetHomeFeedAsync();
+        var result = await _homeFeedService.GetHomeFeedAsync(User.CanViewRestrictedMatches());
 
         if (!result.Success || result.Data is null)
         {

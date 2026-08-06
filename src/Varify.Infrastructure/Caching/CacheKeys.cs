@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Caching.Memory;
+
 namespace Varify.Infrastructure.Caching;
 
 public static class CacheKeys
@@ -8,7 +10,15 @@ public static class CacheKeys
 
     public const string ActiveSeason = "seasons:active";
 
-    public const string HomeFeed = "home:feed";
+    public const string HomeFeedPublic = "home:feed:public";
+
+    public const string HomeFeedRestricted = "home:feed:restricted";
 
     public const string AdminDashboard = "admin:dashboard";
+
+    public static void ClearHomeFeed(this IMemoryCache cache)
+    {
+        cache.Remove(HomeFeedPublic);
+        cache.Remove(HomeFeedRestricted);
+    }
 }

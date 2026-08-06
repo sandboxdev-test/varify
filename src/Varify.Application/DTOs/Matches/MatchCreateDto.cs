@@ -1,3 +1,5 @@
+using Varify.Domain.Enums;
+
 namespace Varify.Application.DTOs.Matches;
 
 public class MatchCreateDto
@@ -19,4 +21,6 @@ public class MatchCreateDto
     public string? RefereeName { get; set; }
 
     public string? VarRefereeName { get; set; }
+
+    public MatchVisibility Visibility { get; set; } = MatchVisibility.ZinkOnly;
 }

@@ -39,6 +39,11 @@
             <span>@Model.MatchDate.ToString("dd.MM.yyyy HH:mm")</span>
             <span>@TurkishTextHelper.MatchStatus(Model.Status)</span>
 
+            @if (Model.Visibility == "ZinkOnly")
+            {
+                <span class="zf-badge zf-badge-yellow">Sadece ZINK</span>
+            }
+
             @if (!string.IsNullOrWhiteSpace(Model.StadiumName))
             {
                 <span>Stadyum: @Model.StadiumName</span>

@@ -8,6 +8,7 @@ using Varify.Application.DTOs.Incidents;
 using Varify.Application.DTOs.Votes;
 using Varify.Domain.Constants;
 using Varify.Domain.Enums;
+using Varify.Web.Extensions;
 using Varify.Web.ViewModels.Incidents;
 
 namespace Varify.Web.Controllers;
@@ -46,6 +47,13 @@ public class IncidentsController : Controller
         var result = await _incidentService.GetByIdAsync(id, userId, isAdminOrModerator);
 
         if (!result.Success || result.Data is null)
+        {
+            return NotFound();
+        }
+
+        var matchVisibilityResult = await _matchService.GetByIdAsync(result.Data.MatchId, User.CanViewRestrictedMatches());
+
+        if (!matchVisibilityResult.Success)
         {
             return NotFound();
         }
@@ -103,7 +111,7 @@ public class IncidentsController : Controller
     [HttpGet("/matches/{matchId:int}/incidents/create")]
     public async Task<IActionResult> Create(int matchId)
     {
-        var matchResult = await _matchService.GetByIdAsync(matchId);
+        var matchResult = await _matchService.GetByIdAsync(matchId, User.CanViewRestrictedMatches());
 
         if (!matchResult.Success || matchResult.Data is null)
         {
@@ -139,6 +147,13 @@ public class IncidentsController : Controller
         }
 
         model.MatchId = matchId;
+
+        var matchVisibilityResult = await _matchService.GetByIdAsync(matchId, User.CanViewRestrictedMatches());
+
+        if (!matchVisibilityResult.Success)
+        {
+            return NotFound();
+        }
 
         if (!ModelState.IsValid)
         {
@@ -435,7 +450,7 @@ public class IncidentsController : Controller
 
     private async Task FillMatchTitleAsync(IncidentCreateViewModel model)
     {
-        var matchResult = await _matchService.GetByIdAsync(model.MatchId);
+        var matchResult = await _matchService.GetByIdAsync(model.MatchId, User.CanViewRestrictedMatches());
 
         if (matchResult.Success && matchResult.Data is not null)
         {

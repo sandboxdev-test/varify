@@ -8,6 +8,7 @@ using Varify.Domain.Enums;
 using Varify.Infrastructure.Caching;
 using Varify.Infrastructure.Identity;
 using Varify.Infrastructure.Persistence;
+using Varify.Infrastructure.Persistence.Extensions;
 
 namespace Varify.Infrastructure.Services;
 
@@ -38,7 +39,7 @@ public class AdminDashboardService : IAdminDashboardService
         var totalTeams = await _context.Teams.CountAsync();
         var totalLeagues = await _context.Leagues.CountAsync();
         var totalSeasons = await _context.Seasons.CountAsync();
-        var totalMatches = await _context.Matches.CountAsync();
+        var totalMatches = await _context.Matches.NotDeleted().CountAsync();
 
         var totalIncidents = await _context.MatchIncidents
             .Where(x => !x.IsDeleted)
@@ -86,6 +87,7 @@ public class AdminDashboardService : IAdminDashboardService
 
         var recentMatches = await _context.Matches
             .AsNoTracking()
+            .NotDeleted()
             .Include(x => x.HomeTeam)
             .Include(x => x.AwayTeam)
             .Include(x => x.Season)

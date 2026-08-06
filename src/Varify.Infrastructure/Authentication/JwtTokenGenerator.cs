@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Varify.Domain.Constants;
 using Varify.Infrastructure.Identity;
 
 namespace Varify.Infrastructure.Authentication;
@@ -26,7 +27,8 @@ public class JwtTokenGenerator
             new(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
             new(ClaimTypes.NameIdentifier, user.Id),
             new(ClaimTypes.Name, user.DisplayName),
-            new("displayName", user.DisplayName)
+            new("displayName", user.DisplayName),
+            new(ClaimNames.IsZinkMember, user.IsZinkMember ? "true" : "false")
         };
 
         foreach (var role in roles)

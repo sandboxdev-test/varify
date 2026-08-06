@@ -318,7 +318,7 @@ public class MediaService : IMediaService
 
         await _context.SaveChangesAsync();
 
-        _cache.Remove(CacheKeys.HomeFeed);
+        _cache.ClearHomeFeed();
         _cache.Remove(CacheKeys.AdminDashboard);
 
         await _auditLogService.LogAsync(
@@ -357,7 +357,7 @@ public class MediaService : IMediaService
 
         await _context.SaveChangesAsync();
 
-        _cache.Remove(CacheKeys.HomeFeed);
+        _cache.ClearHomeFeed();
         _cache.Remove(CacheKeys.AdminDashboard);
 
         await _auditLogService.LogAsync(
@@ -392,7 +392,7 @@ public class MediaService : IMediaService
         _context.MediaFiles.Remove(mediaFile);
         await _context.SaveChangesAsync();
 
-        _cache.Remove(CacheKeys.HomeFeed);
+        _cache.ClearHomeFeed();
         _cache.Remove(CacheKeys.AdminDashboard);
 
         await _auditLogService.LogAsync(

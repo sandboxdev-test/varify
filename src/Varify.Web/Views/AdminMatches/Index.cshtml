@@ -1,0 +1,146 @@
+@model Varify.Web.ViewModels.Admin.AdminMatchListViewModel
+@using Varify.Web.Helpers
+
+@{
+    ViewData["Title"] = "Maç Yönetimi";
+}
+
+<div class="zf-container">
+    <section class="zf-section-header">
+        <div>
+            <h1 class="zf-section-title">Maç Yönetimi</h1>
+            <p class="zf-section-subtitle">
+                Maçları buradan silebilir, geri yükleyebilir ve görünürlüklerini değiştirebilirsin.
+            </p>
+        </div>
+
+        <div class="zf-section-actions">
+            <span class="zf-badge zf-badge-green">
+                @Model.Matches.Count maç
+            </span>
+
+            <a class="zf-btn zf-btn-primary" href="/admin/matches/create">
+                Maç Ekle
+            </a>
+        </div>
+    </section>
+
+    <form method="get" action="/admin/matches" class="zf-filter-form">
+        <div class="zf-filter-group">
+            <label for="includeDeleted">
+                <input type="checkbox"
+                       id="includeDeleted"
+                       name="includeDeleted"
+                       value="true"
+                       checked="@Model.IncludeDeleted"
+                       onchange="this.form.submit()" />
+                Silinmiş maçları da göster
+            </label>
+        </div>
+    </form>
+
+    @if (!Model.Matches.Any())
+    {
+        <article class="zf-card">
+            <h3 class="zf-incident-title">Henüz maç yok.</h3>
+            <p class="zf-incident-desc">
+                İlk maçı eklemek için Maç Ekle butonunu kullan.
+            </p>
+        </article>
+    }
+    else
+    {
+        <div class="zf-feed">
+            @foreach (var match in Model.Matches)
+            {
+                <article class="zf-card zf-admin-incident-card">
+                    <div class="zf-incident-top">
+                        <span class="zf-badge @TurkishTextHelper.StatusBadgeClass(match.Status)">
+                            @TurkishTextHelper.MatchStatus(match.Status)
+                        </span>
+
+                        <span class="zf-badge @(match.Visibility == "Public" ? "zf-badge-green" : "zf-badge-yellow")">
+                            @TurkishTextHelper.MatchVisibility(match.Visibility)
+                        </span>
+
+                        @if (match.IsDeleted)
+                        {
+                            <span class="zf-badge zf-badge-red">
+                                Silindi
+                            </span>
+                        }
+                    </div>
+
+                    <h3 class="zf-incident-title">
+                        @match.HomeTeamName - @match.AwayTeamName
+                    </h3>
+
+                    <p class="zf-incident-desc">
+                        @match.LeagueName · @match.SeasonName
+                    </p>
+
+                    <div class="zf-admin-meta">
+                        <span>Tarih: @match.MatchDate.ToString("dd.MM.yyyy HH:mm")</span>
+                        <span>
+                            Skor: @(match.HomeScore.HasValue && match.AwayScore.HasValue ? $"{match.HomeScore} - {match.AwayScore}" : "-")
+                        </span>
+                        @if (match.IsDeleted && match.DeletedAt.HasValue)
+                        {
+                            <span>Silinme: @match.DeletedAt.Value.ToString("dd.MM.yyyy HH:mm")</span>
+                        }
+                    </div>
+
+                    <div class="zf-admin-actions">
+                        <a class="zf-btn zf-btn-ghost" href="/matches/@match.Id">
+                            Maçı Görüntüle
+                        </a>
+
+                        @if (match.IsDeleted)
+                        {
+                            <form action="/admin/matches/@match.Id/restore"
+                                  method="post"
+                                  class="zf-inline-form">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit" class="zf-btn zf-btn-primary">
+                                    Geri Yükle
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form action="/admin/matches/@match.Id/visibility"
+                                  method="post"
+                                  class="zf-inline-form">
+
+                                @Html.AntiForgeryToken()
+
+                                <select name="visibility" class="zf-input zf-select-inline">
+                                    <option value="ZinkOnly" selected="@(match.Visibility == "ZinkOnly")">Sadece ZINK</option>
+                                    <option value="Public" selected="@(match.Visibility == "Public")">Herkese Açık</option>
+                                </select>
+
+                                <button type="submit" class="zf-btn zf-btn-primary">
+                                    Görünürlüğü Güncelle
+                                </button>
+                            </form>
+
+                            <form action="/admin/matches/@match.Id/delete"
+                                  method="post"
+                                  class="zf-inline-form"
+                                  data-confirm="Bu maçı silmek istediğine emin misin? Daha sonra geri yükleyebilirsin.">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit" class="zf-btn zf-btn-danger">
+                                    Sil
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>

@@ -9,6 +9,10 @@
     <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <script src="~/js/theme-init.js" asp-append-version="true"></script>
+
+    <link rel="manifest" href="~/manifest.json" asp-append-version="true" />
+    <meta name="theme-color" content="#0F172A" />
+    <link rel="apple-touch-icon" href="~/icons/apple-touch-icon.png" asp-append-version="true" />
 </head>
 <body>
     <div class="zf-page">
@@ -39,7 +43,7 @@
 
                                 @if (User.IsInRole("Admin"))
                                 {
-                                    <a href="/admin/matches/create">Maç Ekle</a>
+                                    <a href="/admin/matches">Maç Yönetimi</a>
                                     <a href="/admin/teams">Takım Yönetimi</a>
                                     <a href="/admin/leagues">Lig Yönetimi</a>
                                     <a href="/admin/seasons">Sezon Yönetimi</a>
@@ -128,6 +132,16 @@
     </div>
 
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/service-worker.js').catch(function () {
+                    // Service worker kaydı başarısız olsa bile site normal şekilde çalışmaya devam eder.
+                });
+            });
+        }
+    </script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

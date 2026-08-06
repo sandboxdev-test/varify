@@ -7,6 +7,7 @@ using Varify.Domain.Entities;
 using Varify.Domain.Enums;
 using Varify.Infrastructure.Caching;
 using Varify.Infrastructure.Persistence;
+using Varify.Infrastructure.Persistence.Extensions;
 
 namespace Varify.Infrastructure.Services;
 
@@ -14,19 +15,21 @@ public class MatchService : IMatchService
 {
     private readonly VarifyDbContext _context;
     private readonly IMemoryCache _cache;
+    private readonly IAuditLogService _auditLogService;
 
-    public MatchService(VarifyDbContext context, IMemoryCache cache)
+    public MatchService(VarifyDbContext context, IMemoryCache cache, IAuditLogService auditLogService)
     {
         _context = context;
         _cache = cache;
+        _auditLogService = auditLogService;
     }
 
-    public async Task<Result<PagedResult<MatchListDto>>> GetFilteredAsync(MatchFilterDto filter)
+    public async Task<Result<PagedResult<MatchListDto>>> GetFilteredAsync(MatchFilterDto filter, bool canViewRestricted)
     {
         var page = Math.Max(1, filter.Page);
         var pageSize = Math.Clamp(filter.PageSize, 1, 50);
 
-        var query = _context.Matches.AsNoTracking().AsQueryable();
+        var query = _context.Matches.AsNoTracking().NotDeleted().VisibleTo(canViewRestricted);
 
         if (filter.LeagueId.HasValue)
         {
@@ -74,7 +77,8 @@ public class MatchService : IMatchService
                 MatchDate = x.MatchDate,
                 HomeScore = x.HomeScore,
                 AwayScore = x.AwayScore,
-                Status = x.Status.ToString()
+                Status = x.Status.ToString(),
+                Visibility = x.Visibility.ToString()
             })
             .ToListAsync();
 
@@ -87,10 +91,12 @@ public class MatchService : IMatchService
         });
     }
 
-    public async Task<Result<List<MatchListDto>>> GetAllAsync()
+    public async Task<Result<List<MatchListDto>>> GetAllAsync(bool canViewRestricted)
     {
         var matches = await _context.Matches
             .AsNoTracking()
+            .NotDeleted()
+            .VisibleTo(canViewRestricted)
             .Include(x => x.Season)
                 .ThenInclude(x => x.League)
             .Include(x => x.HomeTeam)
@@ -111,17 +117,20 @@ public class MatchService : IMatchService
                 MatchDate = x.MatchDate,
                 HomeScore = x.HomeScore,
                 AwayScore = x.AwayScore,
-                Status = x.Status.ToString()
+                Status = x.Status.ToString(),
+                Visibility = x.Visibility.ToString()
             })
             .ToListAsync();
 
         return Result<List<MatchListDto>>.Ok(matches);
     }
 
-    public async Task<Result<MatchDetailDto>> GetByIdAsync(int id)
+    public async Task<Result<MatchDetailDto>> GetByIdAsync(int id, bool canViewRestricted)
     {
         var match = await _context.Matches
             .AsNoTracking()
+            .NotDeleted()
+            .VisibleTo(canViewRestricted)
             .Include(x => x.Season)
                 .ThenInclude(x => x.League)
             .Include(x => x.HomeTeam)
@@ -147,6 +156,7 @@ public class MatchService : IMatchService
                 RefereeName = x.RefereeName,
                 VarRefereeName = x.VarRefereeName,
                 Status = x.Status.ToString(),
+                Visibility = x.Visibility.ToString(),
                 IncidentCount = x.Incidents.Count
             })
             .FirstOrDefaultAsync();
@@ -157,6 +167,41 @@ public class MatchService : IMatchService
         }
 
         return Result<MatchDetailDto>.Ok(match);
+    }
+
+    public async Task<Result<List<AdminMatchListDto>>> GetAllForAdminAsync(bool includeDeleted)
+    {
+        var query = _context.Matches.AsNoTracking().AsQueryable();
+
+        if (!includeDeleted)
+        {
+            query = query.NotDeleted();
+        }
+
+        var matches = await query
+            .Include(x => x.Season)
+                .ThenInclude(x => x.League)
+            .Include(x => x.HomeTeam)
+            .Include(x => x.AwayTeam)
+            .OrderByDescending(x => x.MatchDate)
+            .Select(x => new AdminMatchListDto
+            {
+                Id = x.Id,
+                LeagueName = x.Season.League.Name,
+                SeasonName = x.Season.Name,
+                HomeTeamName = x.HomeTeam.Name,
+                AwayTeamName = x.AwayTeam.Name,
+                MatchDate = x.MatchDate,
+                HomeScore = x.HomeScore,
+                AwayScore = x.AwayScore,
+                Status = x.Status.ToString(),
+                Visibility = x.Visibility.ToString(),
+                IsDeleted = x.IsDeleted,
+                DeletedAt = x.DeletedAt
+            })
+            .ToListAsync();
+
+        return Result<List<AdminMatchListDto>>.Ok(matches);
     }
 
     public async Task<Result<MatchDetailDto>> CreateAsync(MatchCreateDto request)
@@ -204,15 +249,121 @@ public class MatchService : IMatchService
             RefereeName = request.RefereeName,
             VarRefereeName = request.VarRefereeName,
             Status = MatchStatus.Scheduled,
+            Visibility = request.Visibility,
             CreatedAt = DateTime.UtcNow
         };
 
         await _context.Matches.AddAsync(match);
         await _context.SaveChangesAsync();
 
-        _cache.Remove(CacheKeys.HomeFeed);
+        _cache.ClearHomeFeed();
         _cache.Remove(CacheKeys.AdminDashboard);
 
-        return await GetByIdAsync(match.Id);
+        return await GetByIdAsync(match.Id, canViewRestricted: true);
+    }
+
+    public async Task<Result<bool>> DeleteAsync(int id, string deletedByUserId)
+    {
+        if (string.IsNullOrWhiteSpace(deletedByUserId))
+        {
+            return Result<bool>.Fail("Silen kullanıcı bilgisi bulunamadı.");
+        }
+
+        var match = await _context.Matches
+            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+
+        if (match is null)
+        {
+            return Result<bool>.Fail("Maç bulunamadı.");
+        }
+
+        match.IsDeleted = true;
+        match.DeletedAt = DateTime.UtcNow;
+        match.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        _cache.ClearHomeFeed();
+        _cache.Remove(CacheKeys.AdminDashboard);
+
+        await _auditLogService.LogAsync(
+            deletedByUserId,
+            "MatchDeleted",
+            nameof(Match),
+            match.Id);
+
+        return Result<bool>.Ok(true, "Maç silindi.");
+    }
+
+    public async Task<Result<bool>> RestoreAsync(int id, string restoredByUserId)
+    {
+        if (string.IsNullOrWhiteSpace(restoredByUserId))
+        {
+            return Result<bool>.Fail("Geri yükleyen kullanıcı bilgisi bulunamadı.");
+        }
+
+        var match = await _context.Matches
+            .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted);
+
+        if (match is null)
+        {
+            return Result<bool>.Fail("Silinmiş maç bulunamadı.");
+        }
+
+        match.IsDeleted = false;
+        match.DeletedAt = null;
+        match.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        _cache.ClearHomeFeed();
+        _cache.Remove(CacheKeys.AdminDashboard);
+
+        await _auditLogService.LogAsync(
+            restoredByUserId,
+            "MatchRestored",
+            nameof(Match),
+            match.Id);
+
+        return Result<bool>.Ok(true, "Maç geri yüklendi.");
+    }
+
+    public async Task<Result<bool>> SetVisibilityAsync(int id, MatchVisibility visibility, string actorUserId)
+    {
+        if (string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Result<bool>.Fail("Geçersiz istek.");
+        }
+
+        var match = await _context.Matches
+            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+
+        if (match is null)
+        {
+            return Result<bool>.Fail("Maç bulunamadı.");
+        }
+
+        var oldVisibility = match.Visibility;
+
+        if (oldVisibility == visibility)
+        {
+            return Result<bool>.Ok(true, "Maç zaten bu görünürlükte.");
+        }
+
+        match.Visibility = visibility;
+        match.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        _cache.ClearHomeFeed();
+
+        await _auditLogService.LogAsync(
+            actorUserId,
+            "MatchVisibilityChanged",
+            nameof(Match),
+            match.Id,
+            $"OldVisibility={oldVisibility}; NewVisibility={visibility}");
+
+        return Result<bool>.Ok(true, "Maç görünürlüğü güncellendi.");
     }
 }

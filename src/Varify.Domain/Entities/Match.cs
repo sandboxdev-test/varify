@@ -3,7 +3,7 @@ using Varify.Domain.Enums;
 
 namespace Varify.Domain.Entities;
 
-public class Match : AuditableEntity
+public class Match : SoftDeleteEntity
 {
     public int SeasonId { get; set; }
 
@@ -34,6 +34,8 @@ public class Match : AuditableEntity
     public int? Round { get; set; }
 
     public string? ExternalId { get; set; }
+
+    public MatchVisibility Visibility { get; set; } = MatchVisibility.ZinkOnly;
 
     public ICollection<MatchIncident> Incidents { get; set; } = new List<MatchIncident>();
 }

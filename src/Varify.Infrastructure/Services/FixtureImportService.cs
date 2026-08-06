@@ -412,7 +412,7 @@ public class FixtureImportService : IFixtureImportService
     {
         _memoryCache.Remove(CacheKeys.TeamsAll);
         _memoryCache.Remove(CacheKeys.ActiveSeason);
-        _memoryCache.Remove(CacheKeys.HomeFeed);
+        _memoryCache.ClearHomeFeed();
         _memoryCache.Remove(CacheKeys.AdminDashboard);
     }
 }

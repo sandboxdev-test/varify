@@ -38,6 +38,13 @@
                             @TurkishTextHelper.Role(user.Role)
                         </span>
 
+                        @if (user.IsZinkMember)
+                        {
+                            <span class="zf-badge zf-badge-yellow">
+                                ZINK Üyesi
+                            </span>
+                        }
+
                         @if (user.IsBanned)
                         {
                             <span class="zf-badge zf-badge-red">
@@ -86,6 +93,33 @@
                                     Rolü Güncelle
                                 </button>
                             </form>
+
+                            @if (user.IsZinkMember)
+                            {
+                                <form action="/admin/users/@user.Id/zink/revoke"
+                                      method="post"
+                                      class="zf-inline-form">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit" class="zf-btn zf-btn-ghost">
+                                        ZINK Üyeliğini Kaldır
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form action="/admin/users/@user.Id/zink/grant"
+                                      method="post"
+                                      class="zf-inline-form">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit" class="zf-btn zf-btn-primary">
+                                        ZINK Üyesi Yap
+                                    </button>
+                                </form>
+                            }
 
                             @if (user.IsBanned)
                             {

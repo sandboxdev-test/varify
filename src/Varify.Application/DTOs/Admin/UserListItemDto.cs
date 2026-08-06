@@ -15,4 +15,6 @@ public class UserListItemDto
     public DateTime? LastLoginAt { get; set; }
 
     public bool IsBanned { get; set; }
+
+    public bool IsZinkMember { get; set; }
 }

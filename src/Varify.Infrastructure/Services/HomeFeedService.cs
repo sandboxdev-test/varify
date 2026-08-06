@@ -6,6 +6,7 @@ using Varify.Application.DTOs.Home;
 using Varify.Domain.Enums;
 using Varify.Infrastructure.Caching;
 using Varify.Infrastructure.Persistence;
+using Varify.Infrastructure.Persistence.Extensions;
 
 namespace Varify.Infrastructure.Services;
 
@@ -20,15 +21,19 @@ public class HomeFeedService : IHomeFeedService
         _cache = cache;
     }
 
-    public async Task<Result<HomeFeedDto>> GetHomeFeedAsync()
+    public async Task<Result<HomeFeedDto>> GetHomeFeedAsync(bool canViewRestricted)
     {
-        if (_cache.TryGetValue(CacheKeys.HomeFeed, out HomeFeedDto? cached) && cached is not null)
+        var cacheKey = canViewRestricted ? CacheKeys.HomeFeedRestricted : CacheKeys.HomeFeedPublic;
+
+        if (_cache.TryGetValue(cacheKey, out HomeFeedDto? cached) && cached is not null)
         {
             return Result<HomeFeedDto>.Ok(cached);
         }
 
         var recentMatches = await _context.Matches
             .AsNoTracking()
+            .NotDeleted()
+            .VisibleTo(canViewRestricted)
             .Include(x => x.Season)
                 .ThenInclude(x => x.League)
             .Include(x => x.HomeTeam)
@@ -58,7 +63,9 @@ public class HomeFeedService : IHomeFeedService
                 .ThenInclude(x => x.AwayTeam)
             .Where(x =>
                 x.Status == IncidentStatus.Approved &&
-                !x.IsDeleted)
+                !x.IsDeleted &&
+                !x.Match.IsDeleted &&
+                (canViewRestricted || x.Match.Visibility == MatchVisibility.Public))
             .Select(x => new
             {
                 x.Id,
@@ -129,13 +136,13 @@ public class HomeFeedService : IHomeFeedService
             RecentMatches = recentMatches,
             TrendIncidents = trendIncidents,
             WeeklyAgenda = weeklyAgenda,
-            TotalMatches = await _context.Matches.CountAsync(),
+            TotalMatches = await _context.Matches.CountAsync(x => !x.IsDeleted),
             TotalIncidents = await _context.MatchIncidents.CountAsync(x => !x.IsDeleted),
             TotalVotes = await _context.Votes.CountAsync(),
             TotalComments = await _context.Comments.CountAsync(x => !x.IsDeleted)
         };
 
-        _cache.Set(CacheKeys.HomeFeed, result, TimeSpan.FromMinutes(2));
+        _cache.Set(cacheKey, result, TimeSpan.FromMinutes(2));
 
         return Result<HomeFeedDto>.Ok(result);
     }

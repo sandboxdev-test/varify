@@ -52,7 +52,8 @@ public class UserAdminService : IUserAdminService
                 Role = x.RoleName ?? RoleNames.User,
                 CreatedAt = x.user.CreatedAt,
                 LastLoginAt = x.user.LastLoginAt,
-                IsBanned = x.user.LockoutEnd.HasValue && x.user.LockoutEnd > DateTimeOffset.UtcNow
+                IsBanned = x.user.LockoutEnd.HasValue && x.user.LockoutEnd > DateTimeOffset.UtcNow,
+                IsZinkMember = x.user.IsZinkMember
             })
             .ToListAsync();
 
@@ -206,5 +207,41 @@ public class UserAdminService : IUserAdminService
             $"TargetUserId={targetUserId}");
 
         return Result<bool>.Ok(true, "Kullanıcının engeli kaldırıldı.");
+    }
+
+    public async Task<Result<bool>> SetZinkMembershipAsync(string targetUserId, bool isMember, string actorUserId)
+    {
+        if (string.IsNullOrWhiteSpace(targetUserId) || string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Result<bool>.Fail("Geçersiz istek.");
+        }
+
+        var targetUser = await _userManager.FindByIdAsync(targetUserId);
+
+        if (targetUser is null)
+        {
+            return Result<bool>.Fail("Kullanıcı bulunamadı.");
+        }
+
+        if (targetUser.IsZinkMember == isMember)
+        {
+            return Result<bool>.Fail(isMember
+                ? "Kullanıcı zaten ZINK üyesi."
+                : "Kullanıcı zaten ZINK üyesi değil.");
+        }
+
+        targetUser.IsZinkMember = isMember;
+        await _userManager.UpdateAsync(targetUser);
+
+        await _auditLogService.LogAsync(
+            actorUserId,
+            "UserZinkMembershipChanged",
+            nameof(ApplicationUser),
+            0,
+            $"TargetUserId={targetUserId}; IsZinkMember={isMember}");
+
+        return Result<bool>.Ok(true, isMember
+            ? "Kullanıcı ZINK üyesi yapıldı."
+            : "Kullanıcının ZINK üyeliği kaldırıldı.");
     }
 }

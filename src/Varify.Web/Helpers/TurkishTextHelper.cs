@@ -95,6 +95,10 @@ public static class TurkishTextHelper
             "UserRoleChanged" => "Kullanıcı Rolü Değiştirildi",
             "UserBanned" => "Kullanıcı Engellendi",
             "UserUnbanned" => "Kullanıcının Engeli Kaldırıldı",
+            "MatchDeleted" => "Maç Silindi",
+            "MatchRestored" => "Maç Geri Yüklendi",
+            "MatchVisibilityChanged" => "Maç Görünürlüğü Değiştirildi",
+            "UserZinkMembershipChanged" => "Kullanıcının ZINK Üyeliği Değiştirildi",
             _ => value ?? "-"
         };
     }
@@ -129,6 +133,16 @@ public static class TurkishTextHelper
         {
             "Yes" => "Evet",
             "No" => "Hayır",
+            _ => value ?? "-"
+        };
+    }
+
+    public static string MatchVisibility(string? value)
+    {
+        return value switch
+        {
+            "Public" => "Herkese Açık",
+            "ZinkOnly" => "Sadece ZINK",
             _ => value ?? "-"
         };
     }
@@ -192,6 +206,18 @@ public static class TurkishTextHelper
             {
                 Value = value.ToString(),
                 Text = VarDecision(value.ToString()),
+                Selected = value == selectedValue
+            })
+            .ToList();
+    }
+
+    public static List<SelectListItem> MatchVisibilityOptions(MatchVisibility selectedValue)
+    {
+        return Enum.GetValues<MatchVisibility>()
+            .Select(value => new SelectListItem
+            {
+                Value = value.ToString(),
+                Text = MatchVisibility(value.ToString()),
                 Selected = value == selectedValue
             })
             .ToList();

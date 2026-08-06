@@ -345,7 +345,7 @@ public class MatchIncidentService : IMatchIncidentService
 
         await _context.SaveChangesAsync();
 
-        _cache.Remove(CacheKeys.HomeFeed);
+        _cache.ClearHomeFeed();
         _cache.Remove(CacheKeys.AdminDashboard);
 
         await _auditLogService.LogAsync(
@@ -384,7 +384,7 @@ public class MatchIncidentService : IMatchIncidentService
 
         await _context.SaveChangesAsync();
 
-        _cache.Remove(CacheKeys.HomeFeed);
+        _cache.ClearHomeFeed();
         _cache.Remove(CacheKeys.AdminDashboard);
 
         await _auditLogService.LogAsync(
@@ -416,7 +416,7 @@ public class MatchIncidentService : IMatchIncidentService
 
         await _context.SaveChangesAsync();
 
-        _cache.Remove(CacheKeys.HomeFeed);
+        _cache.ClearHomeFeed();
         _cache.Remove(CacheKeys.AdminDashboard);
 
         await _auditLogService.LogAsync(

@@ -40,7 +40,8 @@ public class AdminUsersController : Controller
                 Role = x.Role,
                 CreatedAt = x.CreatedAt,
                 LastLoginAt = x.LastLoginAt,
-                IsBanned = x.IsBanned
+                IsBanned = x.IsBanned,
+                IsZinkMember = x.IsZinkMember
             })
             .ToList();
 
@@ -105,6 +106,42 @@ public class AdminUsersController : Controller
         }
 
         var result = await _userAdminService.UnbanAsync(id, actorUserId);
+
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost("/admin/users/{id}/zink/grant")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GrantZinkMembership(string id)
+    {
+        var actorUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _userAdminService.SetZinkMembershipAsync(id, true, actorUserId);
+
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost("/admin/users/{id}/zink/revoke")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RevokeZinkMembership(string id)
+    {
+        var actorUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _userAdminService.SetZinkMembershipAsync(id, false, actorUserId);
 
         TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
 
