@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -9,6 +10,13 @@ public class ScoutApiClient : IScoutApiClient
     {
         PropertyNameCaseInsensitive = true
     };
+
+    private static readonly TimeSpan[] RetryDelays =
+    [
+        TimeSpan.FromSeconds(3),
+        TimeSpan.FromSeconds(6),
+        TimeSpan.FromSeconds(12)
+    ];
 
     private readonly HttpClient _httpClient;
 
@@ -24,10 +32,28 @@ public class ScoutApiClient : IScoutApiClient
     {
         var requestUri = $"/api/search?query={Uri.EscapeDataString(query)}&mode={Uri.EscapeDataString(mode)}";
 
-        using var response = await _httpClient.GetAsync(requestUri, cancellationToken);
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                using var response = await _httpClient.GetAsync(requestUri, cancellationToken);
 
-        response.EnsureSuccessStatusCode();
+                response.EnsureSuccessStatusCode();
 
-        return await response.Content.ReadFromJsonAsync<ScoutApiSearchResponseDto>(SerializerOptions, cancellationToken);
+                return await response.Content.ReadFromJsonAsync<ScoutApiSearchResponseDto>(SerializerOptions, cancellationToken);
+            }
+            catch (HttpRequestException ex) when (attempt < RetryDelays.Length && IsTransient(ex.StatusCode))
+            {
+                await Task.Delay(RetryDelays[attempt], cancellationToken);
+            }
+        }
+    }
+
+    private static bool IsTransient(HttpStatusCode? statusCode)
+    {
+        return statusCode is null
+            or HttpStatusCode.BadGateway
+            or HttpStatusCode.ServiceUnavailable
+            or HttpStatusCode.GatewayTimeout;
     }
 }

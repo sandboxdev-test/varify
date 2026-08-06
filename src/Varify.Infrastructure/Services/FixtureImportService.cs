@@ -19,6 +19,7 @@ public class FixtureImportService : IFixtureImportService
 
     private readonly VarifyDbContext _context;
     private readonly ISportApi7Client _client;
+    private readonly ISportApiUsageService _usageService;
     private readonly SportApi7Options _options;
     private readonly IMemoryCache _memoryCache;
     private readonly ILogger<FixtureImportService> _logger;
@@ -26,12 +27,14 @@ public class FixtureImportService : IFixtureImportService
     public FixtureImportService(
         VarifyDbContext context,
         ISportApi7Client client,
+        ISportApiUsageService usageService,
         IOptions<SportApi7Options> options,
         IMemoryCache memoryCache,
         ILogger<FixtureImportService> logger)
     {
         _context = context;
         _client = client;
+        _usageService = usageService;
         _options = options.Value;
         _memoryCache = memoryCache;
         _logger = logger;
@@ -43,6 +46,15 @@ public class FixtureImportService : IFixtureImportService
         {
             return Result<FixtureImportResultDto>.Fail(
                 "SportAPI7 API anahtarı yapılandırılmamış. Render ortam değişkenlerinde SportApi7__ApiKey değerini ayarlayın.");
+        }
+
+        var usage = await _usageService.GetCurrentUsageAsync(cancellationToken);
+
+        if (usage.RemainingRequests <= 0)
+        {
+            return Result<FixtureImportResultDto>.Fail(
+                $"Bu ay için SportAPI7 istek limitine ulaşıldı ({usage.RequestCount}/{usage.MonthlyLimit}). " +
+                "Limit her ayın başında otomatik sıfırlanır.");
         }
 
         var tournamentId = _options.SuperLigTournamentId;
