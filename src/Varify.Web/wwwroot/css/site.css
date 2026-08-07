@@ -909,6 +909,12 @@ a {
     right: 10px;
 }
 
+.zf-media-delete-form {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+}
+
 @media (max-width: 760px) {
     .zf-incident-detail-top {
         flex-direction: column;

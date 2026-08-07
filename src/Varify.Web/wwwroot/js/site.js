@@ -35,6 +35,37 @@
 })();
 
 (function () {
+    var installButton = document.getElementById('zf-install-app');
+
+    if (!installButton) {
+        return;
+    }
+
+    var deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        deferredPrompt = event;
+        installButton.hidden = false;
+    });
+
+    installButton.addEventListener('click', function () {
+        if (!deferredPrompt) {
+            return;
+        }
+
+        installButton.hidden = true;
+        deferredPrompt.prompt();
+        deferredPrompt = null;
+    });
+
+    window.addEventListener('appinstalled', function () {
+        installButton.hidden = true;
+        deferredPrompt = null;
+    });
+})();
+
+(function () {
     var hexPattern = /^#[0-9A-Fa-f]{6}$/;
 
     document.querySelectorAll('.zf-color-field').forEach(function (field) {

@@ -433,6 +433,21 @@
                                         @TurkishTextHelper.MediaStatus(media.Status)
                                     </span>
                                 }
+
+                                @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+                                {
+                                    <form action="/incidents/@Model.Id/media/@media.Id/delete"
+                                          method="post"
+                                          class="zf-inline-form zf-media-delete-form"
+                                          data-confirm="Bu medyayı kalıcı olarak silmek istediğine emin misin?">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit" class="zf-btn zf-btn-danger zf-btn-sm">
+                                            🗑 Sil
+                                        </button>
+                                    </form>
+                                }
                             </div>
                         }
                     </div>

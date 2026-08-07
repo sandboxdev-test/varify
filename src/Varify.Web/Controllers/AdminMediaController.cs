@@ -107,7 +107,6 @@ public class AdminMediaController : Controller
         return RedirectToAction(nameof(Pending));
     }
 
-    [Authorize(Roles = RoleNames.Admin)]
     [HttpPost("/admin/media/{id:int}/delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)

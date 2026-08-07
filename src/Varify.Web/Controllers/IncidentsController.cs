@@ -273,6 +273,25 @@ public class IncidentsController : Controller
         return RedirectToAction(nameof(Detail), new { id });
     }
 
+    [Authorize(Roles = $"{RoleNames.Admin},{RoleNames.Moderator}")]
+    [HttpPost("/incidents/{id:int}/media/{mediaId:int}/delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteMedia(int id, int mediaId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _mediaService.DeleteAsync(mediaId, userId);
+
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Detail), new { id });
+    }
+
     [Authorize]
     [HttpPost("/incidents/{id:int}/comments/create")]
     [ValidateAntiForgeryToken]

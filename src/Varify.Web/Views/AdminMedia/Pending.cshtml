@@ -107,7 +107,7 @@
                             </button>
                         </form>
 
-                        @if (User.IsInRole("Admin"))
+                        @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
                         {
                             <form action="/admin/media/@media.Id/delete"
                                   method="post"
