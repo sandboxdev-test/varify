@@ -196,3 +196,25 @@
         }
     });
 })();
+
+(function () {
+    var form = document.getElementById('zf-scout-form');
+
+    if (!form) {
+        return;
+    }
+
+    var submitButton = document.getElementById('zf-scout-submit');
+    var loadingHint = document.getElementById('zf-scout-loading-hint');
+
+    form.addEventListener('submit', function () {
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = 'Analiz ediliyor…';
+        }
+
+        if (loadingHint) {
+            loadingHint.hidden = false;
+        }
+    });
+})();

@@ -222,6 +222,8 @@ public static class DependencyInjection
             {
                 client.DefaultRequestHeaders.Add("X-Api-Key", scoutApiOptions.ApiKey);
             }
+
+            client.Timeout = TimeSpan.FromSeconds(150);
         });
 
         services.AddScoped<IScoutService, ScoutService>();

@@ -64,5 +64,10 @@ public class ScoutService : IScoutService
         {
             return Result<ScoutSearchResultDto>.Fail($"Scout servisine ulaşılamadı: {ex.Message}");
         }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return Result<ScoutSearchResultDto>.Fail(
+                "Scout servisi çok uzun süredir uyanmıyor. Birkaç dakika sonra tekrar dene.");
+        }
     }
 }

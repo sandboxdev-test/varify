@@ -779,6 +779,28 @@ a {
     background: var(--zf-danger);
 }
 
+.zf-scout-loading {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.zf-progress-indeterminate .zf-progress-fill {
+    width: 40%;
+    background: var(--zf-primary);
+    animation: zf-progress-indeterminate 1.1s ease-in-out infinite;
+}
+
+@keyframes zf-progress-indeterminate {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(250%);
+    }
+}
+
 .zf-scout-list {
     display: grid;
     gap: 12px;

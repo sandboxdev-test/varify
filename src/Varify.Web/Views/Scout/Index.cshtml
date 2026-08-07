@@ -12,10 +12,14 @@
                 Bir oyuncu adı gir, yapay zeka modeli oyun tarzı ve istatistiklerine göre en benzer oyuncuları bulsun.
             </p>
         </div>
+
+        <a href="/scout/download" class="zf-btn zf-btn-ghost">
+            Servisi indir (yerelde çalıştır)
+        </a>
     </section>
 
     <article class="zf-card">
-        <form method="post" action="/scout/search" class="zf-form">
+        <form method="post" action="/scout/search" class="zf-form" id="zf-scout-form">
             @Html.AntiForgeryToken()
 
             <div class="zf-form-grid">
@@ -38,7 +42,16 @@
                 </div>
             </div>
 
-            <button type="submit" class="zf-btn zf-btn-primary">Analiz Et</button>
+            <button type="submit" class="zf-btn zf-btn-primary" id="zf-scout-submit">Analiz Et</button>
+
+            <div id="zf-scout-loading-hint" class="zf-scout-loading" hidden>
+                <div class="zf-progress zf-progress-indeterminate">
+                    <div class="zf-progress-fill"></div>
+                </div>
+                <p class="zf-upload-hint">
+                    Analiz motoru uyandırılıyor, ilk istekte bu bir dakikaya kadar sürebilir. Lütfen sayfadan ayrılma, sistem tek seferde tekrar deniyor.
+                </p>
+            </div>
         </form>
     </article>
 

@@ -14,8 +14,11 @@ public class ScoutApiClient : IScoutApiClient
     private static readonly TimeSpan[] RetryDelays =
     [
         TimeSpan.FromSeconds(3),
-        TimeSpan.FromSeconds(6),
-        TimeSpan.FromSeconds(12)
+        TimeSpan.FromSeconds(5),
+        TimeSpan.FromSeconds(8),
+        TimeSpan.FromSeconds(13),
+        TimeSpan.FromSeconds(20),
+        TimeSpan.FromSeconds(30)
     ];
 
     private readonly HttpClient _httpClient;
@@ -54,6 +57,7 @@ public class ScoutApiClient : IScoutApiClient
         return statusCode is null
             or HttpStatusCode.BadGateway
             or HttpStatusCode.ServiceUnavailable
-            or HttpStatusCode.GatewayTimeout;
+            or HttpStatusCode.GatewayTimeout
+            or HttpStatusCode.TooManyRequests;
     }
 }

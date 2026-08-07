@@ -6,6 +6,9 @@
 **/out
 **/publish
 **/docs
+services/scout-api/venv
+services/scout-api/.venv
+services/scout-api/__pycache__
 Dockerfile
 .dockerignore
 render.yaml
