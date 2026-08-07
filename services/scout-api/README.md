@@ -108,10 +108,18 @@ etkilemiyor.
 `services/scout-api/dist/`). Zaten medya depolamak için kullandığımız Cloudflare R2'ye elle
 yükleniyor:
 
-1. Cloudflare dashboard → R2 → ilgili bucket → **Upload** → `dist/VarifyScout.exe`'yi seç.
-2. Yüklenen dosyanın public URL'sini kopyala (R2 bucket'ın public erişimi/custom domain'i açıksa
-   `R2__PublicBaseUrl` + dosya adı şeklinde olur).
-3. Render'da `varify-web` servisinin `Scout__DesktopAppUrl` ortam değişkenini bu URL'ye ayarla.
+R2 dashboard'unun drag-and-drop yükleyicisi **300MB ile sınırlı** — `VarifyScout.exe` bunu aşıyor,
+"Use the S3 Compatibility API" hatası verir. Bunun yerine `upload_to_r2.py` (boto3, S3-uyumlu API)
+kullanılıyor (`pip install boto3` gerekir, `requirements*.txt`'e dahil değil — sadece bu tek seferlik
+admin script'i için):
+
+1. `venv\Scripts\python.exe upload_to_r2.py` — `services/scout-api` klasöründe çalıştır.
+2. İstendiğinde Render'daki `varify-web` servisinin Environment sekmesinden `R2__AccountId` /
+   `R2__AccessKeyId` / `R2__SecretAccessKey` değerlerini gir (script bunları hiçbir yere yazmaz/kaydetmez,
+   sadece o an R2'ye bağlanmak için kullanır).
+3. Yükleme bitince R2 dashboard'unda `varify-media` bucket'ında `VarifyScout.exe`'ye tıklayıp public
+   URL'sini (Object URL) kopyala.
+4. Render'da `varify-web` servisinin `Scout__DesktopAppUrl` ortam değişkenini bu URL'ye ayarla.
 
 `ScoutController.Download()` bu URL varsa doğrudan oraya 302 yönlendirme yapıyor (Render'ın kendi
 bant genişliği kotasına hiç dokunmuyor — R2 egress'i zaten $0). `Scout__DesktopAppUrl` set edilmemişse
