@@ -1,8 +1,9 @@
-using System.IO.Compression;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Varify.Application.Abstractions.Services;
 using Varify.Domain.Constants;
+using Varify.Infrastructure.Integrations.Scout;
 using Varify.Web.ViewModels.Scout;
 
 namespace Varify.Web.Controllers;
@@ -10,11 +11,15 @@ namespace Varify.Web.Controllers;
 [Authorize(Roles = $"{RoleNames.Admin},{RoleNames.Moderator}")]
 public class ScoutController : Controller
 {
-    private readonly IScoutService _scoutService;
+    private const string DesktopAppFileName = "VarifyScout.exe";
 
-    public ScoutController(IScoutService scoutService)
+    private readonly IScoutService _scoutService;
+    private readonly ScoutApiOptions _scoutApiOptions;
+
+    public ScoutController(IScoutService scoutService, IOptions<ScoutApiOptions> scoutApiOptions)
     {
         _scoutService = scoutService;
+        _scoutApiOptions = scoutApiOptions.Value;
     }
 
     [HttpGet("/scout")]
@@ -26,42 +31,32 @@ public class ScoutController : Controller
     [HttpGet("/scout/download")]
     public IActionResult Download()
     {
-        var sourceDir = FindScoutApiBundleDirectory();
-
-        if (sourceDir is null)
+        // VarifyScout.exe is ~470MB (bundled PyTorch + Chromium) — well over GitHub's 100MB
+        // limit, so it isn't committed to the repo. It's hosted on Cloudflare R2 instead
+        // (uploaded manually after each rebuild; see services/scout-api/README.md).
+        if (!string.IsNullOrWhiteSpace(_scoutApiOptions.DesktopAppUrl))
         {
-            TempData["ErrorMessage"] = "Scout servisi paketi bu ortamda bulunamadı.";
+            return Redirect(_scoutApiOptions.DesktopAppUrl);
+        }
+
+        var filePath = FindDesktopAppFile();
+
+        if (filePath is null)
+        {
+            TempData["ErrorMessage"] = "Scout uygulaması bu ortamda bulunamadı.";
             return RedirectToAction(nameof(Index));
         }
 
-        var memoryStream = new MemoryStream();
+        var stream = System.IO.File.OpenRead(filePath);
 
-        using (var archive = new ZipArchive(memoryStream, ZipArchiveMode.Create, leaveOpen: true))
-        {
-            foreach (var filePath in Directory.EnumerateFiles(sourceDir, "*", SearchOption.AllDirectories))
-            {
-                var relativePath = Path.GetRelativePath(sourceDir, filePath).Replace('\\', '/');
-
-                if (relativePath.Contains("venv/", StringComparison.OrdinalIgnoreCase) ||
-                    relativePath.Contains("__pycache__/", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                archive.CreateEntryFromFile(filePath, "scout-api/" + relativePath, CompressionLevel.Optimal);
-            }
-        }
-
-        memoryStream.Position = 0;
-
-        return File(memoryStream, "application/zip", "varify-scout-api.zip");
+        return File(stream, "application/vnd.microsoft.portable-executable", DesktopAppFileName);
     }
 
-    private static string? FindScoutApiBundleDirectory()
+    private static string? FindDesktopAppFile()
     {
-        var dockerBundlePath = Path.Combine(AppContext.BaseDirectory, "scout-api-bundle");
+        var dockerBundlePath = Path.Combine(AppContext.BaseDirectory, "scout-desktop", DesktopAppFileName);
 
-        if (Directory.Exists(dockerBundlePath))
+        if (System.IO.File.Exists(dockerBundlePath))
         {
             return dockerBundlePath;
         }
@@ -70,9 +65,9 @@ public class ScoutController : Controller
 
         while (current is not null)
         {
-            var candidate = Path.Combine(current.FullName, "services", "scout-api");
+            var candidate = Path.Combine(current.FullName, "services", "scout-api", "dist", DesktopAppFileName);
 
-            if (Directory.Exists(candidate))
+            if (System.IO.File.Exists(candidate))
             {
                 return candidate;
             }

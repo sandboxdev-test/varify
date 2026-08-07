@@ -209,6 +209,7 @@ public static class DependencyInjection
         {
             options.ApiBaseUrl = scoutApiOptions.ApiBaseUrl;
             options.ApiKey = scoutApiOptions.ApiKey;
+            options.DesktopAppUrl = scoutApiOptions.DesktopAppUrl;
         });
 
         services.AddHttpClient<IScoutApiClient, ScoutApiClient>(client =>
@@ -223,7 +224,7 @@ public static class DependencyInjection
                 client.DefaultRequestHeaders.Add("X-Api-Key", scoutApiOptions.ApiKey);
             }
 
-            client.Timeout = TimeSpan.FromSeconds(150);
+            client.Timeout = TimeSpan.FromSeconds(90);
         });
 
         services.AddScoped<IScoutService, ScoutService>();

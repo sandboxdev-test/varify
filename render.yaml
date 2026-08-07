@@ -53,6 +53,8 @@ services:
         sync: false # URL of the varify-scout-api service below, e.g. https://varify-scout-api.onrender.com
       - key: Scout__ApiKey
         sync: false # Must match SCOUT_API_KEY set on the varify-scout-api service
+      - key: Scout__DesktopAppUrl
+        sync: false # Public R2 URL of the uploaded VarifyScout.exe (see services/scout-api/README.md); /scout/download redirects here
       # - key: SeedAdmin__Email
       #   value: admin@varify.com
       # - key: SeedAdmin__Password

@@ -9,6 +9,7 @@
 services/scout-api/venv
 services/scout-api/.venv
 services/scout-api/__pycache__
+services/scout-api/build
 Dockerfile
 .dockerignore
 render.yaml

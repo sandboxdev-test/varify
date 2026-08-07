@@ -50,6 +50,9 @@ __pycache__/
 *.pyc
 services/scout-api/venv/
 services/scout-api/.venv/
+services/scout-api/build/
+# Built VarifyScout.exe is too large for GitHub (>100MB) - hosted on R2 instead, see README
+services/scout-api/dist/
 
 # Test results
 TestResults/

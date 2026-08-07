@@ -779,6 +779,11 @@ a {
     background: var(--zf-danger);
 }
 
+.zf-scout-download-hint {
+    margin-top: -12px;
+    margin-bottom: 16px;
+}
+
 .zf-scout-loading {
     display: grid;
     gap: 8px;

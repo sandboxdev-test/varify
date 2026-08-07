@@ -20,7 +20,6 @@ RUN dotnet publish src/Varify.Web/Varify.Web.csproj -c Release -o /app/publish -
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /app/publish .
-COPY --from=build /source/services/scout-api /app/scout-api-bundle
 
 # Expose port (Render will override via PORT env var, but this is a fallback / metadata)
 EXPOSE 8080

@@ -13,12 +13,11 @@ public class ScoutApiClient : IScoutApiClient
 
     private static readonly TimeSpan[] RetryDelays =
     [
-        TimeSpan.FromSeconds(3),
-        TimeSpan.FromSeconds(5),
-        TimeSpan.FromSeconds(8),
-        TimeSpan.FromSeconds(13),
-        TimeSpan.FromSeconds(20),
-        TimeSpan.FromSeconds(30)
+        TimeSpan.FromSeconds(2),
+        TimeSpan.FromSeconds(4),
+        TimeSpan.FromSeconds(7),
+        TimeSpan.FromSeconds(12),
+        TimeSpan.FromSeconds(20)
     ];
 
     private readonly HttpClient _httpClient;
