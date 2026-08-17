@@ -16,7 +16,7 @@
 
         <div class="zf-section-actions">
             <span class="zf-badge zf-badge-green">
-                @Model.Matches.Count maç
+                @Model.Pagination.TotalCount maç
             </span>
 
             <a class="zf-btn zf-btn-primary" href="/admin/matches/create">
@@ -28,12 +28,19 @@
     <form method="get" action="/admin/matches" class="zf-filter-form">
         <div class="zf-filter-group">
             <label for="teamId">Takıma göre filtrele</label>
-            <select id="teamId"
-                    name="teamId"
-                    class="zf-input zf-select-inline"
-                    asp-items="Model.TeamOptions"
-                    onchange="this.form.submit()">
+            <select id="teamId" name="teamId" class="zf-input zf-select-inline" onchange="this.form.submit()">
                 <option value="">Tüm takımlar</option>
+                @foreach (var team in Model.TeamOptions)
+                {
+                    if (Model.TeamId.HasValue && team.Value == Model.TeamId.Value.ToString())
+                    {
+                        <option value="@team.Value" selected>@team.Text</option>
+                    }
+                    else
+                    {
+                        <option value="@team.Value">@team.Text</option>
+                    }
+                }
             </select>
         </div>
 
@@ -158,4 +165,6 @@
             }
         </div>
     }
+
+    <partial name="_Pagination" model="Model.Pagination" />
 </div>

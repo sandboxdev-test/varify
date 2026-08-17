@@ -7,6 +7,7 @@ using Varify.Application.DTOs.Matches;
 using Varify.Domain.Constants;
 using Varify.Domain.Enums;
 using Varify.Web.ViewModels.Admin;
+using Varify.Web.ViewModels.Shared;
 
 namespace Varify.Web.Controllers;
 
@@ -28,9 +29,14 @@ public class AdminMatchesController : Controller
     }
 
     [HttpGet("/admin/matches")]
-    public async Task<IActionResult> Index([FromQuery] bool includeDeleted = false, [FromQuery] int? teamId = null)
+    public async Task<IActionResult> Index(
+        [FromQuery] bool includeDeleted = false,
+        [FromQuery] int? teamId = null,
+        [FromQuery] int page = 1)
     {
-        var result = await _matchService.GetAllForAdminAsync(includeDeleted, teamId);
+        const int pageSize = 20;
+
+        var result = await _matchService.GetAllForAdminAsync(includeDeleted, teamId, page, pageSize);
 
         var viewModel = new AdminMatchListViewModel
         {
@@ -58,7 +64,7 @@ public class AdminMatchesController : Controller
             return View(viewModel);
         }
 
-        viewModel.Matches = result.Data
+        viewModel.Matches = result.Data.Items
             .Select(x => new AdminMatchListItemViewModel
             {
                 Id = x.Id,
@@ -75,6 +81,22 @@ public class AdminMatchesController : Controller
                 DeletedAt = x.DeletedAt
             })
             .ToList();
+
+        var routeValues = new Dictionary<string, string?>
+        {
+            ["includeDeleted"] = includeDeleted ? "true" : null,
+            ["teamId"] = teamId?.ToString()
+        };
+
+        viewModel.Pagination = new PaginationViewModel
+        {
+            CurrentPage = result.Data.Page,
+            TotalPages = result.Data.TotalPages,
+            TotalCount = result.Data.TotalCount,
+            ActionName = nameof(Index),
+            ControllerName = "AdminMatches",
+            RouteValues = routeValues
+        };
 
         return View(viewModel);
     }

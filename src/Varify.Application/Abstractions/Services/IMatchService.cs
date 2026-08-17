@@ -16,7 +16,11 @@ public interface IMatchService
 
     Task<Result<MatchDetailDto>> UpdateAsync(int id, MatchUpdateDto request, string actorUserId);
 
-    Task<Result<List<AdminMatchListDto>>> GetAllForAdminAsync(bool includeDeleted, int? teamId = null);
+    Task<Result<PagedResult<AdminMatchListDto>>> GetAllForAdminAsync(
+        bool includeDeleted,
+        int? teamId,
+        int page,
+        int pageSize);
 
     Task<Result<bool>> DeleteAsync(int id, string deletedByUserId);
 

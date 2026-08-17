@@ -169,8 +169,15 @@ public class MatchService : IMatchService
         return Result<MatchDetailDto>.Ok(match);
     }
 
-    public async Task<Result<List<AdminMatchListDto>>> GetAllForAdminAsync(bool includeDeleted, int? teamId = null)
+    public async Task<Result<PagedResult<AdminMatchListDto>>> GetAllForAdminAsync(
+        bool includeDeleted,
+        int? teamId,
+        int page,
+        int pageSize)
     {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
         var query = _context.Matches.AsNoTracking().AsQueryable();
 
         if (!includeDeleted)
@@ -183,12 +190,16 @@ public class MatchService : IMatchService
             query = query.Where(x => x.HomeTeamId == teamId.Value || x.AwayTeamId == teamId.Value);
         }
 
+        var totalCount = await query.CountAsync();
+
         var matches = await query
             .Include(x => x.Season)
                 .ThenInclude(x => x.League)
             .Include(x => x.HomeTeam)
             .Include(x => x.AwayTeam)
             .OrderByDescending(x => x.MatchDate)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(x => new AdminMatchListDto
             {
                 Id = x.Id,
@@ -206,7 +217,13 @@ public class MatchService : IMatchService
             })
             .ToListAsync();
 
-        return Result<List<AdminMatchListDto>>.Ok(matches);
+        return Result<PagedResult<AdminMatchListDto>>.Ok(new PagedResult<AdminMatchListDto>
+        {
+            Items = matches,
+            TotalCount = totalCount,
+            Page = page,
+            PageSize = pageSize
+        });
     }
 
     public async Task<Result<MatchDetailDto>> CreateAsync(MatchCreateDto request)
