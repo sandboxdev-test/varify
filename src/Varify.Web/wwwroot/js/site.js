@@ -229,6 +229,35 @@
 })();
 
 (function () {
+    var fileInput = document.getElementById('file');
+
+    if (!fileInput || fileInput.type !== 'file') {
+        return;
+    }
+
+    var form = fileInput.form;
+
+    if (!form) {
+        return;
+    }
+
+    var submitButton = form.querySelector('.zf-upload-button');
+
+    fileInput.addEventListener('change', function () {
+        if (!fileInput.files || fileInput.files.length === 0) {
+            return;
+        }
+
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = 'Yükleniyor…';
+        }
+
+        form.requestSubmit();
+    });
+})();
+
+(function () {
     var form = document.getElementById('zf-scout-form');
 
     if (!form) {
