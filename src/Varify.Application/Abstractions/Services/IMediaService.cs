@@ -30,4 +30,9 @@ public interface IMediaService
     Task<Result<MediaFileDto>> RejectAsync(int mediaFileId, string rejectedByUserId);
 
     Task<Result<bool>> DeleteAsync(int mediaFileId, string deletedByUserId);
+
+    Task<Result<MediaFileStreamDto>> GetFileStreamAsync(
+        int mediaFileId,
+        string? currentUserId,
+        bool isAdminOrModerator);
 }

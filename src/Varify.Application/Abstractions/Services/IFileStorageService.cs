@@ -19,4 +19,6 @@ public interface IFileStorageService
         int teamId);
 
     Task DeleteFileAsync(string filePath);
+
+    Task<Stream?> OpenReadAsync(string filePath);
 }

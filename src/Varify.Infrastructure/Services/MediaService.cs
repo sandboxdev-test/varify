@@ -239,7 +239,7 @@ public class MediaService : IMediaService
                 UploadedByUserId = x.UploadedByUserId,
                 FileName = x.FileName,
                 OriginalFileName = x.OriginalFileName,
-                FileUrl = x.FileUrl,
+                FileUrl = x.MediaType == MediaType.ExternalVideoUrl ? x.FileUrl : "/media/" + x.Id,
                 ContentType = x.ContentType,
                 FileSize = x.FileSize,
                 MediaType = x.MediaType.ToString(),
@@ -273,7 +273,7 @@ public class MediaService : IMediaService
                 UploadedByUserId = x.UploadedByUserId,
                 FileName = x.FileName,
                 OriginalFileName = x.OriginalFileName,
-                FileUrl = x.FileUrl,
+                FileUrl = x.MediaType == MediaType.ExternalVideoUrl ? x.FileUrl : "/media/" + x.Id,
                 ContentType = x.ContentType,
                 FileSize = x.FileSize,
                 MediaType = x.MediaType.ToString(),
@@ -413,12 +413,51 @@ public class MediaService : IMediaService
             UploadedByUserId = mediaFile.UploadedByUserId,
             FileName = mediaFile.FileName,
             OriginalFileName = mediaFile.OriginalFileName,
-            FileUrl = mediaFile.FileUrl,
+            FileUrl = mediaFile.MediaType == MediaType.ExternalVideoUrl
+                ? mediaFile.FileUrl
+                : $"/media/{mediaFile.Id}",
             ContentType = mediaFile.ContentType,
             FileSize = mediaFile.FileSize,
             MediaType = mediaFile.MediaType.ToString(),
             Status = mediaFile.Status.ToString(),
             CreatedAt = mediaFile.CreatedAt
         };
+    }
+
+    public async Task<Result<MediaFileStreamDto>> GetFileStreamAsync(
+        int mediaFileId,
+        string? currentUserId,
+        bool isAdminOrModerator)
+    {
+        var mediaFile = await _context.MediaFiles
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == mediaFileId);
+
+        if (mediaFile is null || mediaFile.MediaType == MediaType.ExternalVideoUrl)
+        {
+            return Result<MediaFileStreamDto>.Fail("Medya bulunamadı.");
+        }
+
+        var isOwner = !string.IsNullOrWhiteSpace(currentUserId) && mediaFile.UploadedByUserId == currentUserId;
+        var canView = isAdminOrModerator || isOwner || mediaFile.Status == MediaStatus.Approved;
+
+        if (!canView)
+        {
+            return Result<MediaFileStreamDto>.Fail("Bu medyayı görüntüleme yetkiniz yok.");
+        }
+
+        var stream = await _fileStorageService.OpenReadAsync(mediaFile.FilePath);
+
+        if (stream is null)
+        {
+            return Result<MediaFileStreamDto>.Fail("Medya dosyası bulunamadı.");
+        }
+
+        return Result<MediaFileStreamDto>.Ok(new MediaFileStreamDto
+        {
+            Stream = stream,
+            ContentType = mediaFile.ContentType,
+            FileName = mediaFile.OriginalFileName
+        });
     }
 }

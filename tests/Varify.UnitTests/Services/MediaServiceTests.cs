@@ -291,5 +291,8 @@ public class MediaServiceTests
         }
 
         public Task DeleteFileAsync(string filePath) => Task.CompletedTask;
+
+        public Task<Stream?> OpenReadAsync(string filePath) =>
+            Task.FromResult<Stream?>(new MemoryStream([1, 2, 3]));
     }
 }

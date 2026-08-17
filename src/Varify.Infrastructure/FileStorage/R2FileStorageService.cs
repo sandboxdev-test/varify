@@ -147,4 +147,23 @@ public class R2FileStorageService : IFileStorageService
 
         await _client.DeleteObjectAsync(_r2Options.BucketName, filePath);
     }
+
+    public async Task<Stream?> OpenReadAsync(string filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath))
+        {
+            return null;
+        }
+
+        try
+        {
+            var response = await _client.GetObjectAsync(_r2Options.BucketName, filePath);
+
+            return response.ResponseStream;
+        }
+        catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+    }
 }
