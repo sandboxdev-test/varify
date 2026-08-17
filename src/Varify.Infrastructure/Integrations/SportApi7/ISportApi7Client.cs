@@ -13,4 +13,9 @@ public interface ISportApi7Client
         int seasonId,
         int round,
         CancellationToken cancellationToken);
+
+    Task<List<SofaStandingsRowDto>> GetStandingsAsync(
+        int tournamentId,
+        int seasonId,
+        CancellationToken cancellationToken);
 }

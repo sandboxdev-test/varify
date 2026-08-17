@@ -169,6 +169,92 @@ public class AdminMatchesController : Controller
         return RedirectToAction("Detail", "Matches", new { id = result.Data.Id });
     }
 
+    [HttpGet("/admin/matches/{id:int}/edit")]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var result = await _matchService.GetByIdAsync(id, canViewRestricted: true);
+
+        if (!result.Success || result.Data is null)
+        {
+            TempData["ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Index));
+        }
+
+        var match = result.Data;
+
+        var viewModel = new AdminMatchEditViewModel
+        {
+            Id = match.Id,
+            SeasonId = match.SeasonId,
+            HomeTeamId = match.HomeTeamId,
+            AwayTeamId = match.AwayTeamId,
+            MatchDate = match.MatchDate,
+            HomeScore = match.HomeScore,
+            AwayScore = match.AwayScore,
+            StadiumName = match.StadiumName,
+            RefereeName = match.RefereeName,
+            VarRefereeName = match.VarRefereeName,
+            Visibility = Enum.Parse<MatchVisibility>(match.Visibility)
+        };
+
+        await FillSelectListsAsync(viewModel);
+
+        return View(viewModel);
+    }
+
+    [HttpPost("/admin/matches/{id:int}/edit")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, [FromForm] AdminMatchEditViewModel model)
+    {
+        if (id != model.Id)
+        {
+            return BadRequest();
+        }
+
+        if (model.HomeTeamId == model.AwayTeamId)
+        {
+            ModelState.AddModelError(string.Empty, "Ev sahibi ve deplasman takımı aynı olamaz.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            await FillSelectListsAsync(model);
+            return View(model);
+        }
+
+        var actorUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _matchService.UpdateAsync(id, new MatchUpdateDto
+        {
+            SeasonId = model.SeasonId,
+            HomeTeamId = model.HomeTeamId,
+            AwayTeamId = model.AwayTeamId,
+            MatchDate = model.MatchDate,
+            HomeScore = model.HomeScore,
+            AwayScore = model.AwayScore,
+            StadiumName = model.StadiumName,
+            RefereeName = model.RefereeName,
+            VarRefereeName = model.VarRefereeName,
+            Visibility = model.Visibility
+        }, actorUserId);
+
+        if (!result.Success || result.Data is null)
+        {
+            AddErrorsToModelState(result.Errors, result.Message);
+            await FillSelectListsAsync(model);
+            return View(model);
+        }
+
+        TempData["SuccessMessage"] = "Maç başarıyla güncellendi.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
     private async Task FillSelectListsAsync(AdminMatchCreateViewModel model)
     {
         var seasonsResult = await _seasonService.GetAllAsync();
@@ -208,6 +294,36 @@ public class AdminMatchesController : Controller
                 selectedSeason.Selected = true;
             }
         }
+    }
+
+    private async Task FillSelectListsAsync(AdminMatchEditViewModel model)
+    {
+        var seasonsResult = await _seasonService.GetAllAsync();
+
+        model.SeasonOptions = seasonsResult.Success && seasonsResult.Data is not null
+            ? seasonsResult.Data
+                .OrderByDescending(x => x.StartDate)
+                .Select(x => new SelectListItem
+                {
+                    Value = x.Id.ToString(),
+                    Text = $"{x.LeagueName} - {x.Name}",
+                    Selected = x.Id == model.SeasonId
+                })
+                .ToList()
+            : [];
+
+        var teamsResult = await _teamService.GetAllAsync();
+
+        model.TeamOptions = teamsResult.Success && teamsResult.Data is not null
+            ? teamsResult.Data
+                .OrderBy(x => x.Name)
+                .Select(x => new SelectListItem
+                {
+                    Value = x.Id.ToString(),
+                    Text = x.Name
+                })
+                .ToList()
+            : [];
     }
 
     private void AddErrorsToModelState(List<string> errors, string fallbackMessage)

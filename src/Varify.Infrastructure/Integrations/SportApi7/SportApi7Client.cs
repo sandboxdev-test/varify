@@ -60,6 +60,23 @@ public class SportApi7Client : ISportApi7Client
         return response?.Events ?? [];
     }
 
+    public async Task<List<SofaStandingsRowDto>> GetStandingsAsync(int tournamentId, int seasonId, CancellationToken cancellationToken)
+    {
+        var response = await GetAsync<SofaStandingsResponseDto>(
+            $"/api/v1/unique-tournament/{tournamentId}/season/{seasonId}/standings/total",
+            cancellationToken);
+
+        if (response is null || response.Standings.Count == 0)
+        {
+            return [];
+        }
+
+        var totalGroup = response.Standings.FirstOrDefault(x =>
+            string.Equals(x.Type, "total", StringComparison.OrdinalIgnoreCase));
+
+        return (totalGroup ?? response.Standings[0]).Rows;
+    }
+
     private async Task<T?> GetAsync<T>(string requestUri, CancellationToken cancellationToken)
     {
         using var response = await _httpClient.GetAsync(requestUri, cancellationToken);

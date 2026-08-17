@@ -14,6 +14,8 @@ public interface IMatchService
 
     Task<Result<MatchDetailDto>> CreateAsync(MatchCreateDto request);
 
+    Task<Result<MatchDetailDto>> UpdateAsync(int id, MatchUpdateDto request, string actorUserId);
+
     Task<Result<List<AdminMatchListDto>>> GetAllForAdminAsync(bool includeDeleted);
 
     Task<Result<bool>> DeleteAsync(int id, string deletedByUserId);

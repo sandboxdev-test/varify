@@ -4,6 +4,10 @@ public class HomeIndexViewModel
 {
     public List<HomeMatchViewModel> RecentMatches { get; set; } = [];
 
+    public List<HomeMatchViewModel> UpcomingFixtures { get; set; } = [];
+
+    public List<HomeStandingViewModel> Standings { get; set; } = [];
+
     public List<HomeIncidentViewModel> TrendIncidents { get; set; } = [];
 
     public List<HomeIncidentViewModel> WeeklyAgenda { get; set; } = [];

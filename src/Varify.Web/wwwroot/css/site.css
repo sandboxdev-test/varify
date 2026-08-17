@@ -505,6 +505,50 @@ a {
     margin-top: 4px;
 }
 
+.zf-standings-wrap {
+    overflow-x: auto;
+}
+
+.zf-standings-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+    .zf-standings-table th,
+    .zf-standings-table td {
+        padding: 10px 8px;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .zf-standings-table th {
+        color: var(--zf-text-muted);
+        font-weight: 700;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border-bottom: 1px solid rgba(var(--zf-border-rgb), 0.65);
+    }
+
+    .zf-standings-table td {
+        border-bottom: 1px solid rgba(var(--zf-border-rgb), 0.35);
+    }
+
+    .zf-standings-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .zf-standings-table .zf-standings-team {
+        text-align: left;
+        font-weight: 800;
+    }
+
+    .zf-standings-table .zf-standings-points {
+        font-weight: 900;
+        color: var(--zf-primary);
+    }
+
 .zf-bottom-nav {
     display: none;
 }

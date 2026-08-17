@@ -202,6 +202,7 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IFixtureImportService, FixtureImportService>();
+        services.AddScoped<IStandingsService, StandingsService>();
 
         var scoutApiOptions = configuration.GetSection("Scout").Get<ScoutApiOptions>() ?? new ScoutApiOptions();
 

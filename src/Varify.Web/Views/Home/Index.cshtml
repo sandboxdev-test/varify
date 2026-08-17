@@ -41,6 +41,62 @@
         </div>
     </section>
 
+    <section>
+        <div class="zf-section-header">
+            <div>
+                <h2 class="zf-section-title">Puan Durumu</h2>
+                <p class="zf-section-subtitle">
+                    Süper Lig'in güncel puan durumu.
+                </p>
+            </div>
+        </div>
+
+        <div class="zf-card zf-standings-wrap">
+            @if (!Model.Standings.Any())
+            {
+                <p class="zf-incident-desc">
+                    Puan durumu henüz senkronize edilmedi.
+                </p>
+            }
+            else
+            {
+                <table class="zf-standings-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th class="zf-standings-team">Takım</th>
+                            <th>O</th>
+                            <th>G</th>
+                            <th>B</th>
+                            <th>M</th>
+                            <th>A</th>
+                            <th>Y</th>
+                            <th>Av</th>
+                            <th>P</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var standing in Model.Standings)
+                        {
+                            <tr>
+                                <td>@standing.Rank</td>
+                                <td class="zf-standings-team">@standing.TeamShortName</td>
+                                <td>@standing.Played</td>
+                                <td>@standing.Won</td>
+                                <td>@standing.Drawn</td>
+                                <td>@standing.Lost</td>
+                                <td>@standing.GoalsFor</td>
+                                <td>@standing.GoalsAgainst</td>
+                                <td>@(standing.GoalDifference > 0 ? "+" : "")@standing.GoalDifference</td>
+                                <td class="zf-standings-points">@standing.Points</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </section>
+
     <div class="zf-layout">
         <section>
             <div class="zf-section-header">
@@ -118,6 +174,34 @@
                                 </div>
                                 <div class="zf-mini-meta">
                                     @match.LeagueName · @match.MatchDate.ToString("dd.MM.yyyy HH:mm") · @TurkishTextHelper.MatchStatus(match.Status)
+                                </div>
+                            </a>
+                        }
+                    }
+                </div>
+            </section>
+
+            <section class="zf-card">
+                <h3 class="zf-panel-title">Fikstür</h3>
+
+                <div class="zf-mini-list">
+                    @if (!Model.UpcomingFixtures.Any())
+                    {
+                        <div class="zf-mini-item">
+                            <div class="zf-mini-title">Yaklaşan maç bulunmuyor.</div>
+                            <div class="zf-mini-meta">Admin fikstür ekledikçe burada görünecek.</div>
+                        </div>
+                    }
+                    else
+                    {
+                        foreach (var fixture in Model.UpcomingFixtures)
+                        {
+                            <a class="zf-mini-item" href="/matches/@fixture.Id">
+                                <div class="zf-mini-title">
+                                    @fixture.HomeTeamName - @fixture.AwayTeamName
+                                </div>
+                                <div class="zf-mini-meta">
+                                    @fixture.LeagueName · @fixture.MatchDate.ToString("dd.MM.yyyy HH:mm")
                                 </div>
                             </a>
                         }

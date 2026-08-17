@@ -262,6 +262,79 @@ public class MatchService : IMatchService
         return await GetByIdAsync(match.Id, canViewRestricted: true);
     }
 
+    public async Task<Result<MatchDetailDto>> UpdateAsync(int id, MatchUpdateDto request, string actorUserId)
+    {
+        if (string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Result<MatchDetailDto>.Fail("Geçersiz istek.");
+        }
+
+        if (request.HomeTeamId == request.AwayTeamId)
+        {
+            return Result<MatchDetailDto>.Fail("Ev sahibi ve deplasman takımı aynı olamaz.");
+        }
+
+        var match = await _context.Matches
+            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+
+        if (match is null)
+        {
+            return Result<MatchDetailDto>.Fail("Maç bulunamadı.");
+        }
+
+        var seasonExists = await _context.Seasons
+            .AnyAsync(x => x.Id == request.SeasonId);
+
+        if (!seasonExists)
+        {
+            return Result<MatchDetailDto>.Fail("Sezon bulunamadı.");
+        }
+
+        var homeTeamExists = await _context.Teams
+            .AnyAsync(x => x.Id == request.HomeTeamId);
+
+        if (!homeTeamExists)
+        {
+            return Result<MatchDetailDto>.Fail("Ev sahibi takım bulunamadı.");
+        }
+
+        var awayTeamExists = await _context.Teams
+            .AnyAsync(x => x.Id == request.AwayTeamId);
+
+        if (!awayTeamExists)
+        {
+            return Result<MatchDetailDto>.Fail("Deplasman takımı bulunamadı.");
+        }
+
+        var oldMatchDate = match.MatchDate;
+
+        match.SeasonId = request.SeasonId;
+        match.HomeTeamId = request.HomeTeamId;
+        match.AwayTeamId = request.AwayTeamId;
+        match.MatchDate = DateTime.SpecifyKind(request.MatchDate, DateTimeKind.Utc);
+        match.HomeScore = request.HomeScore;
+        match.AwayScore = request.AwayScore;
+        match.StadiumName = request.StadiumName;
+        match.RefereeName = request.RefereeName;
+        match.VarRefereeName = request.VarRefereeName;
+        match.Visibility = request.Visibility;
+        match.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        _cache.ClearHomeFeed();
+        _cache.Remove(CacheKeys.AdminDashboard);
+
+        await _auditLogService.LogAsync(
+            actorUserId,
+            "MatchUpdated",
+            nameof(Match),
+            match.Id,
+            $"OldMatchDate={oldMatchDate:O}; NewMatchDate={match.MatchDate:O}");
+
+        return await GetByIdAsync(match.Id, canViewRestricted: true);
+    }
+
     public async Task<Result<bool>> DeleteAsync(int id, string deletedByUserId)
     {
         if (string.IsNullOrWhiteSpace(deletedByUserId))

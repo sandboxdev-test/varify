@@ -91,3 +91,36 @@ public sealed class SofaEventsResponseDto
 {
     public List<SofaEventDto> Events { get; set; } = [];
 }
+
+public sealed class SofaStandingsRowDto
+{
+    public SofaTeamDto Team { get; set; } = null!;
+
+    public int Position { get; set; }
+
+    public int Matches { get; set; }
+
+    public int Wins { get; set; }
+
+    public int Draws { get; set; }
+
+    public int Losses { get; set; }
+
+    public int ScoresFor { get; set; }
+
+    public int ScoresAgainst { get; set; }
+
+    public int Points { get; set; }
+}
+
+public sealed class SofaStandingsGroupDto
+{
+    public string? Type { get; set; }
+
+    public List<SofaStandingsRowDto> Rows { get; set; } = [];
+}
+
+public sealed class SofaStandingsResponseDto
+{
+    public List<SofaStandingsGroupDto> Standings { get; set; } = [];
+}

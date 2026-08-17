@@ -10,13 +10,16 @@ namespace Varify.Web.Controllers;
 public class AdminFixtureImportController : Controller
 {
     private readonly IFixtureImportService _fixtureImportService;
+    private readonly IStandingsService _standingsService;
     private readonly ISportApiUsageService _sportApiUsageService;
 
     public AdminFixtureImportController(
         IFixtureImportService fixtureImportService,
+        IStandingsService standingsService,
         ISportApiUsageService sportApiUsageService)
     {
         _fixtureImportService = fixtureImportService;
+        _standingsService = standingsService;
         _sportApiUsageService = sportApiUsageService;
     }
 
@@ -52,6 +55,17 @@ public class AdminFixtureImportController : Controller
             $"Sezon: {result.Data.SeasonName} · " +
             $"Takım: {result.Data.TeamsCreated} yeni / {result.Data.TeamsUpdated} güncellendi · " +
             $"Maç: {result.Data.MatchesCreated} yeni / {result.Data.MatchesUpdated} güncellendi.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost("/admin/fixture-import/standings-sync")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SyncStandings(CancellationToken cancellationToken)
+    {
+        var result = await _standingsService.SyncStandingsAsync(cancellationToken);
+
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
 
         return RedirectToAction(nameof(Index));
     }

@@ -45,4 +45,21 @@
             </button>
         </form>
     </article>
+
+    <article class="zf-card">
+        <h3 class="zf-incident-title">Puan Durumu</h3>
+        <p class="zf-incident-desc">
+            Anasayfadaki "Puan Durumu" kartını güncel tutmak için SportAPI7'den güncel sezonun
+            puan durumunu çeker. Tek seferde 1 istek harcar ve yukarıdaki aylık kotaya dahildir.
+            Senkronizasyon çalışmadan önce fikstür içe aktarma ile aktif sezonun oluşturulmuş
+            olması gerekir.
+        </p>
+
+        <form method="post" action="/admin/fixture-import/standings-sync">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="zf-btn zf-btn-primary">
+                Puan Durumunu Güncelle
+            </button>
+        </form>
+    </article>
 </div>

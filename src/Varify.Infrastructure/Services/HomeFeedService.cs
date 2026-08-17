@@ -3,6 +3,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.Common;
 using Varify.Application.DTOs.Home;
+using Varify.Application.DTOs.Standings;
 using Varify.Domain.Enums;
 using Varify.Infrastructure.Caching;
 using Varify.Infrastructure.Persistence;
@@ -30,10 +31,13 @@ public class HomeFeedService : IHomeFeedService
             return Result<HomeFeedDto>.Ok(cached);
         }
 
+        var now = DateTime.UtcNow;
+
         var recentMatches = await _context.Matches
             .AsNoTracking()
             .NotDeleted()
             .VisibleTo(canViewRestricted)
+            .Where(x => x.MatchDate <= now)
             .Include(x => x.Season)
                 .ThenInclude(x => x.League)
             .Include(x => x.HomeTeam)
@@ -54,6 +58,63 @@ public class HomeFeedService : IHomeFeedService
                 Status = x.Status.ToString()
             })
             .ToListAsync();
+
+        var upcomingFixtures = await _context.Matches
+            .AsNoTracking()
+            .NotDeleted()
+            .VisibleTo(canViewRestricted)
+            .Where(x => x.MatchDate > now)
+            .Include(x => x.Season)
+                .ThenInclude(x => x.League)
+            .Include(x => x.HomeTeam)
+            .Include(x => x.AwayTeam)
+            .OrderBy(x => x.MatchDate)
+            .Take(5)
+            .Select(x => new HomeFeedMatchDto
+            {
+                Id = x.Id,
+                LeagueName = x.Season.League.Name,
+                HomeTeamName = x.HomeTeam.Name,
+                HomeTeamShortName = x.HomeTeam.ShortName,
+                AwayTeamName = x.AwayTeam.Name,
+                AwayTeamShortName = x.AwayTeam.ShortName,
+                MatchDate = x.MatchDate,
+                HomeScore = x.HomeScore,
+                AwayScore = x.AwayScore,
+                Status = x.Status.ToString()
+            })
+            .ToListAsync();
+
+        var activeSeasonId = await _context.Seasons
+            .AsNoTracking()
+            .Where(x => x.IsActive)
+            .OrderByDescending(x => x.StartDate)
+            .Select(x => (int?)x.Id)
+            .FirstOrDefaultAsync();
+
+        List<StandingDto> standings = activeSeasonId is null
+            ? []
+            : await _context.TeamStandings
+                .AsNoTracking()
+                .Where(x => x.SeasonId == activeSeasonId)
+                .Include(x => x.Team)
+                .OrderBy(x => x.Rank)
+                .Select(x => new StandingDto
+                {
+                    Rank = x.Rank,
+                    TeamId = x.TeamId,
+                    TeamName = x.Team.Name,
+                    TeamShortName = x.Team.ShortName,
+                    TeamLogoUrl = x.Team.LogoUrl,
+                    Played = x.Played,
+                    Won = x.Won,
+                    Drawn = x.Drawn,
+                    Lost = x.Lost,
+                    GoalsFor = x.GoalsFor,
+                    GoalsAgainst = x.GoalsAgainst,
+                    Points = x.Points
+                })
+                .ToListAsync();
 
         var trendIncidentRawData = await _context.MatchIncidents
             .AsNoTracking()
@@ -134,6 +195,8 @@ public class HomeFeedService : IHomeFeedService
         var result = new HomeFeedDto
         {
             RecentMatches = recentMatches,
+            UpcomingFixtures = upcomingFixtures,
+            Standings = standings,
             TrendIncidents = trendIncidents,
             WeeklyAgenda = weeklyAgenda,
             TotalMatches = await _context.Matches.CountAsync(x => !x.IsDeleted),

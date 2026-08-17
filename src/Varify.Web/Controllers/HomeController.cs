@@ -46,6 +46,41 @@ public class HomeController : Controller
                 })
                 .ToList(),
 
+            UpcomingFixtures = result.Data.UpcomingFixtures
+                .Select(x => new HomeMatchViewModel
+                {
+                    Id = x.Id,
+                    LeagueName = x.LeagueName,
+                    HomeTeamName = x.HomeTeamName,
+                    HomeTeamShortName = x.HomeTeamShortName,
+                    AwayTeamName = x.AwayTeamName,
+                    AwayTeamShortName = x.AwayTeamShortName,
+                    MatchDate = x.MatchDate,
+                    HomeScore = x.HomeScore,
+                    AwayScore = x.AwayScore,
+                    Status = x.Status
+                })
+                .ToList(),
+
+            Standings = result.Data.Standings
+                .Select(x => new HomeStandingViewModel
+                {
+                    Rank = x.Rank,
+                    TeamId = x.TeamId,
+                    TeamName = x.TeamName,
+                    TeamShortName = x.TeamShortName,
+                    TeamLogoUrl = x.TeamLogoUrl,
+                    Played = x.Played,
+                    Won = x.Won,
+                    Drawn = x.Drawn,
+                    Lost = x.Lost,
+                    GoalsFor = x.GoalsFor,
+                    GoalsAgainst = x.GoalsAgainst,
+                    GoalDifference = x.GoalDifference,
+                    Points = x.Points
+                })
+                .ToList(),
+
             TrendIncidents = result.Data.TrendIncidents
                 .Select(x => new HomeIncidentViewModel
                 {

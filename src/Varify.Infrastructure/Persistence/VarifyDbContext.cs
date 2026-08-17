@@ -33,6 +33,8 @@ public class VarifyDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<SportApiUsage> SportApiUsages => Set<SportApiUsage>();
 
+    public DbSet<TeamStanding> TeamStandings => Set<TeamStanding>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
