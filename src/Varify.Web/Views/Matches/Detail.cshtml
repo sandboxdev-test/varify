@@ -37,7 +37,6 @@
 
         <div class="zf-detail-meta">
             <span>@Model.MatchDate.ToString("dd.MM.yyyy HH:mm")</span>
-            <span>@TurkishTextHelper.MatchStatus(Model.Status)</span>
 
             @if (Model.Visibility == "ZinkOnly")
             {
@@ -46,65 +45,44 @@
 
             @if (!string.IsNullOrWhiteSpace(Model.StadiumName))
             {
-                <span>Stadyum: @Model.StadiumName</span>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(Model.RefereeName))
-            {
-                <span>Hakem: @Model.RefereeName</span>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(Model.VarRefereeName))
-            {
-                <span>VAR Hakemi: @Model.VarRefereeName</span>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(Model.AssistantReferee1Name))
-            {
-                <span>1. Yardımcı Hakem: @Model.AssistantReferee1Name</span>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(Model.AssistantReferee2Name))
-            {
-                <span>2. Yardımcı Hakem: @Model.AssistantReferee2Name</span>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(Model.FourthOfficialName))
-            {
-                <span>Dördüncü Hakem: @Model.FourthOfficialName</span>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(Model.AvarRefereeName))
-            {
-                <span>AVAR: @Model.AvarRefereeName</span>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(Model.ObserverName))
-            {
-                <span>Gözlemci: @Model.ObserverName</span>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(Model.Delegate1Name))
-            {
-                <span>1. Temsilci: @Model.Delegate1Name</span>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(Model.Delegate2Name))
-            {
-                <span>2. Temsilci: @Model.Delegate2Name</span>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(Model.Delegate3Name))
-            {
-                <span>3. Temsilci: @Model.Delegate3Name</span>
-            }
-
-            @if (!string.IsNullOrWhiteSpace(Model.Delegate4Name))
-            {
-                <span>4. Temsilci: @Model.Delegate4Name</span>
+                <span>@Model.StadiumName</span>
             }
         </div>
     </section>
+
+    @{
+        var officials = new List<(string Role, string? Name)>
+        {
+            ("Hakem", Model.RefereeName),
+            ("VAR Hakemi", Model.VarRefereeName),
+            ("1. Yardımcı Hakem", Model.AssistantReferee1Name),
+            ("2. Yardımcı Hakem", Model.AssistantReferee2Name),
+            ("Dördüncü Hakem", Model.FourthOfficialName),
+            ("AVAR", Model.AvarRefereeName),
+            ("Gözlemci", Model.ObserverName),
+            ("1. Temsilci", Model.Delegate1Name),
+            ("2. Temsilci", Model.Delegate2Name),
+            ("3. Temsilci", Model.Delegate3Name),
+            ("4. Temsilci", Model.Delegate4Name),
+        }.Where(x => !string.IsNullOrWhiteSpace(x.Name)).ToList();
+    }
+
+    @if (officials.Any())
+    {
+        <section class="zf-card zf-officials-card">
+            <h3 class="zf-panel-title">Maç Görevlileri</h3>
+
+            <div class="zf-officials-grid">
+                @foreach (var official in officials)
+                {
+                    <div class="zf-official-item">
+                        <span class="zf-official-role">@official.Role</span>
+                        <span class="zf-official-name">@official.Name</span>
+                    </div>
+                }
+            </div>
+        </section>
+    }
 
     <section class="zf-section-header zf-match-incidents-header">
         <div>
