@@ -219,12 +219,15 @@ public class MatchService : IMatchService
 
         var totalCount = await query.CountAsync();
 
+        var now = DateTime.UtcNow;
+
         var matches = await query
             .Include(x => x.Season)
                 .ThenInclude(x => x.League)
             .Include(x => x.HomeTeam)
             .Include(x => x.AwayTeam)
-            .OrderByDescending(x => x.MatchDate)
+            .OrderByDescending(x => x.MatchDate <= now)
+            .ThenByDescending(x => x.MatchDate)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(x => new AdminMatchListDto
