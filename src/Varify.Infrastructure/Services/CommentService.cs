@@ -48,7 +48,8 @@ public class CommentService : ICommentService
                 Content = comment.Content,
                 LikeCount = comment.LikeCount,
                 ExpertName = comment.ExpertName,
-                CreatedAt = comment.CreatedAt
+                CreatedAt = comment.CreatedAt,
+                UpdatedAt = comment.UpdatedAt
             })
             .ToListAsync();
 
@@ -198,6 +199,70 @@ public class CommentService : ICommentService
             "Cevap eklendi.");
     }
 
+    public async Task<Result<CommentDto>> UpdateAsync(
+        int commentId,
+        CommentUpdateDto request,
+        string userId,
+        bool isAdminOrModerator)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Result<CommentDto>.Fail("Kullanıcı bilgisi bulunamadı.");
+        }
+
+        var validationResult = ValidateContent(request.Content);
+
+        if (!validationResult.Success)
+        {
+            return validationResult;
+        }
+
+        var comment = await _context.Comments
+            .FirstOrDefaultAsync(x => x.Id == commentId && !x.IsDeleted);
+
+        if (comment is null)
+        {
+            return Result<CommentDto>.Fail("Yorum bulunamadı.");
+        }
+
+        if (comment.UserId != userId && !isAdminOrModerator)
+        {
+            return Result<CommentDto>.Fail("Bu yorumu düzenleme yetkiniz yok.");
+        }
+
+        comment.Content = request.Content.Trim();
+
+        if (isAdminOrModerator && comment.ParentCommentId is null)
+        {
+            var expertName = request.ExpertName?.Trim();
+
+            if (!string.IsNullOrEmpty(expertName) && expertName.Length > 120)
+            {
+                return Result<CommentDto>.Fail("Hakem adı en fazla 120 karakter olabilir.");
+            }
+
+            comment.ExpertName = string.IsNullOrEmpty(expertName) ? null : expertName;
+        }
+
+        comment.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        var displayName = await _context.Users
+            .AsNoTracking()
+            .Where(x => x.Id == comment.UserId)
+            .Select(x => x.DisplayName)
+            .FirstOrDefaultAsync();
+
+        await _auditLogService.LogAsync(
+            userId,
+            "CommentUpdated",
+            nameof(Comment),
+            comment.Id);
+
+        return Result<CommentDto>.Ok(MapToDto(comment, displayName), "Yorum güncellendi.");
+    }
+
     public async Task<Result<bool>> DeleteAsync(int commentId, string userId, bool isAdminOrModerator)
     {
         if (string.IsNullOrWhiteSpace(userId))
@@ -259,7 +324,8 @@ public class CommentService : ICommentService
             Content = comment.Content,
             LikeCount = comment.LikeCount,
             ExpertName = comment.ExpertName,
-            CreatedAt = comment.CreatedAt
+            CreatedAt = comment.CreatedAt,
+            UpdatedAt = comment.UpdatedAt
         };
     }
 }

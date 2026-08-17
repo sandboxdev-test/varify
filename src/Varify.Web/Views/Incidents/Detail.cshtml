@@ -1,9 +1,12 @@
 @model Varify.Web.ViewModels.Incidents.IncidentDetailPageViewModel
+@using System.Security.Claims
 @using Varify.Domain.Enums
 @using Varify.Web.Helpers
 
 @{
     ViewData["Title"] = Model.Title;
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isAdminOrModerator = User.IsInRole("Admin") || User.IsInRole("Moderator");
 }
 
 <div class="zf-container">
@@ -20,7 +23,7 @@
 
                 <p class="zf-incident-detail-match">
                     <a href="/matches/@Model.MatchId">@Model.MatchTitle</a>
-                    · @Model.Minute@(Model.ExtraMinute.HasValue ? $"+{Model.ExtraMinute}" : "")'
+                    · @TurkishTextHelper.FormatMinute(Model.Minute, Model.ExtraMinute)
                     · @TurkishTextHelper.IncidentType(Model.IncidentType)
                 </p>
             </div>
@@ -32,17 +35,23 @@
 
         @if (User.IsInRole("Admin"))
         {
-            <form action="/incidents/@Model.Id/delete"
-                  method="post"
-                  class="zf-inline-form"
-                  data-confirm="Bu pozisyonu kalıcı olarak silmek istediğine emin misin?">
+            <div class="zf-inline-form">
+                <a href="/incidents/@Model.Id/edit" class="zf-btn zf-btn-ghost zf-btn-sm">
+                    Düzenle
+                </a>
 
-                @Html.AntiForgeryToken()
+                <form action="/incidents/@Model.Id/delete"
+                      method="post"
+                      class="zf-inline-form"
+                      data-confirm="Bu pozisyonu kalıcı olarak silmek istediğine emin misin?">
 
-                <button type="submit" class="zf-btn zf-btn-danger zf-btn-sm">
-                    Pozisyonu Sil
-                </button>
-            </form>
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit" class="zf-btn zf-btn-danger zf-btn-sm">
+                        Pozisyonu Sil
+                    </button>
+                </form>
+            </div>
         }
 
         @if (!string.IsNullOrWhiteSpace(Model.Description))
@@ -250,9 +259,15 @@
                                 {
                                     <strong>@(comment.DisplayName ?? "Kullanıcı")</strong>
                                 }
-                                <span>@comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                                <span>
+                                    @comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                                    @if (comment.UpdatedAt.HasValue)
+                                    {
+                                        @:(düzenlendi)
+                                    }
+                                </span>
 
-                                @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+                                @if (isAdminOrModerator)
                                 {
                                     <form action="/comments/@comment.Id/delete"
                                           method="post"
@@ -271,6 +286,38 @@
 
                             <p>@comment.Content</p>
 
+                            @if (comment.UserId == currentUserId || isAdminOrModerator)
+                            {
+                                <details class="zf-details zf-comment-edit">
+                                    <summary>Düzenle</summary>
+
+                                    <div class="zf-details-body">
+                                        <form action="/comments/@comment.Id/edit" method="post" class="zf-form">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="incidentId" value="@Model.Id" />
+
+                                            <textarea name="content"
+                                                      class="zf-input zf-textarea"
+                                                      rows="3"
+                                                      maxlength="1000">@comment.Content</textarea>
+
+                                            @if (isAdminOrModerator)
+                                            {
+                                                <input name="expertName"
+                                                       class="zf-input"
+                                                       maxlength="120"
+                                                       value="@comment.ExpertName"
+                                                       placeholder="Hakem yorumcusu adı (opsiyonel)" />
+                                            }
+
+                                            <button type="submit" class="zf-btn zf-btn-primary zf-btn-sm">
+                                                Kaydet
+                                            </button>
+                                        </form>
+                                    </div>
+                                </details>
+                            }
+
                             @if (User.Identity?.IsAuthenticated == true)
                             {
                                 <form action="/comments/@comment.Id/replies/create"
@@ -281,10 +328,11 @@
 
                                     <input type="hidden" name="incidentId" value="@Model.Id" />
 
-                                    <input name="content"
-                                           class="zf-input"
-                                           maxlength="1000"
-                                           placeholder="Cevap yaz..." />
+                                    <textarea name="content"
+                                              class="zf-input zf-textarea"
+                                              rows="2"
+                                              maxlength="1000"
+                                              placeholder="Cevap yaz..."></textarea>
 
                                     <button type="submit" class="zf-btn zf-btn-ghost">
                                         Cevapla
@@ -300,9 +348,15 @@
                                         <div class="zf-reply">
                                             <div class="zf-comment-header">
                                                 <strong>@(reply.DisplayName ?? "Kullanıcı")</strong>
-                                                <span>@reply.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                                                <span>
+                                                    @reply.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                                                    @if (reply.UpdatedAt.HasValue)
+                                                    {
+                                                        @:(düzenlendi)
+                                                    }
+                                                </span>
 
-                                                @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+                                                @if (isAdminOrModerator)
                                                 {
                                                     <form action="/comments/@reply.Id/delete"
                                                           method="post"
@@ -320,6 +374,29 @@
                                             </div>
 
                                             <p>@reply.Content</p>
+
+                                            @if (reply.UserId == currentUserId || isAdminOrModerator)
+                                            {
+                                                <details class="zf-details zf-comment-edit">
+                                                    <summary>Düzenle</summary>
+
+                                                    <div class="zf-details-body">
+                                                        <form action="/comments/@reply.Id/edit" method="post" class="zf-form">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="incidentId" value="@Model.Id" />
+
+                                                            <textarea name="content"
+                                                                      class="zf-input zf-textarea"
+                                                                      rows="2"
+                                                                      maxlength="1000">@reply.Content</textarea>
+
+                                                            <button type="submit" class="zf-btn zf-btn-primary zf-btn-sm">
+                                                                Kaydet
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </details>
+                                            }
                                         </div>
                                     }
                                 </div>
@@ -470,7 +547,7 @@
 
                     <div class="zf-mini-item">
                         <div class="zf-mini-title">
-                            @Model.Minute@(Model.ExtraMinute.HasValue ? $"+{Model.ExtraMinute}" : "")'
+                            @TurkishTextHelper.FormatMinute(Model.Minute, Model.ExtraMinute)
                         </div>
                         <div class="zf-mini-meta">Dakika</div>
                     </div>

@@ -11,7 +11,7 @@ public class MatchIncident : SoftDeleteEntity
 
     public string CreatedByUserId { get; set; } = null!;
 
-    public int Minute { get; set; }
+    public int? Minute { get; set; }
 
     public int? ExtraMinute { get; set; }
 

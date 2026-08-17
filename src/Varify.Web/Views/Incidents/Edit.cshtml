@@ -1,0 +1,130 @@
+@model Varify.Web.ViewModels.Incidents.IncidentEditViewModel
+@using Varify.Web.Helpers
+
+@{
+    ViewData["Title"] = "Pozisyon Düzenle";
+}
+
+<div class="zf-container">
+    <section class="zf-auth-shell">
+        <div class="zf-auth-card zf-incident-create-card">
+            <div class="zf-eyebrow">Admin Panel</div>
+
+            <h1 class="zf-auth-title">Pozisyon düzenle</h1>
+
+            <p class="zf-auth-subtitle">
+                @Model.MatchTitle maçındaki pozisyonun bilgilerini güncelle.
+            </p>
+
+            <form asp-action="Edit"
+                  asp-controller="Incidents"
+                  asp-route-id="@Model.Id"
+                  method="post"
+                  class="zf-form">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="zf-validation-summary"></div>
+
+                <input type="hidden" asp-for="Id" />
+                <input asp-for="MatchId" type="hidden" />
+                <input asp-for="MatchTitle" type="hidden" />
+
+                <div class="zf-form-group">
+                    <label asp-for="Minute">Dakika</label>
+
+                    <div class="zf-minute-picker">
+                        <input asp-for="Minute"
+                               type="range"
+                               class="zf-minute-slider"
+                               min="1"
+                               max="130" />
+                        <output id="zf-minute-value" class="zf-minute-value">@(Model.Minute.HasValue ? $"{Model.Minute}'" : "-")</output>
+                    </div>
+
+                    <div class="zf-minute-ticks">
+                        <span>15</span>
+                        <span>30</span>
+                        <span>45</span>
+                        <span>60</span>
+                        <span>75</span>
+                        <span>90</span>
+                        <span>105</span>
+                        <span>120</span>
+                    </div>
+
+                    <label class="zf-minute-unknown-toggle">
+                        <input type="checkbox" id="zf-minute-unknown" checked="@(!Model.Minute.HasValue)" />
+                        Dakikayı belirtmiyorum
+                    </label>
+
+                    <span asp-validation-for="Minute" class="zf-field-error"></span>
+                </div>
+
+                <div id="zf-extra-minute-group" class="zf-form-group" hidden="@(Model.Minute is not (45 or >= 90))">
+                    <label asp-for="ExtraMinute">Uzatma dakikası</label>
+                    <input asp-for="ExtraMinute"
+                           type="number"
+                           class="zf-input"
+                           min="1"
+                           max="30"
+                           placeholder="Örn. 3" />
+                    <span asp-validation-for="ExtraMinute" class="zf-field-error"></span>
+                </div>
+
+                <div class="zf-form-group">
+                    <label asp-for="IncidentType">Pozisyon türü</label>
+                    <select asp-for="IncidentType"
+                            asp-items="TurkishTextHelper.IncidentTypeOptions(Model.IncidentType)"
+                            class="zf-input">
+                    </select>
+                    <span asp-validation-for="IncidentType" class="zf-field-error"></span>
+                </div>
+
+                <div class="zf-form-group">
+                    <label asp-for="Title">Başlık</label>
+                    <input asp-for="Title"
+                           class="zf-input" />
+                    <span asp-validation-for="Title" class="zf-field-error"></span>
+                </div>
+
+                <div class="zf-form-group">
+                    <label asp-for="Description">Açıklama (Zorunlu Değil)</label>
+                    <textarea asp-for="Description"
+                              class="zf-input zf-textarea"
+                              rows="6"
+                              maxlength="2000"></textarea>
+                    <span asp-validation-for="Description" class="zf-field-error"></span>
+                </div>
+
+                <div class="zf-form-grid">
+                    <div class="zf-form-group">
+                        <label asp-for="RefereeDecision">Hakem kararı</label>
+                        <select asp-for="RefereeDecision"
+                                asp-items="TurkishTextHelper.RefereeDecisionOptions(Model.RefereeDecision)"
+                                class="zf-input">
+                        </select>
+                        <span asp-validation-for="RefereeDecision" class="zf-field-error"></span>
+                    </div>
+
+                    <div class="zf-form-group">
+                        <label asp-for="VarDecision">VAR kararı</label>
+                        <select asp-for="VarDecision"
+                                asp-items="TurkishTextHelper.VarDecisionOptions(Model.VarDecision)"
+                                class="zf-input">
+                        </select>
+                        <span asp-validation-for="VarDecision" class="zf-field-error"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="zf-btn zf-btn-primary zf-auth-submit">
+                    Değişiklikleri kaydet
+                </button>
+            </form>
+
+            <p class="zf-auth-switch">
+                <a href="/incidents/@Model.Id">Pozisyon detayına dön</a>
+            </p>
+        </div>
+    </section>
+</div>

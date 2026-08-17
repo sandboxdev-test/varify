@@ -201,6 +201,7 @@
     var minuteInput = document.getElementById('Minute');
     var minuteOutput = document.getElementById('zf-minute-value');
     var extraMinuteGroup = document.getElementById('zf-extra-minute-group');
+    var unknownToggle = document.getElementById('zf-minute-unknown');
 
     if (!minuteInput || !minuteOutput || minuteInput.type !== 'range') {
         return;
@@ -208,7 +209,25 @@
 
     var extraMinuteInput = document.getElementById('ExtraMinute');
 
+    function hideExtraMinute() {
+        if (!extraMinuteGroup) {
+            return;
+        }
+
+        extraMinuteGroup.hidden = true;
+
+        if (extraMinuteInput) {
+            extraMinuteInput.value = '';
+        }
+    }
+
     function updateMinuteDisplay() {
+        if (unknownToggle && unknownToggle.checked) {
+            minuteOutput.textContent = '-';
+            hideExtraMinute();
+            return;
+        }
+
         var minute = parseInt(minuteInput.value, 10) || 0;
         minuteOutput.textContent = minute + "'";
 
@@ -224,8 +243,21 @@
         }
     }
 
+    function updateMinuteDisabled() {
+        if (unknownToggle) {
+            minuteInput.disabled = unknownToggle.checked;
+        }
+
+        updateMinuteDisplay();
+    }
+
     minuteInput.addEventListener('input', updateMinuteDisplay);
-    updateMinuteDisplay();
+
+    if (unknownToggle) {
+        unknownToggle.addEventListener('change', updateMinuteDisabled);
+    }
+
+    updateMinuteDisabled();
 })();
 
 (function () {

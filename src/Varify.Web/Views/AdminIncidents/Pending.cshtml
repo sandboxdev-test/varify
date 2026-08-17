@@ -40,7 +40,7 @@
                         </span>
 
                         <span class="zf-badge zf-badge-green">
-                            @incident.Minute@(incident.ExtraMinute.HasValue ? $"+{incident.ExtraMinute}" : "")'
+                            @TurkishTextHelper.FormatMinute(incident.Minute, incident.ExtraMinute)
                             @TurkishTextHelper.IncidentType(incident.IncidentType)
                         </span>
                     </div>

@@ -9,9 +9,8 @@ public class IncidentCreateViewModel
 
     public string? MatchTitle { get; set; }
 
-    [Required(ErrorMessage = "Dakika bilgisi zorunludur.")]
     [Range(1, 130, ErrorMessage = "Dakika bilgisi 1 ile 130 arasında olmalıdır.")]
-    public int Minute { get; set; }
+    public int? Minute { get; set; }
 
     [Range(1, 30, ErrorMessage = "Uzatma dakikası 1 ile 30 arasında olmalıdır.")]
     public int? ExtraMinute { get; set; }

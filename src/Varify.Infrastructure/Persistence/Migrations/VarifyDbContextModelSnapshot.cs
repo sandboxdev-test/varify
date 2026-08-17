@@ -459,7 +459,7 @@ namespace Varify.Infrastructure.Persistence.Migrations
                     b.Property<int>("MatchId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("Minute")
+                    b.Property<int?>("Minute")
                         .HasColumnType("integer");
 
                     b.Property<string>("RefereeDecision")

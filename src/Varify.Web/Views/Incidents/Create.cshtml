@@ -39,7 +39,7 @@
                                class="zf-minute-slider"
                                min="1"
                                max="130" />
-                        <output id="zf-minute-value" class="zf-minute-value">@Model.Minute'</output>
+                        <output id="zf-minute-value" class="zf-minute-value">@(Model.Minute.HasValue ? $"{Model.Minute}'" : "-")</output>
                     </div>
 
                     <div class="zf-minute-ticks">
@@ -53,10 +53,15 @@
                         <span>120</span>
                     </div>
 
+                    <label class="zf-minute-unknown-toggle">
+                        <input type="checkbox" id="zf-minute-unknown" checked="@(!Model.Minute.HasValue)" />
+                        Dakikayı belirtmiyorum
+                    </label>
+
                     <span asp-validation-for="Minute" class="zf-field-error"></span>
                 </div>
 
-                <div id="zf-extra-minute-group" class="zf-form-group" hidden="@(Model.Minute != 45 && Model.Minute < 90)">
+                <div id="zf-extra-minute-group" class="zf-form-group" hidden="@(Model.Minute is not (45 or >= 90))">
                     <label asp-for="ExtraMinute">Uzatma dakikası</label>
                     <input asp-for="ExtraMinute"
                            type="number"

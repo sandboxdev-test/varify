@@ -174,7 +174,7 @@ public class MatchIncidentService : IMatchIncidentService
             return Result<IncidentDetailDto>.Fail("Kullanıcı bilgisi bulunamadı.");
         }
 
-        if (request.Minute < 1 || request.Minute > 130)
+        if (request.Minute is < 1 or > 130)
         {
             return Result<IncidentDetailDto>.Fail("Dakika bilgisi 1 ile 130 arasında olmalıdır.");
         }
@@ -228,6 +228,72 @@ public class MatchIncidentService : IMatchIncidentService
         await _context.SaveChangesAsync();
 
         return await GetByIdAsync(incident.Id);
+    }
+
+    public async Task<Result<IncidentDetailDto>> UpdateAsync(
+        int id,
+        IncidentUpdateDto request,
+        string actorUserId)
+    {
+        if (string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Result<IncidentDetailDto>.Fail("Kullanıcı bilgisi bulunamadı.");
+        }
+
+        if (request.Minute is < 1 or > 130)
+        {
+            return Result<IncidentDetailDto>.Fail("Dakika bilgisi 1 ile 130 arasında olmalıdır.");
+        }
+
+        if (request.ExtraMinute is not null && request.ExtraMinute < 1)
+        {
+            return Result<IncidentDetailDto>.Fail("Uzatma dakikası negatif veya sıfır olamaz.");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Title))
+        {
+            return Result<IncidentDetailDto>.Fail("Pozisyon başlığı zorunludur.");
+        }
+
+        if (request.Title.Length > 200)
+        {
+            return Result<IncidentDetailDto>.Fail("Pozisyon başlığı en fazla 200 karakter olabilir.");
+        }
+
+        if (request.Description is not null && request.Description.Length > 2000)
+        {
+            return Result<IncidentDetailDto>.Fail("Pozisyon açıklaması en fazla 2000 karakter olabilir.");
+        }
+
+        var incident = await _context.MatchIncidents
+            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+
+        if (incident is null)
+        {
+            return Result<IncidentDetailDto>.Fail("Pozisyon bulunamadı.");
+        }
+
+        incident.Minute = request.Minute;
+        incident.ExtraMinute = request.ExtraMinute;
+        incident.IncidentType = request.IncidentType;
+        incident.Title = request.Title.Trim();
+        incident.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
+        incident.RefereeDecision = request.RefereeDecision;
+        incident.VarDecision = request.VarDecision;
+        incident.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        _cache.ClearHomeFeed();
+        _cache.Remove(CacheKeys.AdminDashboard);
+
+        await _auditLogService.LogAsync(
+            actorUserId,
+            "IncidentUpdated",
+            nameof(MatchIncident),
+            incident.Id);
+
+        return await GetByIdAsync(incident.Id, actorUserId, isAdminOrModerator: true);
     }
 
     public async Task<Result<List<IncidentListDto>>> GetPendingAsync()

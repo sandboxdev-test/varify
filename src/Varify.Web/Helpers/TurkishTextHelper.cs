@@ -25,6 +25,16 @@ public static class TurkishTextHelper
         };
     }
 
+    public static string FormatMinute(int? minute, int? extraMinute)
+    {
+        if (!minute.HasValue)
+        {
+            return "-";
+        }
+
+        return extraMinute.HasValue ? $"{minute}+{extraMinute}'" : $"{minute}'";
+    }
+
     public static string RefereeDecision(string? value)
     {
         return value switch

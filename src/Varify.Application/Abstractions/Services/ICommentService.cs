@@ -18,5 +18,11 @@ public interface ICommentService
         CommentCreateDto request,
         string userId);
 
+    Task<Result<CommentDto>> UpdateAsync(
+        int commentId,
+        CommentUpdateDto request,
+        string userId,
+        bool isAdminOrModerator);
+
     Task<Result<bool>> DeleteAsync(int commentId, string userId, bool isAdminOrModerator);
 }

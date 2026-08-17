@@ -8,7 +8,7 @@ public class MyIncidentDto
 
     public string MatchTitle { get; set; } = null!;
 
-    public int Minute { get; set; }
+    public int? Minute { get; set; }
 
     public int? ExtraMinute { get; set; }
 

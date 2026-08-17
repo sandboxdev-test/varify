@@ -17,6 +17,11 @@ public interface IMatchIncidentService
         string userId,
         bool isAdminOrModerator = false);
 
+    Task<Result<IncidentDetailDto>> UpdateAsync(
+        int id,
+        IncidentUpdateDto request,
+        string actorUserId);
+
     Task<Result<List<IncidentListDto>>> GetPendingAsync();
 
     Task<Result<PagedResult<IncidentListDto>>> GetPendingPagedAsync(int page, int pageSize);

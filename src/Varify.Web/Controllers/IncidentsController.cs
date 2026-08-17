@@ -192,6 +192,86 @@ public class IncidentsController : Controller
         return RedirectToAction(nameof(Detail), new { id = result.Data.Id });
     }
 
+    [Authorize(Roles = RoleNames.Admin)]
+    [HttpGet("/incidents/{id:int}/edit")]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        var result = await _incidentService.GetByIdAsync(id, userId, isAdminOrModerator: true);
+
+        if (!result.Success || result.Data is null)
+        {
+            return NotFound();
+        }
+
+        var incident = result.Data;
+
+        var viewModel = new IncidentEditViewModel
+        {
+            Id = incident.Id,
+            MatchId = incident.MatchId,
+            MatchTitle = incident.MatchTitle,
+            Minute = incident.Minute,
+            ExtraMinute = incident.ExtraMinute,
+            IncidentType = Enum.Parse<IncidentType>(incident.IncidentType),
+            Title = incident.Title,
+            Description = incident.Description,
+            RefereeDecision = Enum.Parse<RefereeDecision>(incident.RefereeDecision),
+            VarDecision = Enum.Parse<VarDecision>(incident.VarDecision)
+        };
+
+        return View(viewModel);
+    }
+
+    [Authorize(Roles = RoleNames.Admin)]
+    [HttpPost("/incidents/{id:int}/edit")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("write")]
+    public async Task<IActionResult> Edit(int id, [FromForm] IncidentEditViewModel model)
+    {
+        if (id != model.Id)
+        {
+            return BadRequest();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _incidentService.UpdateAsync(
+            id,
+            new IncidentUpdateDto
+            {
+                Minute = model.Minute,
+                ExtraMinute = model.ExtraMinute,
+                IncidentType = model.IncidentType,
+                Title = model.Title,
+                Description = model.Description,
+                RefereeDecision = model.RefereeDecision,
+                VarDecision = model.VarDecision
+            },
+            userId);
+
+        if (!result.Success || result.Data is null)
+        {
+            AddErrorsToModelState(result.Errors, result.Message);
+            return View(model);
+        }
+
+        TempData["SuccessMessage"] = "Pozisyon güncellendi.";
+
+        return RedirectToAction(nameof(Detail), new { id });
+    }
+
     [Authorize]
     [HttpPost("/incidents/{id:int}/media/upload")]
     [ValidateAntiForgeryToken]
@@ -438,6 +518,46 @@ public class IncidentsController : Controller
     }
 
     [Authorize]
+    [HttpPost("/comments/{commentId:int}/edit")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("write")]
+    public async Task<IActionResult> EditComment(
+        int commentId,
+        [FromForm] int incidentId,
+        [FromForm] string content,
+        [FromForm] string? expertName)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            TempData["ErrorMessage"] = "Yorum içeriği boş olamaz.";
+            return RedirectToAction(nameof(Detail), new { id = incidentId });
+        }
+
+        var isAdminOrModerator = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Moderator);
+
+        var result = await _commentService.UpdateAsync(
+            commentId,
+            new CommentUpdateDto
+            {
+                Content = content,
+                ExpertName = expertName
+            },
+            userId,
+            isAdminOrModerator);
+
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Detail), new { id = incidentId });
+    }
+
+    [Authorize]
     [HttpPost("/comments/{commentId:int}/delete")]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting("write")]
@@ -489,6 +609,7 @@ public class IncidentsController : Controller
             LikeCount = comment.LikeCount,
             ExpertName = comment.ExpertName,
             CreatedAt = comment.CreatedAt,
+            UpdatedAt = comment.UpdatedAt,
             Replies = comment.Replies.Select(MapComment).ToList()
         };
     }

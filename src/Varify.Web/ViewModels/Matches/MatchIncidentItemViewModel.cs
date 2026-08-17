@@ -6,7 +6,7 @@ public class MatchIncidentItemViewModel
 
     public int MatchId { get; set; }
 
-    public int Minute { get; set; }
+    public int? Minute { get; set; }
 
     public int? ExtraMinute { get; set; }
 

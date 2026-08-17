@@ -12,7 +12,7 @@ public class IncidentDetailPageViewModel
 
     public string SeasonName { get; set; } = null!;
 
-    public int Minute { get; set; }
+    public int? Minute { get; set; }
 
     public int? ExtraMinute { get; set; }
 

@@ -1939,6 +1939,21 @@ a {
     padding: 0 2px;
 }
 
+.zf-minute-slider:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.zf-minute-unknown-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 0.88rem;
+    color: var(--zf-text-muted);
+    cursor: pointer;
+}
+
 .zf-details {
     border: 1px solid rgba(var(--zf-border-rgb), 0.85);
     border-radius: 16px;
@@ -1973,6 +1988,20 @@ a {
     display: grid;
     gap: 16px;
 }
+
+.zf-comment-edit {
+    margin: 10px 0 0;
+}
+
+    .zf-comment-edit summary {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+    }
+
+    .zf-comment-edit .zf-details-body {
+        padding: 4px 12px 12px;
+        gap: 10px;
+    }
 
 .zf-filter-form {
     display: flex;

@@ -12,6 +12,7 @@ public class IncidentCreateDtoValidator : AbstractValidator<IncidentCreateDto>
 
         RuleFor(x => x.Minute)
             .InclusiveBetween(1, 130)
+            .When(x => x.Minute.HasValue)
             .WithMessage("Dakika bilgisi 1 ile 130 arasında olmalıdır.");
 
         RuleFor(x => x.ExtraMinute)
