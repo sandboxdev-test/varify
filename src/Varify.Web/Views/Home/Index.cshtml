@@ -170,10 +170,17 @@
                         {
                             <a class="zf-mini-item" href="/matches/@match.Id">
                                 <div class="zf-mini-title">
-                                    @match.HomeTeamName - @match.AwayTeamName
+                                    @if (match.HomeScore.HasValue && match.AwayScore.HasValue)
+                                    {
+                                        @:@match.HomeTeamName @match.HomeScore - @match.AwayScore @match.AwayTeamName
+                                    }
+                                    else
+                                    {
+                                        @:@match.HomeTeamName - @match.AwayTeamName
+                                    }
                                 </div>
                                 <div class="zf-mini-meta">
-                                    @match.LeagueName · @match.MatchDate.ToString("dd.MM.yyyy HH:mm") · @TurkishTextHelper.MatchStatus(match.Status)
+                                    @match.LeagueName · @match.MatchDate.ToString("dd.MM.yyyy HH:mm")
                                 </div>
                             </a>
                         }
