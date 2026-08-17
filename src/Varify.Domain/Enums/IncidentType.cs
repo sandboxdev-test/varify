@@ -9,5 +9,7 @@ public enum IncidentType
     VarIntervention = 5,
     Handball = 6,
     GoalDecision = 7,
+    YellowCard = 8,
+    Objection = 9,
     Other = 99
 }

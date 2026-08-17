@@ -11,6 +11,7 @@ public static class TurkishTextHelper
         {
             "Penalty" => "Penaltı",
             "RedCard" => "Kırmızı Kart",
+            "YellowCard" => "Sarı Kart",
             "Offside" => "Ofsayt",
             "Foul" => "Faul",
             "VarIntervention" => "VAR Müdahalesi",
@@ -18,6 +19,7 @@ public static class TurkishTextHelper
             "Goal" => "Gol",
             "GoalDecision" => "Gol Kararı",
             "CardDecision" => "Kart Kararı",
+            "Objection" => "İtiraz",
             "Other" => "Diğer",
             _ => value ?? "-"
         };
