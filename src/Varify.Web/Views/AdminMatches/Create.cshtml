@@ -116,6 +116,74 @@
                     </div>
                 </div>
 
+                <details class="zf-details">
+                    <summary>Diğer</summary>
+
+                    <div class="zf-details-body">
+                        <div class="zf-form-grid">
+                            <div class="zf-form-group">
+                                <label asp-for="AssistantReferee1Name">1. yardımcı hakem</label>
+                                <input asp-for="AssistantReferee1Name" class="zf-input" />
+                                <span asp-validation-for="AssistantReferee1Name" class="zf-field-error"></span>
+                            </div>
+
+                            <div class="zf-form-group">
+                                <label asp-for="AssistantReferee2Name">2. yardımcı hakem</label>
+                                <input asp-for="AssistantReferee2Name" class="zf-input" />
+                                <span asp-validation-for="AssistantReferee2Name" class="zf-field-error"></span>
+                            </div>
+                        </div>
+
+                        <div class="zf-form-grid">
+                            <div class="zf-form-group">
+                                <label asp-for="FourthOfficialName">Dördüncü hakem</label>
+                                <input asp-for="FourthOfficialName" class="zf-input" />
+                                <span asp-validation-for="FourthOfficialName" class="zf-field-error"></span>
+                            </div>
+
+                            <div class="zf-form-group">
+                                <label asp-for="AvarRefereeName">AVAR</label>
+                                <input asp-for="AvarRefereeName" class="zf-input" />
+                                <span asp-validation-for="AvarRefereeName" class="zf-field-error"></span>
+                            </div>
+                        </div>
+
+                        <div class="zf-form-group">
+                            <label asp-for="ObserverName">Gözlemci</label>
+                            <input asp-for="ObserverName" class="zf-input" />
+                            <span asp-validation-for="ObserverName" class="zf-field-error"></span>
+                        </div>
+
+                        <div class="zf-form-grid">
+                            <div class="zf-form-group">
+                                <label asp-for="Delegate1Name">1. temsilci</label>
+                                <input asp-for="Delegate1Name" class="zf-input" />
+                                <span asp-validation-for="Delegate1Name" class="zf-field-error"></span>
+                            </div>
+
+                            <div class="zf-form-group">
+                                <label asp-for="Delegate2Name">2. temsilci</label>
+                                <input asp-for="Delegate2Name" class="zf-input" />
+                                <span asp-validation-for="Delegate2Name" class="zf-field-error"></span>
+                            </div>
+                        </div>
+
+                        <div class="zf-form-grid">
+                            <div class="zf-form-group">
+                                <label asp-for="Delegate3Name">3. temsilci</label>
+                                <input asp-for="Delegate3Name" class="zf-input" />
+                                <span asp-validation-for="Delegate3Name" class="zf-field-error"></span>
+                            </div>
+
+                            <div class="zf-form-group">
+                                <label asp-for="Delegate4Name">4. temsilci</label>
+                                <input asp-for="Delegate4Name" class="zf-input" />
+                                <span asp-validation-for="Delegate4Name" class="zf-field-error"></span>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
                 <div class="zf-form-group">
                     <label asp-for="Visibility">Görünürlük</label>
                     <select asp-for="Visibility"

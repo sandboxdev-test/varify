@@ -191,6 +191,15 @@ public class AdminMatchesController : Controller
             StadiumName = model.StadiumName,
             RefereeName = model.RefereeName,
             VarRefereeName = model.VarRefereeName,
+            AssistantReferee1Name = model.AssistantReferee1Name,
+            AssistantReferee2Name = model.AssistantReferee2Name,
+            FourthOfficialName = model.FourthOfficialName,
+            AvarRefereeName = model.AvarRefereeName,
+            ObserverName = model.ObserverName,
+            Delegate1Name = model.Delegate1Name,
+            Delegate2Name = model.Delegate2Name,
+            Delegate3Name = model.Delegate3Name,
+            Delegate4Name = model.Delegate4Name,
             Visibility = model.Visibility
         });
 
@@ -231,6 +240,15 @@ public class AdminMatchesController : Controller
             StadiumName = match.StadiumName,
             RefereeName = match.RefereeName,
             VarRefereeName = match.VarRefereeName,
+            AssistantReferee1Name = match.AssistantReferee1Name,
+            AssistantReferee2Name = match.AssistantReferee2Name,
+            FourthOfficialName = match.FourthOfficialName,
+            AvarRefereeName = match.AvarRefereeName,
+            ObserverName = match.ObserverName,
+            Delegate1Name = match.Delegate1Name,
+            Delegate2Name = match.Delegate2Name,
+            Delegate3Name = match.Delegate3Name,
+            Delegate4Name = match.Delegate4Name,
             Visibility = Enum.Parse<MatchVisibility>(match.Visibility)
         };
 
@@ -277,6 +295,15 @@ public class AdminMatchesController : Controller
             StadiumName = model.StadiumName,
             RefereeName = model.RefereeName,
             VarRefereeName = model.VarRefereeName,
+            AssistantReferee1Name = model.AssistantReferee1Name,
+            AssistantReferee2Name = model.AssistantReferee2Name,
+            FourthOfficialName = model.FourthOfficialName,
+            AvarRefereeName = model.AvarRefereeName,
+            ObserverName = model.ObserverName,
+            Delegate1Name = model.Delegate1Name,
+            Delegate2Name = model.Delegate2Name,
+            Delegate3Name = model.Delegate3Name,
+            Delegate4Name = model.Delegate4Name,
             Visibility = model.Visibility
         }, actorUserId);
 

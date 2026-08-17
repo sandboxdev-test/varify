@@ -155,6 +155,15 @@ public class MatchService : IMatchService
                 StadiumName = x.StadiumName,
                 RefereeName = x.RefereeName,
                 VarRefereeName = x.VarRefereeName,
+                AssistantReferee1Name = x.AssistantReferee1Name,
+                AssistantReferee2Name = x.AssistantReferee2Name,
+                FourthOfficialName = x.FourthOfficialName,
+                AvarRefereeName = x.AvarRefereeName,
+                ObserverName = x.ObserverName,
+                Delegate1Name = x.Delegate1Name,
+                Delegate2Name = x.Delegate2Name,
+                Delegate3Name = x.Delegate3Name,
+                Delegate4Name = x.Delegate4Name,
                 Status = x.Status.ToString(),
                 Visibility = x.Visibility.ToString(),
                 IncidentCount = x.Incidents.Count
@@ -270,6 +279,15 @@ public class MatchService : IMatchService
             StadiumName = request.StadiumName,
             RefereeName = request.RefereeName,
             VarRefereeName = request.VarRefereeName,
+            AssistantReferee1Name = request.AssistantReferee1Name,
+            AssistantReferee2Name = request.AssistantReferee2Name,
+            FourthOfficialName = request.FourthOfficialName,
+            AvarRefereeName = request.AvarRefereeName,
+            ObserverName = request.ObserverName,
+            Delegate1Name = request.Delegate1Name,
+            Delegate2Name = request.Delegate2Name,
+            Delegate3Name = request.Delegate3Name,
+            Delegate4Name = request.Delegate4Name,
             Status = MatchStatus.Scheduled,
             Visibility = request.Visibility,
             CreatedAt = DateTime.UtcNow
@@ -339,6 +357,15 @@ public class MatchService : IMatchService
         match.StadiumName = request.StadiumName;
         match.RefereeName = request.RefereeName;
         match.VarRefereeName = request.VarRefereeName;
+        match.AssistantReferee1Name = request.AssistantReferee1Name;
+        match.AssistantReferee2Name = request.AssistantReferee2Name;
+        match.FourthOfficialName = request.FourthOfficialName;
+        match.AvarRefereeName = request.AvarRefereeName;
+        match.ObserverName = request.ObserverName;
+        match.Delegate1Name = request.Delegate1Name;
+        match.Delegate2Name = request.Delegate2Name;
+        match.Delegate3Name = request.Delegate3Name;
+        match.Delegate4Name = request.Delegate4Name;
         match.Visibility = request.Visibility;
         match.UpdatedAt = DateTime.UtcNow;
 

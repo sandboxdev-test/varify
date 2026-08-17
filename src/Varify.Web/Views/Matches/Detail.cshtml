@@ -58,6 +58,51 @@
             {
                 <span>VAR Hakemi: @Model.VarRefereeName</span>
             }
+
+            @if (!string.IsNullOrWhiteSpace(Model.AssistantReferee1Name))
+            {
+                <span>1. Yardımcı Hakem: @Model.AssistantReferee1Name</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.AssistantReferee2Name))
+            {
+                <span>2. Yardımcı Hakem: @Model.AssistantReferee2Name</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.FourthOfficialName))
+            {
+                <span>Dördüncü Hakem: @Model.FourthOfficialName</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.AvarRefereeName))
+            {
+                <span>AVAR: @Model.AvarRefereeName</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.ObserverName))
+            {
+                <span>Gözlemci: @Model.ObserverName</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Delegate1Name))
+            {
+                <span>1. Temsilci: @Model.Delegate1Name</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Delegate2Name))
+            {
+                <span>2. Temsilci: @Model.Delegate2Name</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Delegate3Name))
+            {
+                <span>3. Temsilci: @Model.Delegate3Name</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Delegate4Name))
+            {
+                <span>4. Temsilci: @Model.Delegate4Name</span>
+            }
         </div>
     </section>
 

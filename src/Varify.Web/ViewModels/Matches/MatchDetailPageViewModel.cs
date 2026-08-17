@@ -28,6 +28,24 @@ public class MatchDetailPageViewModel
 
     public string? VarRefereeName { get; set; }
 
+    public string? AssistantReferee1Name { get; set; }
+
+    public string? AssistantReferee2Name { get; set; }
+
+    public string? FourthOfficialName { get; set; }
+
+    public string? AvarRefereeName { get; set; }
+
+    public string? ObserverName { get; set; }
+
+    public string? Delegate1Name { get; set; }
+
+    public string? Delegate2Name { get; set; }
+
+    public string? Delegate3Name { get; set; }
+
+    public string? Delegate4Name { get; set; }
+
     public string Status { get; set; } = null!;
 
     public string Visibility { get; set; } = null!;

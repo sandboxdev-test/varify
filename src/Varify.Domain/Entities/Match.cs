@@ -29,6 +29,24 @@ public class Match : SoftDeleteEntity
 
     public string? VarRefereeName { get; set; }
 
+    public string? AssistantReferee1Name { get; set; }
+
+    public string? AssistantReferee2Name { get; set; }
+
+    public string? FourthOfficialName { get; set; }
+
+    public string? AvarRefereeName { get; set; }
+
+    public string? ObserverName { get; set; }
+
+    public string? Delegate1Name { get; set; }
+
+    public string? Delegate2Name { get; set; }
+
+    public string? Delegate3Name { get; set; }
+
+    public string? Delegate4Name { get; set; }
+
     public MatchStatus Status { get; set; } = MatchStatus.Scheduled;
 
     public int? Round { get; set; }

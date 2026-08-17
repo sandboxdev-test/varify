@@ -22,6 +22,33 @@ public class MatchConfiguration : IEntityTypeConfiguration<Match>
         builder.Property(x => x.VarRefereeName)
             .HasMaxLength(100);
 
+        builder.Property(x => x.AssistantReferee1Name)
+            .HasMaxLength(100);
+
+        builder.Property(x => x.AssistantReferee2Name)
+            .HasMaxLength(100);
+
+        builder.Property(x => x.FourthOfficialName)
+            .HasMaxLength(100);
+
+        builder.Property(x => x.AvarRefereeName)
+            .HasMaxLength(100);
+
+        builder.Property(x => x.ObserverName)
+            .HasMaxLength(100);
+
+        builder.Property(x => x.Delegate1Name)
+            .HasMaxLength(100);
+
+        builder.Property(x => x.Delegate2Name)
+            .HasMaxLength(100);
+
+        builder.Property(x => x.Delegate3Name)
+            .HasMaxLength(100);
+
+        builder.Property(x => x.Delegate4Name)
+            .HasMaxLength(100);
+
         builder.Property(x => x.Status)
             .HasConversion<string>()
             .HasMaxLength(30);

@@ -35,6 +35,33 @@ public class AdminMatchCreateViewModel
     [MaxLength(100, ErrorMessage = "VAR hakemi adı en fazla 100 karakter olabilir.")]
     public string? VarRefereeName { get; set; }
 
+    [MaxLength(100, ErrorMessage = "1. yardımcı hakem adı en fazla 100 karakter olabilir.")]
+    public string? AssistantReferee1Name { get; set; }
+
+    [MaxLength(100, ErrorMessage = "2. yardımcı hakem adı en fazla 100 karakter olabilir.")]
+    public string? AssistantReferee2Name { get; set; }
+
+    [MaxLength(100, ErrorMessage = "Dördüncü hakem adı en fazla 100 karakter olabilir.")]
+    public string? FourthOfficialName { get; set; }
+
+    [MaxLength(100, ErrorMessage = "AVAR hakemi adı en fazla 100 karakter olabilir.")]
+    public string? AvarRefereeName { get; set; }
+
+    [MaxLength(100, ErrorMessage = "Gözlemci adı en fazla 100 karakter olabilir.")]
+    public string? ObserverName { get; set; }
+
+    [MaxLength(100, ErrorMessage = "1. temsilci adı en fazla 100 karakter olabilir.")]
+    public string? Delegate1Name { get; set; }
+
+    [MaxLength(100, ErrorMessage = "2. temsilci adı en fazla 100 karakter olabilir.")]
+    public string? Delegate2Name { get; set; }
+
+    [MaxLength(100, ErrorMessage = "3. temsilci adı en fazla 100 karakter olabilir.")]
+    public string? Delegate3Name { get; set; }
+
+    [MaxLength(100, ErrorMessage = "4. temsilci adı en fazla 100 karakter olabilir.")]
+    public string? Delegate4Name { get; set; }
+
     public MatchVisibility Visibility { get; set; } = MatchVisibility.ZinkOnly;
 
     public List<SelectListItem> SeasonOptions { get; set; } = [];
