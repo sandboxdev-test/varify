@@ -28,14 +28,29 @@ public class AdminMatchesController : Controller
     }
 
     [HttpGet("/admin/matches")]
-    public async Task<IActionResult> Index([FromQuery] bool includeDeleted = false)
+    public async Task<IActionResult> Index([FromQuery] bool includeDeleted = false, [FromQuery] int? teamId = null)
     {
-        var result = await _matchService.GetAllForAdminAsync(includeDeleted);
+        var result = await _matchService.GetAllForAdminAsync(includeDeleted, teamId);
 
         var viewModel = new AdminMatchListViewModel
         {
-            IncludeDeleted = includeDeleted
+            IncludeDeleted = includeDeleted,
+            TeamId = teamId
         };
+
+        var teamsResult = await _teamService.GetAllAsync();
+
+        viewModel.TeamOptions = teamsResult.Success && teamsResult.Data is not null
+            ? teamsResult.Data
+                .OrderBy(x => x.Name)
+                .Select(x => new SelectListItem
+                {
+                    Value = x.Id.ToString(),
+                    Text = x.Name,
+                    Selected = x.Id == teamId
+                })
+                .ToList()
+            : [];
 
         if (!result.Success || result.Data is null)
         {

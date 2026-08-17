@@ -169,13 +169,18 @@ public class MatchService : IMatchService
         return Result<MatchDetailDto>.Ok(match);
     }
 
-    public async Task<Result<List<AdminMatchListDto>>> GetAllForAdminAsync(bool includeDeleted)
+    public async Task<Result<List<AdminMatchListDto>>> GetAllForAdminAsync(bool includeDeleted, int? teamId = null)
     {
         var query = _context.Matches.AsNoTracking().AsQueryable();
 
         if (!includeDeleted)
         {
             query = query.NotDeleted();
+        }
+
+        if (teamId.HasValue)
+        {
+            query = query.Where(x => x.HomeTeamId == teamId.Value || x.AwayTeamId == teamId.Value);
         }
 
         var matches = await query

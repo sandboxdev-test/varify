@@ -27,6 +27,17 @@
 
     <form method="get" action="/admin/matches" class="zf-filter-form">
         <div class="zf-filter-group">
+            <label for="teamId">Takıma göre filtrele</label>
+            <select id="teamId"
+                    name="teamId"
+                    class="zf-input zf-select-inline"
+                    asp-items="Model.TeamOptions"
+                    onchange="this.form.submit()">
+                <option value="">Tüm takımlar</option>
+            </select>
+        </div>
+
+        <div class="zf-filter-group">
             <label for="includeDeleted">
                 <input type="checkbox"
                        id="includeDeleted"
