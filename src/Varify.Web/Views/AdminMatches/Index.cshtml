@@ -28,7 +28,7 @@
     <form method="get" action="/admin/matches" class="zf-filter-form">
         <div class="zf-filter-group">
             <label for="teamId">Takıma göre filtrele</label>
-            <select id="teamId" name="teamId" class="zf-input zf-select-inline" onchange="this.form.submit()">
+            <select id="teamId" name="teamId" class="zf-input zf-select-inline">
                 <option value="">Tüm takımlar</option>
                 @foreach (var team in Model.TeamOptions)
                 {
@@ -50,10 +50,17 @@
                        id="includeDeleted"
                        name="includeDeleted"
                        value="true"
-                       checked="@Model.IncludeDeleted"
-                       onchange="this.form.submit()" />
+                       checked="@Model.IncludeDeleted" />
                 Silinmiş maçları da göster
             </label>
+        </div>
+
+        <div class="zf-filter-group zf-justify-end">
+            <button type="submit" class="zf-btn zf-btn-primary zf-btn-sm">Filtrele</button>
+            @if (Model.TeamId.HasValue || Model.IncludeDeleted)
+            {
+                <a href="/admin/matches" class="zf-btn zf-btn-ghost zf-btn-sm">Temizle</a>
+            }
         </div>
     </form>
 
