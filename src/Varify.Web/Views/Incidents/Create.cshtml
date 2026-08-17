@@ -30,26 +30,44 @@
                 <input asp-for="MatchId" type="hidden" />
                 <input asp-for="MatchTitle" type="hidden" />
 
-                <div class="zf-form-grid">
-                    <div class="zf-form-group">
-                        <label asp-for="Minute">Dakika</label>
+                <div class="zf-form-group">
+                    <label asp-for="Minute">Dakika</label>
+
+                    <div class="zf-minute-picker">
                         <input asp-for="Minute"
-                               type="number"
-                               class="zf-input"
+                               type="range"
+                               class="zf-minute-slider"
                                min="1"
                                max="130" />
-                        <span asp-validation-for="Minute" class="zf-field-error"></span>
+                        <output id="zf-minute-value" class="zf-minute-value">@Model.Minute'</output>
                     </div>
 
-                    <div class="zf-form-group">
-                        <label asp-for="ExtraMinute">Uzatma dakikası</label>
-                        <input asp-for="ExtraMinute"
-                               type="number"
-                               class="zf-input"
-                               min="1"
-                               max="30" />
-                        <span asp-validation-for="ExtraMinute" class="zf-field-error"></span>
+                    <div class="zf-minute-ticks">
+                        <span>15</span>
+                        <span>30</span>
+                        <span>45</span>
+                        <span>60</span>
+                        <span>75</span>
+                        <span>90</span>
+                        <span>105</span>
+                        <span>120</span>
                     </div>
+
+                    <span asp-validation-for="Minute" class="zf-field-error"></span>
+                </div>
+
+                <div id="zf-extra-minute-group" class="zf-form-group" hidden="@(Model.Minute != 45 && Model.Minute < 90)">
+                    <label asp-for="ExtraMinute">Uzatma dakikası</label>
+                    <input asp-for="ExtraMinute"
+                           type="number"
+                           class="zf-input"
+                           min="1"
+                           max="30"
+                           placeholder="Örn. 3" />
+                    <p class="zf-upload-hint">
+                        45. veya 90. dakika (ve sonrası) seçildiğinde, hakemin gösterdiği uzatma süresindeki dakikayı buraya gir.
+                    </p>
+                    <span asp-validation-for="ExtraMinute" class="zf-field-error"></span>
                 </div>
 
                 <div class="zf-form-group">

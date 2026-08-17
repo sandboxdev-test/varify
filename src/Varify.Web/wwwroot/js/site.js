@@ -198,6 +198,37 @@
 })();
 
 (function () {
+    var minuteInput = document.getElementById('Minute');
+    var minuteOutput = document.getElementById('zf-minute-value');
+    var extraMinuteGroup = document.getElementById('zf-extra-minute-group');
+
+    if (!minuteInput || !minuteOutput || minuteInput.type !== 'range') {
+        return;
+    }
+
+    var extraMinuteInput = document.getElementById('ExtraMinute');
+
+    function updateMinuteDisplay() {
+        var minute = parseInt(minuteInput.value, 10) || 0;
+        minuteOutput.textContent = minute + "'";
+
+        if (!extraMinuteGroup) {
+            return;
+        }
+
+        var needsExtraMinute = minute === 45 || minute >= 90;
+        extraMinuteGroup.hidden = !needsExtraMinute;
+
+        if (!needsExtraMinute && extraMinuteInput) {
+            extraMinuteInput.value = '';
+        }
+    }
+
+    minuteInput.addEventListener('input', updateMinuteDisplay);
+    updateMinuteDisplay();
+})();
+
+(function () {
     var form = document.getElementById('zf-scout-form');
 
     if (!form) {

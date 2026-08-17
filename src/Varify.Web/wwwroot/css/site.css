@@ -1879,6 +1879,66 @@ a {
     justify-content: center;
 }
 
+.zf-minute-picker {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.zf-minute-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(var(--zf-border-rgb), 0.65);
+    outline: none;
+    cursor: pointer;
+}
+
+    .zf-minute-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: var(--zf-primary);
+        border: 3px solid rgba(var(--zf-bg-rgb), 1);
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
+        cursor: pointer;
+    }
+
+    .zf-minute-slider::-moz-range-thumb {
+        width: 22px;
+        height: 22px;
+        border: 3px solid rgba(var(--zf-bg-rgb), 1);
+        border-radius: 999px;
+        background: var(--zf-primary);
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
+        cursor: pointer;
+    }
+
+.zf-minute-value {
+    min-width: 60px;
+    text-align: center;
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: var(--zf-primary);
+    background: rgba(59, 130, 246, 0.10);
+    border: 1px solid rgba(59, 130, 246, 0.24);
+    border-radius: 12px;
+    padding: 8px 10px;
+}
+
+.zf-minute-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--zf-text-muted);
+    margin-top: 6px;
+    padding: 0 2px;
+}
+
 .zf-details {
     border: 1px solid rgba(var(--zf-border-rgb), 0.85);
     border-radius: 16px;
