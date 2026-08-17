@@ -23,9 +23,8 @@ public class IncidentCreateViewModel
     [MaxLength(200, ErrorMessage = "Başlık en fazla 200 karakter olabilir.")]
     public string Title { get; set; } = null!;
 
-    [Required(ErrorMessage = "Açıklama zorunludur.")]
     [MaxLength(2000, ErrorMessage = "Açıklama en fazla 2000 karakter olabilir.")]
-    public string Description { get; set; } = null!;
+    public string? Description { get; set; }
 
     [Required(ErrorMessage = "Hakem kararı zorunludur.")]
     public RefereeDecision RefereeDecision { get; set; }

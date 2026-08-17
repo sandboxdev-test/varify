@@ -20,7 +20,7 @@ public class IncidentDetailPageViewModel
 
     public string Title { get; set; } = null!;
 
-    public string Description { get; set; } = null!;
+    public string? Description { get; set; }
 
     public string RefereeDecision { get; set; } = null!;
 

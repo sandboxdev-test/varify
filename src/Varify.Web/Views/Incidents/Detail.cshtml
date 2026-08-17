@@ -45,9 +45,12 @@
             </form>
         }
 
-        <p class="zf-incident-detail-description">
-            @Model.Description
-        </p>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="zf-incident-detail-description">
+                @Model.Description
+            </p>
+        }
 
         <div class="zf-decision-grid">
             <div class="zf-decision-card">

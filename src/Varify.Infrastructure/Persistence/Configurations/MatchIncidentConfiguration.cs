@@ -24,7 +24,6 @@ public class MatchIncidentConfiguration : IEntityTypeConfiguration<MatchIncident
             .HasMaxLength(200);
 
         builder.Property(x => x.Description)
-            .IsRequired()
             .HasMaxLength(2000);
 
         builder.Property(x => x.IncidentType)

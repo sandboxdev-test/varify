@@ -24,7 +24,6 @@ public class IncidentCreateDtoValidator : AbstractValidator<IncidentCreateDto>
             .MaximumLength(200).WithMessage("Pozisyon başlığı en fazla 200 karakter olabilir.");
 
         RuleFor(x => x.Description)
-            .NotEmpty().WithMessage("Pozisyon açıklaması zorunludur.")
             .MaximumLength(2000).WithMessage("Pozisyon açıklaması en fazla 2000 karakter olabilir.");
     }
 }

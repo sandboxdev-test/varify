@@ -194,12 +194,7 @@ public class MatchIncidentService : IMatchIncidentService
             return Result<IncidentDetailDto>.Fail("Pozisyon başlığı en fazla 200 karakter olabilir.");
         }
 
-        if (string.IsNullOrWhiteSpace(request.Description))
-        {
-            return Result<IncidentDetailDto>.Fail("Pozisyon açıklaması zorunludur.");
-        }
-
-        if (request.Description.Length > 2000)
+        if (request.Description is not null && request.Description.Length > 2000)
         {
             return Result<IncidentDetailDto>.Fail("Pozisyon açıklaması en fazla 2000 karakter olabilir.");
         }
@@ -220,7 +215,7 @@ public class MatchIncidentService : IMatchIncidentService
             ExtraMinute = request.ExtraMinute,
             IncidentType = request.IncidentType,
             Title = request.Title.Trim(),
-            Description = request.Description.Trim(),
+            Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(),
             RefereeDecision = request.RefereeDecision,
             VarDecision = request.VarDecision,
             Status = isAdminOrModerator ? IncidentStatus.Approved : IncidentStatus.PendingApproval,

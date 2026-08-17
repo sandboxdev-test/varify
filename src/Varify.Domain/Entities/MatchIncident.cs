@@ -19,7 +19,7 @@ public class MatchIncident : SoftDeleteEntity
 
     public string Title { get; set; } = null!;
 
-    public string Description { get; set; } = null!;
+    public string? Description { get; set; }
 
     public RefereeDecision RefereeDecision { get; set; }
 

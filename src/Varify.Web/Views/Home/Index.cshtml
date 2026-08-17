@@ -138,9 +138,12 @@
                                 <a href="/incidents/@incident.Id">@incident.Title</a>
                             </h3>
 
-                            <p class="zf-incident-desc">
-                                @incident.Description
-                            </p>
+                            @if (!string.IsNullOrWhiteSpace(incident.Description))
+                            {
+                                <p class="zf-incident-desc">
+                                    @incident.Description
+                                </p>
+                            }
 
                             <div class="zf-card-footer">
                                 <span>@incident.MatchTitle</span>
