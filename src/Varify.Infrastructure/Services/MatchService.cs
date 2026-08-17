@@ -181,6 +181,7 @@ public class MatchService : IMatchService
     public async Task<Result<PagedResult<AdminMatchListDto>>> GetAllForAdminAsync(
         bool includeDeleted,
         int? teamId,
+        string? search,
         int page,
         int pageSize)
     {
@@ -197,6 +198,17 @@ public class MatchService : IMatchService
         if (teamId.HasValue)
         {
             query = query.Where(x => x.HomeTeamId == teamId.Value || x.AwayTeamId == teamId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+
+            query = query.Where(x =>
+                x.HomeTeam.Name.ToLower().Contains(term) ||
+                x.AwayTeam.Name.ToLower().Contains(term) ||
+                (x.HomeTeam.Name + " - " + x.AwayTeam.Name).ToLower().Contains(term) ||
+                (x.AwayTeam.Name + " - " + x.HomeTeam.Name).ToLower().Contains(term));
         }
 
         var totalCount = await query.CountAsync();

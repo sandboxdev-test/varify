@@ -27,6 +27,16 @@
 
     <form method="get" action="/admin/matches" class="zf-filter-form">
         <div class="zf-filter-group">
+            <label for="search">Maç ara</label>
+            <input type="text"
+                   id="search"
+                   name="search"
+                   class="zf-input"
+                   placeholder="Örn. Konyaspor - Rizespor"
+                   value="@Model.Search" />
+        </div>
+
+        <div class="zf-filter-group">
             <label for="teamId">Takıma göre filtrele</label>
             <select id="teamId" name="teamId" class="zf-input zf-select-inline">
                 <option value="">Tüm takımlar</option>
@@ -57,7 +67,7 @@
 
         <div class="zf-filter-group zf-justify-end">
             <button type="submit" class="zf-btn zf-btn-primary zf-btn-sm">Filtrele</button>
-            @if (Model.TeamId.HasValue || Model.IncludeDeleted)
+            @if (Model.TeamId.HasValue || Model.IncludeDeleted || !string.IsNullOrWhiteSpace(Model.Search))
             {
                 <a href="/admin/matches" class="zf-btn zf-btn-ghost zf-btn-sm">Temizle</a>
             }

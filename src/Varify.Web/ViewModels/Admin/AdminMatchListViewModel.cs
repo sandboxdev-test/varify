@@ -11,6 +11,8 @@ public class AdminMatchListViewModel
 
     public int? TeamId { get; set; }
 
+    public string? Search { get; set; }
+
     public List<SelectListItem> TeamOptions { get; set; } = [];
 
     public PaginationViewModel Pagination { get; set; } = new();

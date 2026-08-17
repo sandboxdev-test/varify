@@ -32,16 +32,18 @@ public class AdminMatchesController : Controller
     public async Task<IActionResult> Index(
         [FromQuery] bool includeDeleted = false,
         [FromQuery] int? teamId = null,
+        [FromQuery] string? search = null,
         [FromQuery] int page = 1)
     {
         const int pageSize = 20;
 
-        var result = await _matchService.GetAllForAdminAsync(includeDeleted, teamId, page, pageSize);
+        var result = await _matchService.GetAllForAdminAsync(includeDeleted, teamId, search, page, pageSize);
 
         var viewModel = new AdminMatchListViewModel
         {
             IncludeDeleted = includeDeleted,
-            TeamId = teamId
+            TeamId = teamId,
+            Search = search
         };
 
         var teamsResult = await _teamService.GetAllAsync();
@@ -85,7 +87,8 @@ public class AdminMatchesController : Controller
         var routeValues = new Dictionary<string, string?>
         {
             ["includeDeleted"] = includeDeleted ? "true" : null,
-            ["teamId"] = teamId?.ToString()
+            ["teamId"] = teamId?.ToString(),
+            ["search"] = search
         };
 
         viewModel.Pagination = new PaginationViewModel

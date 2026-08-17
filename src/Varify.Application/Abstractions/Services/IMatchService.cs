@@ -19,6 +19,7 @@ public interface IMatchService
     Task<Result<PagedResult<AdminMatchListDto>>> GetAllForAdminAsync(
         bool includeDeleted,
         int? teamId,
+        string? search,
         int page,
         int pageSize);
 
