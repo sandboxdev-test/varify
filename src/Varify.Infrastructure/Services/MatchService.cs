@@ -54,12 +54,15 @@ public class MatchService : IMatchService
 
         var totalCount = await query.CountAsync();
 
+        var now = DateTime.UtcNow;
+
         var items = await query
             .Include(x => x.Season)
                 .ThenInclude(x => x.League)
             .Include(x => x.HomeTeam)
             .Include(x => x.AwayTeam)
-            .OrderByDescending(x => x.MatchDate)
+            .OrderByDescending(x => x.MatchDate <= now)
+            .ThenByDescending(x => x.MatchDate)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(x => new MatchListDto
@@ -93,6 +96,8 @@ public class MatchService : IMatchService
 
     public async Task<Result<List<MatchListDto>>> GetAllAsync(bool canViewRestricted)
     {
+        var now = DateTime.UtcNow;
+
         var matches = await _context.Matches
             .AsNoTracking()
             .NotDeleted()
@@ -101,7 +106,8 @@ public class MatchService : IMatchService
                 .ThenInclude(x => x.League)
             .Include(x => x.HomeTeam)
             .Include(x => x.AwayTeam)
-            .OrderByDescending(x => x.MatchDate)
+            .OrderByDescending(x => x.MatchDate <= now)
+            .ThenByDescending(x => x.MatchDate)
             .Select(x => new MatchListDto
             {
                 Id = x.Id,
