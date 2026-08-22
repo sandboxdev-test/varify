@@ -10,7 +10,11 @@ public class AdminMatchListDto
 
     public string HomeTeamName { get; set; } = null!;
 
+    public string? HomeTeamLogoUrl { get; set; }
+
     public string AwayTeamName { get; set; } = null!;
+
+    public string? AwayTeamLogoUrl { get; set; }
 
     public DateTime MatchDate { get; set; }
 

@@ -76,7 +76,9 @@ public class AdminMatchesController : Controller
                 LeagueName = x.LeagueName,
                 SeasonName = x.SeasonName,
                 HomeTeamName = x.HomeTeamName,
+                HomeTeamLogoUrl = x.HomeTeamLogoUrl,
                 AwayTeamName = x.AwayTeamName,
+                AwayTeamLogoUrl = x.AwayTeamLogoUrl,
                 MatchDate = x.MatchDate,
                 HomeScore = x.HomeScore,
                 AwayScore = x.AwayScore,
@@ -384,6 +386,7 @@ public class AdminMatchesController : Controller
         }
 
         await FillOfficialOptionsAsync(model.RefereeOptions, model.ObserverOptions);
+        await FillStadiumOptionsAsync(model.StadiumOptions);
     }
 
     private async Task FillSelectListsAsync(AdminMatchEditViewModel model)
@@ -416,6 +419,18 @@ public class AdminMatchesController : Controller
             : [];
 
         await FillOfficialOptionsAsync(model.RefereeOptions, model.ObserverOptions);
+        await FillStadiumOptionsAsync(model.StadiumOptions);
+    }
+
+    private async Task FillStadiumOptionsAsync(List<string> stadiumOptions)
+    {
+        var stadiumsResult = await _matchService.GetDistinctStadiumNamesAsync();
+
+        stadiumOptions.Clear();
+        stadiumOptions.AddRange(
+            stadiumsResult.Success && stadiumsResult.Data is not null
+                ? stadiumsResult.Data
+                : []);
     }
 
     private async Task FillOfficialOptionsAsync(List<string> refereeOptions, List<string> observerOptions)

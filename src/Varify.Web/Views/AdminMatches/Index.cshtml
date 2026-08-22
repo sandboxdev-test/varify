@@ -106,8 +106,20 @@
                         }
                     </div>
 
-                    <h3 class="zf-incident-title">
+                    <h3 class="zf-incident-title zf-admin-match-title">
+                        @if (!string.IsNullOrWhiteSpace(match.HomeTeamLogoUrl))
+                        {
+                            <span class="zf-team-badge">
+                                <img src="@TeamLogoUrlHelper.ToProxyUrl(match.HomeTeamLogoUrl)" alt="@match.HomeTeamName" />
+                            </span>
+                        }
                         @match.HomeTeamName - @match.AwayTeamName
+                        @if (!string.IsNullOrWhiteSpace(match.AwayTeamLogoUrl))
+                        {
+                            <span class="zf-team-badge">
+                                <img src="@TeamLogoUrlHelper.ToProxyUrl(match.AwayTeamLogoUrl)" alt="@match.AwayTeamName" />
+                            </span>
+                        }
                     </h3>
 
                     <p class="zf-incident-desc">

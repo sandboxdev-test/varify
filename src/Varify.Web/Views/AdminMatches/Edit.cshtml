@@ -91,8 +91,17 @@
                 <div class="zf-form-group">
                     <label asp-for="StadiumName">Stadyum</label>
                     <input asp-for="StadiumName"
-                           class="zf-input" />
+                           class="zf-input"
+                           list="zf-stadiums"
+                           autocomplete="off" />
                     <span asp-validation-for="StadiumName" class="zf-field-error"></span>
+
+                    <datalist id="zf-stadiums">
+                        @foreach (var name in Model.StadiumOptions)
+                        {
+                            <option value="@name"></option>
+                        }
+                    </datalist>
                 </div>
 
                 <div class="zf-form-grid">

@@ -242,7 +242,9 @@ public class MatchService : IMatchService
                 LeagueName = x.Season.League.Name,
                 SeasonName = x.Season.Name,
                 HomeTeamName = x.HomeTeam.Name,
+                HomeTeamLogoUrl = x.HomeTeam.LogoUrl,
                 AwayTeamName = x.AwayTeam.Name,
+                AwayTeamLogoUrl = x.AwayTeam.LogoUrl,
                 MatchDate = x.MatchDate,
                 HomeScore = x.HomeScore,
                 AwayScore = x.AwayScore,
@@ -568,5 +570,18 @@ public class MatchService : IMatchService
             $"OldVisibility={oldVisibility}; NewVisibility={visibility}");
 
         return Result<bool>.Ok(true, "Maç görünürlüğü güncellendi.");
+    }
+
+    public async Task<Result<List<string>>> GetDistinctStadiumNamesAsync()
+    {
+        var stadiumNames = await _context.Matches
+            .AsNoTracking()
+            .Where(x => x.StadiumName != null && x.StadiumName != "")
+            .Select(x => x.StadiumName!)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToListAsync();
+
+        return Result<List<string>>.Ok(stadiumNames);
     }
 }

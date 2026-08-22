@@ -27,6 +27,7 @@
                     <a class="zf-nav-link" asp-controller="Home" asp-action="Index">Akış</a>
                     <a class="zf-nav-link" href="/matches">Maçlar</a>
                     <a class="zf-nav-link" href="/teams">Takımlar</a>
+                    <a class="zf-nav-link" href="/leagues">Ligler</a>
 
                     @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
                     {
@@ -120,6 +121,7 @@
             <a asp-controller="Home" asp-action="Index">Akış</a>
             <a href="/matches">Maçlar</a>
             <a href="/teams">Takımlar</a>
+            <a href="/leagues">Ligler</a>
 
             @if (User.Identity?.IsAuthenticated == true)
             {

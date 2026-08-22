@@ -466,6 +466,13 @@ a {
     letter-spacing: -0.03em;
 }
 
+.zf-admin-match-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
 .zf-incident-desc {
     color: var(--zf-text-muted);
     margin: 0;

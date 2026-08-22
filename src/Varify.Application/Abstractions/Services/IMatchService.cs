@@ -30,4 +30,6 @@ public interface IMatchService
     Task<Result<bool>> PermanentlyDeleteAsync(int id, string deletedByUserId);
 
     Task<Result<bool>> SetVisibilityAsync(int id, MatchVisibility visibility, string actorUserId);
+
+    Task<Result<List<string>>> GetDistinctStadiumNamesAsync();
 }

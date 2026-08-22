@@ -73,4 +73,6 @@ public class AdminMatchEditViewModel
     public List<string> RefereeOptions { get; set; } = [];
 
     public List<string> ObserverOptions { get; set; } = [];
+
+    public List<string> StadiumOptions { get; set; } = [];
 }
