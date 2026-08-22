@@ -211,6 +211,10 @@ a {
     gap: 8px;
 }
 
+.zf-btn[hidden] {
+    display: none;
+}
+
 .zf-btn-primary {
     background: var(--zf-primary);
     color: #FFFFFF;
