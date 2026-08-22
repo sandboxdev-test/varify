@@ -55,6 +55,12 @@ services:
         sync: false # Must match SCOUT_API_KEY set on the varify-scout-api service
       - key: Scout__DesktopAppUrl
         sync: false # Public R2 URL of the uploaded VarifyScout.exe (see services/scout-api/README.md); /scout/download redirects here
+      - key: Vapid__PublicKey
+        sync: false # Web push VAPID public key. Generate a pair with WebPush.VapidHelper.GenerateVapidKeys() (free, no service needed)
+      - key: Vapid__PrivateKey
+        sync: false # Web push VAPID private key, paired with the public key above. Keep secret.
+      - key: Vapid__Subject
+        sync: false # Contact for push services to reach you if there's an issue, e.g. mailto:you@example.com
       # - key: SeedAdmin__Email
       #   value: admin@varify.com
       # - key: SeedAdmin__Password

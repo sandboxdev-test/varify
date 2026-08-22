@@ -15,6 +15,7 @@ using Varify.Infrastructure.FileStorage;
 using Varify.Infrastructure.Integrations.Scout;
 using Varify.Infrastructure.Integrations.SportApi7;
 using Varify.Infrastructure.Persistence;
+using Varify.Infrastructure.Push;
 using Varify.Infrastructure.Services;
 
 namespace Varify.Infrastructure;
@@ -174,6 +175,17 @@ public static class DependencyInjection
         services.AddScoped<IAdminDashboardService, AdminDashboardService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<IUserAdminService, UserAdminService>();
+
+        var vapidOptions = configuration.GetSection("Vapid").Get<VapidOptions>() ?? new VapidOptions();
+
+        services.Configure<VapidOptions>(options =>
+        {
+            options.PublicKey = vapidOptions.PublicKey;
+            options.PrivateKey = vapidOptions.PrivateKey;
+            options.Subject = vapidOptions.Subject;
+        });
+
+        services.AddScoped<IPushNotificationService, PushNotificationService>();
 
         var sportApi7Options = configuration.GetSection("SportApi7").Get<SportApi7Options>() ?? new SportApi7Options();
 

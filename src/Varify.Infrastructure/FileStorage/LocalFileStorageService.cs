@@ -30,7 +30,8 @@ public class LocalFileStorageService : IFileStorageService
             _options.AllowedImageExtensions,
             _options.AllowedImageContentTypes,
             "Dosya boyutu en fazla 5 MB olabilir.",
-            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
+            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.",
+            isImage: true);
     }
 
     public Task<Result<FileUploadResultDto>> UploadIncidentVideoAsync(
@@ -48,7 +49,8 @@ public class LocalFileStorageService : IFileStorageService
             _options.AllowedVideoExtensions,
             _options.AllowedVideoContentTypes,
             "Video boyutu en fazla 100 MB olabilir.",
-            "Sadece mp4, mov ve webm dosyaları yüklenebilir.");
+            "Sadece mp4, mov ve webm dosyaları yüklenebilir.",
+            isImage: false);
     }
 
     public Task<Result<FileUploadResultDto>> UploadTeamLogoAsync(
@@ -66,7 +68,8 @@ public class LocalFileStorageService : IFileStorageService
             _options.AllowedImageExtensions,
             _options.AllowedImageContentTypes,
             "Dosya boyutu en fazla 5 MB olabilir.",
-            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
+            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.",
+            isImage: true);
     }
 
     public Task<Result<FileUploadResultDto>> UploadLeagueLogoAsync(
@@ -84,7 +87,8 @@ public class LocalFileStorageService : IFileStorageService
             _options.AllowedImageExtensions,
             _options.AllowedImageContentTypes,
             "Dosya boyutu en fazla 5 MB olabilir.",
-            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
+            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.",
+            isImage: true);
     }
 
     private async Task<Result<FileUploadResultDto>> SaveFileAsync(
@@ -94,7 +98,8 @@ public class LocalFileStorageService : IFileStorageService
         string[] allowedExtensions,
         string[] allowedContentTypes,
         string sizeErrorMessage,
-        string extensionErrorMessage)
+        string extensionErrorMessage,
+        bool isImage)
     {
         if (file is null || file.Length == 0)
         {
@@ -130,9 +135,45 @@ public class LocalFileStorageService : IFileStorageService
             absoluteFolderPath,
             safeFileName);
 
-        await using var stream = new FileStream(absoluteFilePath, FileMode.Create);
+        long fileSize;
 
-        await file.CopyToAsync(stream);
+        if (isImage)
+        {
+            MemoryStream? processedStream = null;
+
+            try
+            {
+                await using var sourceStream = file.OpenReadStream();
+                processedStream = await ImageProcessingHelper.ResizeAndCompressAsync(sourceStream, extension);
+            }
+            catch (Exception)
+            {
+                processedStream?.Dispose();
+                processedStream = null;
+            }
+
+            if (processedStream is not null)
+            {
+                await using (processedStream)
+                await using (var destination = new FileStream(absoluteFilePath, FileMode.Create))
+                {
+                    await processedStream.CopyToAsync(destination);
+                    fileSize = destination.Length;
+                }
+            }
+            else
+            {
+                await using var stream = new FileStream(absoluteFilePath, FileMode.Create);
+                await file.CopyToAsync(stream);
+                fileSize = stream.Length;
+            }
+        }
+        else
+        {
+            await using var stream = new FileStream(absoluteFilePath, FileMode.Create);
+            await file.CopyToAsync(stream);
+            fileSize = stream.Length;
+        }
 
         var fileUrl = "/" + Path.Combine(relativeFolderPath, safeFileName)
             .Replace("\\", "/");
@@ -144,7 +185,7 @@ public class LocalFileStorageService : IFileStorageService
             FilePath = absoluteFilePath,
             FileUrl = fileUrl,
             ContentType = file.ContentType,
-            FileSize = file.Length
+            FileSize = fileSize
         };
 
         return Result<FileUploadResultDto>.Ok(result, "Dosya yüklendi.");

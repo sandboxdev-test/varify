@@ -43,7 +43,8 @@ public class R2FileStorageService : IFileStorageService
             _fileOptions.AllowedImageExtensions,
             _fileOptions.AllowedImageContentTypes,
             "Dosya boyutu en fazla 5 MB olabilir.",
-            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
+            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.",
+            isImage: true);
     }
 
     public Task<Result<FileUploadResultDto>> UploadIncidentVideoAsync(IFormFile file, int incidentId)
@@ -57,7 +58,8 @@ public class R2FileStorageService : IFileStorageService
             _fileOptions.AllowedVideoExtensions,
             _fileOptions.AllowedVideoContentTypes,
             "Video boyutu en fazla 100 MB olabilir.",
-            "Sadece mp4, mov ve webm dosyaları yüklenebilir.");
+            "Sadece mp4, mov ve webm dosyaları yüklenebilir.",
+            isImage: false);
     }
 
     public Task<Result<FileUploadResultDto>> UploadTeamLogoAsync(IFormFile file, int teamId)
@@ -71,7 +73,8 @@ public class R2FileStorageService : IFileStorageService
             _fileOptions.AllowedImageExtensions,
             _fileOptions.AllowedImageContentTypes,
             "Dosya boyutu en fazla 5 MB olabilir.",
-            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
+            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.",
+            isImage: true);
     }
 
     public Task<Result<FileUploadResultDto>> UploadLeagueLogoAsync(IFormFile file, int leagueId)
@@ -85,7 +88,8 @@ public class R2FileStorageService : IFileStorageService
             _fileOptions.AllowedImageExtensions,
             _fileOptions.AllowedImageContentTypes,
             "Dosya boyutu en fazla 5 MB olabilir.",
-            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
+            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.",
+            isImage: true);
     }
 
     private async Task<Result<FileUploadResultDto>> SaveFileAsync(
@@ -95,7 +99,8 @@ public class R2FileStorageService : IFileStorageService
         string[] allowedExtensions,
         string[] allowedContentTypes,
         string sizeErrorMessage,
-        string extensionErrorMessage)
+        string extensionErrorMessage,
+        bool isImage)
     {
         if (file is null || file.Length == 0)
         {
@@ -122,7 +127,25 @@ public class R2FileStorageService : IFileStorageService
         var safeFileName = $"{Guid.NewGuid():N}{extension}";
         var key = $"{keyPrefix}/{safeFileName}";
 
-        await using var stream = file.OpenReadStream();
+        Stream uploadStream = file.OpenReadStream();
+        var ownsStream = false;
+
+        if (isImage)
+        {
+            try
+            {
+                var processedStream = await ImageProcessingHelper.ResizeAndCompressAsync(uploadStream, extension);
+                uploadStream.Dispose();
+                uploadStream = processedStream;
+                ownsStream = true;
+            }
+            catch (Exception)
+            {
+                uploadStream = file.OpenReadStream();
+            }
+        }
+
+        await using var stream = uploadStream;
 
         var putRequest = new PutObjectRequest
         {
@@ -146,7 +169,7 @@ public class R2FileStorageService : IFileStorageService
             FilePath = key,
             FileUrl = fileUrl,
             ContentType = file.ContentType,
-            FileSize = file.Length
+            FileSize = ownsStream ? stream.Length : file.Length
         };
 
         return Result<FileUploadResultDto>.Ok(result, "Dosya yüklendi.");

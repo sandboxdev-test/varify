@@ -300,6 +300,101 @@
 })();
 
 (function () {
+    var button = document.getElementById('zf-enable-notifications');
+
+    if (!button || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+        return;
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+        var padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+        var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        var rawData = window.atob(base64);
+        var outputArray = new Uint8Array(rawData.length);
+
+        for (var i = 0; i < rawData.length; ++i) {
+            outputArray[i] = rawData.charCodeAt(i);
+        }
+
+        return outputArray;
+    }
+
+    function arrayBufferToBase64(buffer) {
+        var bytes = new Uint8Array(buffer);
+        var binary = '';
+
+        for (var i = 0; i < bytes.byteLength; i++) {
+            binary += String.fromCharCode(bytes[i]);
+        }
+
+        return window.btoa(binary);
+    }
+
+    function updateButtonState(isSubscribed) {
+        button.textContent = isSubscribed ? 'Bildirimler Açık' : 'Bildirimleri Aç';
+        button.disabled = isSubscribed;
+    }
+
+    navigator.serviceWorker.ready.then(function (registration) {
+        registration.pushManager.getSubscription().then(function (subscription) {
+            updateButtonState(!!subscription);
+        });
+    });
+
+    button.addEventListener('click', function () {
+        if (Notification.permission === 'denied') {
+            window.alert('Bildirimlere izin vermemişsin. Tarayıcı ayarlarından bu site için bildirimlere izin vermen gerekiyor.');
+            return;
+        }
+
+        button.disabled = true;
+
+        Notification.requestPermission().then(function (permission) {
+            if (permission !== 'granted') {
+                button.disabled = false;
+                return;
+            }
+
+            fetch('/api/push/public-key')
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('Bildirim servisi yapılandırılmamış.');
+                    }
+                    return response.json();
+                })
+                .then(function (data) {
+                    return navigator.serviceWorker.ready.then(function (registration) {
+                        return registration.pushManager.subscribe({
+                            userVisibleOnly: true,
+                            applicationServerKey: urlBase64ToUint8Array(data.publicKey)
+                        });
+                    });
+                })
+                .then(function (subscription) {
+                    var rawKey = subscription.getKey('p256dh');
+                    var rawAuth = subscription.getKey('auth');
+
+                    return fetch('/api/push/subscribe', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            endpoint: subscription.endpoint,
+                            p256dh: arrayBufferToBase64(rawKey),
+                            auth: arrayBufferToBase64(rawAuth)
+                        })
+                    });
+                })
+                .then(function () {
+                    updateButtonState(true);
+                })
+                .catch(function () {
+                    button.disabled = false;
+                });
+        });
+    });
+})();
+
+(function () {
     var form = document.getElementById('zf-scout-form');
 
     if (!form) {

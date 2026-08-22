@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.DTOs.Votes;
 
@@ -18,6 +19,7 @@ public class VotesApiController : ControllerBase
     }
 
     [Authorize]
+    [EnableRateLimiting("write")]
     [HttpPost]
     public async Task<IActionResult> Vote(int incidentId, VoteCreateDto request)
     {

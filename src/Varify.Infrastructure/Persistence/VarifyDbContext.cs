@@ -37,6 +37,8 @@ public class VarifyDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<MatchOfficial> MatchOfficials => Set<MatchOfficial>();
 
+    public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

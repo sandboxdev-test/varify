@@ -110,6 +110,21 @@
                     </button>
                 </form>
             </section>
+
+            @if (Model.PushNotificationsAvailable)
+            {
+                <section class="zf-card">
+                    <h2 class="zf-section-title">Bildirimler</h2>
+
+                    <p class="zf-section-subtitle">
+                        Pozisyonun onaylandığında veya yorumuna cevap geldiğinde tarayıcı bildirimi al.
+                    </p>
+
+                    <button type="button" id="zf-enable-notifications" class="zf-btn zf-btn-primary">
+                        Bildirimleri Aç
+                    </button>
+                </section>
+            }
         </main>
 
         <aside class="zf-sidebar">

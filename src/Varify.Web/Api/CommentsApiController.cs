@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Varify.Application.Abstractions.Services;
 using Varify.Application.DTOs.Comments;
 using Varify.Domain.Constants;
@@ -31,6 +32,7 @@ public class CommentsApiController : ControllerBase
     }
 
     [Authorize]
+    [EnableRateLimiting("write")]
     [HttpPost("api/incidents/{incidentId:int}/comments")]
     public async Task<IActionResult> Create(
         int incidentId,
@@ -60,6 +62,7 @@ public class CommentsApiController : ControllerBase
     }
 
     [Authorize]
+    [EnableRateLimiting("write")]
     [HttpPost("api/comments/{commentId:int}/replies")]
     public async Task<IActionResult> Reply(
         int commentId,

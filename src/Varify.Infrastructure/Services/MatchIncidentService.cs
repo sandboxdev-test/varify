@@ -20,19 +20,22 @@ public class MatchIncidentService : IMatchIncidentService
     private readonly ICommentService _commentService;
     private readonly IMemoryCache _cache;
     private readonly IAuditLogService _auditLogService;
+    private readonly IPushNotificationService _pushNotificationService;
 
     public MatchIncidentService(
         VarifyDbContext context,
         IMediaService mediaService,
         ICommentService commentService,
         IMemoryCache cache,
-        IAuditLogService auditLogService)
+        IAuditLogService auditLogService,
+        IPushNotificationService pushNotificationService)
     {
         _context = context;
         _mediaService = mediaService;
         _commentService = commentService;
         _cache = cache;
         _auditLogService = auditLogService;
+        _pushNotificationService = pushNotificationService;
     }
 
     public async Task<Result<List<IncidentListDto>>> GetApprovedByMatchIdAsync(int matchId)
@@ -414,6 +417,12 @@ public class MatchIncidentService : IMatchIncidentService
             "IncidentApproved",
             nameof(MatchIncident),
             incident.Id);
+
+        await _pushNotificationService.NotifyUserAsync(
+            incident.CreatedByUserId,
+            "Pozisyonun onaylandı",
+            "Gönderdiğin pozisyon incelendi ve onaylandı.",
+            $"/incidents/{incident.Id}");
 
         return await GetByIdAsync(incident.Id, isAdminOrModerator: true);
     }

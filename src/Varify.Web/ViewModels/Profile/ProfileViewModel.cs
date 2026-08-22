@@ -25,4 +25,6 @@ public class ProfileViewModel
     public DateTime? LastLoginAt { get; set; }
 
     public List<SelectListItem> TeamOptions { get; set; } = [];
+
+    public bool PushNotificationsAvailable { get; set; }
 }

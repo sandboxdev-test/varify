@@ -9,8 +9,9 @@ public class CommentServiceTests
     private static CommentService CreateSut(Varify.Infrastructure.Persistence.VarifyDbContext context)
     {
         var auditLogService = new AuditLogService(context);
+        var pushNotificationService = new NoOpPushNotificationService();
 
-        return new CommentService(context, auditLogService);
+        return new CommentService(context, auditLogService, pushNotificationService);
     }
 
     [Fact]

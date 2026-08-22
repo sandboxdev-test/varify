@@ -14,13 +14,16 @@ public class ProfileController : Controller
 {
     private readonly IProfileService _profileService;
     private readonly ITeamService _teamService;
+    private readonly IPushNotificationService _pushNotificationService;
 
     public ProfileController(
         IProfileService profileService,
-        ITeamService teamService)
+        ITeamService teamService,
+        IPushNotificationService pushNotificationService)
     {
         _profileService = profileService;
         _teamService = teamService;
+        _pushNotificationService = pushNotificationService;
     }
 
     [HttpGet("/profile")]
@@ -154,7 +157,8 @@ public class ProfileController : Controller
             Roles = profile.Roles,
             CreatedAt = profile.CreatedAt,
             LastLoginAt = profile.LastLoginAt,
-            TeamOptions = teamOptions
+            TeamOptions = teamOptions,
+            PushNotificationsAvailable = _pushNotificationService.IsConfigured
         };
     }
 }

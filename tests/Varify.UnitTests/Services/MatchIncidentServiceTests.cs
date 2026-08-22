@@ -16,10 +16,11 @@ public class MatchIncidentServiceTests
         var cache = new MemoryCache(new MemoryCacheOptions());
         var auditLogService = new AuditLogService(context);
         var fileUploadOptions = Options.Create(new FileUploadOptions());
+        var pushNotificationService = new NoOpPushNotificationService();
         var mediaService = new MediaService(context, null!, fileUploadOptions, cache, auditLogService);
-        var commentService = new CommentService(context, auditLogService);
+        var commentService = new CommentService(context, auditLogService, pushNotificationService);
 
-        return new MatchIncidentService(context, mediaService, commentService, cache, auditLogService);
+        return new MatchIncidentService(context, mediaService, commentService, cache, auditLogService, pushNotificationService);
     }
 
     [Theory]

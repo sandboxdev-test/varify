@@ -13,11 +13,16 @@ public class CommentService : ICommentService
 {
     private readonly VarifyDbContext _context;
     private readonly IAuditLogService _auditLogService;
+    private readonly IPushNotificationService _pushNotificationService;
 
-    public CommentService(VarifyDbContext context, IAuditLogService auditLogService)
+    public CommentService(
+        VarifyDbContext context,
+        IAuditLogService auditLogService,
+        IPushNotificationService pushNotificationService)
     {
         _context = context;
         _auditLogService = auditLogService;
+        _pushNotificationService = pushNotificationService;
     }
 
     public async Task<Result<List<CommentDto>>> GetByIncidentIdAsync(int incidentId)
@@ -193,6 +198,15 @@ public class CommentService : ICommentService
             .Where(x => x.Id == userId)
             .Select(x => x.DisplayName)
             .FirstOrDefaultAsync();
+
+        if (parentComment.UserId != userId)
+        {
+            await _pushNotificationService.NotifyUserAsync(
+                parentComment.UserId,
+                "Yorumuna cevap geldi",
+                $"{displayName ?? "Bir kullanıcı"} yorumuna cevap verdi.",
+                $"/incidents/{parentComment.MatchIncidentId}");
+        }
 
         return Result<CommentDto>.Ok(
             MapToDto(reply, displayName),
