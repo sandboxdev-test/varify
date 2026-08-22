@@ -498,11 +498,26 @@ public class MatchService : IMatchService
 
         foreach (var mediaFile in mediaFiles)
         {
-            await _fileStorageService.DeleteFileAsync(mediaFile.FilePath);
+            try
+            {
+                await _fileStorageService.DeleteFileAsync(mediaFile.FilePath);
+            }
+            catch (Exception)
+            {
+                // Depo dosyası silinemese bile maç kaydının silinmesi engellenmemeli.
+            }
         }
 
         _context.Matches.Remove(match);
-        await _context.SaveChangesAsync();
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Result<bool>.Fail("Maç silinemedi, hâlâ başka bir kayıt buna bağlı olabilir.");
+        }
 
         _cache.ClearHomeFeed();
         _cache.Remove(CacheKeys.AdminDashboard);

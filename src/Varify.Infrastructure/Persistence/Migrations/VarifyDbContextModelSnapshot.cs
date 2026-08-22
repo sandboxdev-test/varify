@@ -982,7 +982,7 @@ namespace Varify.Infrastructure.Persistence.Migrations
                     b.HasOne("Varify.Domain.Entities.Comment", "ParentComment")
                         .WithMany("Replies")
                         .HasForeignKey("ParentCommentId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("MatchIncident");
 
