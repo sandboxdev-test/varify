@@ -91,14 +91,28 @@
                         <div class="zf-teams">
                             <div class="zf-team">
                                 <span class="zf-team-badge">
-                                    @GetInitials(match.HomeTeamName)
+                                    @if (!string.IsNullOrWhiteSpace(match.HomeTeamLogoUrl))
+                                    {
+                                        <img src="@TeamLogoUrlHelper.ToProxyUrl(match.HomeTeamLogoUrl)" alt="@match.HomeTeamName" />
+                                    }
+                                    else
+                                    {
+                                        @GetInitials(match.HomeTeamName)
+                                    }
                                 </span>
                                 <span>@match.HomeTeamName</span>
                             </div>
 
                             <div class="zf-team">
                                 <span class="zf-team-badge">
-                                    @GetInitials(match.AwayTeamName)
+                                    @if (!string.IsNullOrWhiteSpace(match.AwayTeamLogoUrl))
+                                    {
+                                        <img src="@TeamLogoUrlHelper.ToProxyUrl(match.AwayTeamLogoUrl)" alt="@match.AwayTeamName" />
+                                    }
+                                    else
+                                    {
+                                        @GetInitials(match.AwayTeamName)
+                                    }
                                 </span>
                                 <span>@match.AwayTeamName</span>
                             </div>

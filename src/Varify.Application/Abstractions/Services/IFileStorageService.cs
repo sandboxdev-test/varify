@@ -18,6 +18,10 @@ public interface IFileStorageService
         IFormFile file,
         int teamId);
 
+    Task<Result<FileUploadResultDto>> UploadLeagueLogoAsync(
+        IFormFile file,
+        int leagueId);
+
     Task DeleteFileAsync(string filePath);
 
     Task<Stream?> OpenReadAsync(string filePath);

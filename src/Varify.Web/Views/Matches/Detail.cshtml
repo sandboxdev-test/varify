@@ -14,7 +14,14 @@
         <div class="zf-detail-scoreboard">
             <div class="zf-detail-team">
                 <div class="zf-detail-team-logo">
-                    @GetInitials(Model.HomeTeamName)
+                    @if (!string.IsNullOrWhiteSpace(Model.HomeTeamLogoUrl))
+                    {
+                        <img src="@TeamLogoUrlHelper.ToProxyUrl(Model.HomeTeamLogoUrl)" alt="@Model.HomeTeamName" />
+                    }
+                    else
+                    {
+                        @GetInitials(Model.HomeTeamName)
+                    }
                 </div>
 
                 <h1>@Model.HomeTeamName</h1>
@@ -28,7 +35,14 @@
 
             <div class="zf-detail-team">
                 <div class="zf-detail-team-logo">
-                    @GetInitials(Model.AwayTeamName)
+                    @if (!string.IsNullOrWhiteSpace(Model.AwayTeamLogoUrl))
+                    {
+                        <img src="@TeamLogoUrlHelper.ToProxyUrl(Model.AwayTeamLogoUrl)" alt="@Model.AwayTeamName" />
+                    }
+                    else
+                    {
+                        @GetInitials(Model.AwayTeamName)
+                    }
                 </div>
 
                 <h1>@Model.AwayTeamName</h1>

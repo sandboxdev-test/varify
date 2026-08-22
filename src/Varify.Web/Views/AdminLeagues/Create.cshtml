@@ -18,6 +18,7 @@
             <form asp-action="Create"
                   asp-controller="AdminLeagues"
                   method="post"
+                  enctype="multipart/form-data"
                   class="zf-form">
 
                 @Html.AntiForgeryToken()
@@ -41,10 +42,12 @@
                 </div>
 
                 <div class="zf-form-group">
-                    <label asp-for="LogoUrl">Logo URL</label>
-                    <input asp-for="LogoUrl"
+                    <label asp-for="LogoFile">Logo</label>
+                    <input asp-for="LogoFile"
+                           type="file"
+                           accept="image/png,image/jpeg,image/webp"
                            class="zf-input" />
-                    <span asp-validation-for="LogoUrl" class="zf-field-error"></span>
+                    <span asp-validation-for="LogoFile" class="zf-field-error"></span>
                 </div>
 
                 <div class="zf-form-group">

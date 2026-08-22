@@ -8,6 +8,8 @@ public class FileUploadOptions
 
     public string TeamLogosPath { get; set; } = "uploads/teams";
 
+    public string LeagueLogosPath { get; set; } = "uploads/leagues";
+
     public long MaxImageSizeInBytes { get; set; } = 5 * 1024 * 1024;
 
     public string[] AllowedImageExtensions { get; set; } =

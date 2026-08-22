@@ -74,6 +74,20 @@ public class R2FileStorageService : IFileStorageService
             "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
     }
 
+    public Task<Result<FileUploadResultDto>> UploadLeagueLogoAsync(IFormFile file, int leagueId)
+    {
+        var keyPrefix = $"{_fileOptions.LeagueLogosPath}/{leagueId}";
+
+        return SaveFileAsync(
+            file,
+            keyPrefix,
+            _fileOptions.MaxImageSizeInBytes,
+            _fileOptions.AllowedImageExtensions,
+            _fileOptions.AllowedImageContentTypes,
+            "Dosya boyutu en fazla 5 MB olabilir.",
+            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
+    }
+
     private async Task<Result<FileUploadResultDto>> SaveFileAsync(
         IFormFile file,
         string keyPrefix,

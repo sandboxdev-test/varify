@@ -11,10 +11,14 @@ namespace Varify.Web.Controllers;
 public class AdminLeaguesController : Controller
 {
     private readonly ILeagueService _leagueService;
+    private readonly IFileStorageService _fileStorageService;
 
-    public AdminLeaguesController(ILeagueService leagueService)
+    public AdminLeaguesController(
+        ILeagueService leagueService,
+        IFileStorageService fileStorageService)
     {
         _leagueService = leagueService;
+        _fileStorageService = fileStorageService;
     }
 
     [HttpGet("/admin/leagues")]
@@ -66,14 +70,36 @@ public class AdminLeaguesController : Controller
         {
             Name = model.Name,
             Country = model.Country,
-            LogoUrl = model.LogoUrl,
+            LogoUrl = null,
             Slug = model.Slug
         });
 
-        if (!result.Success)
+        if (!result.Success || result.Data is null)
         {
             AddErrorsToModelState(result.Errors, result.Message);
             return View(model);
+        }
+
+        if (model.LogoFile is not null && model.LogoFile.Length > 0)
+        {
+            var uploadResult = await _fileStorageService.UploadLeagueLogoAsync(model.LogoFile, result.Data.Id);
+
+            if (uploadResult.Success && uploadResult.Data is not null)
+            {
+                await _leagueService.UpdateAsync(
+                    result.Data.Id,
+                    new LeagueUpdateDto
+                    {
+                        Name = result.Data.Name,
+                        Country = result.Data.Country,
+                        LogoUrl = uploadResult.Data.FileUrl,
+                        Slug = result.Data.Slug
+                    });
+            }
+            else
+            {
+                TempData["ErrorMessage"] = $"Lig oluşturuldu ancak logo yüklenemedi: {uploadResult.Message}";
+            }
         }
 
         TempData["SuccessMessage"] = "Lig başarıyla oluşturuldu.";
@@ -117,13 +143,28 @@ public class AdminLeaguesController : Controller
             return View(model);
         }
 
+        var logoUrl = model.LogoUrl;
+
+        if (model.LogoFile is not null && model.LogoFile.Length > 0)
+        {
+            var uploadResult = await _fileStorageService.UploadLeagueLogoAsync(model.LogoFile, id);
+
+            if (!uploadResult.Success || uploadResult.Data is null)
+            {
+                AddErrorsToModelState(uploadResult.Errors, uploadResult.Message);
+                return View(model);
+            }
+
+            logoUrl = uploadResult.Data.FileUrl;
+        }
+
         var result = await _leagueService.UpdateAsync(
             id,
             new LeagueUpdateDto
             {
                 Name = model.Name,
                 Country = model.Country,
-                LogoUrl = model.LogoUrl,
+                LogoUrl = logoUrl,
                 Slug = model.Slug
             });
 

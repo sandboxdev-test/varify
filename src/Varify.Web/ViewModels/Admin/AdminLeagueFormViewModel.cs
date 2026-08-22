@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
 namespace Varify.Web.ViewModels.Admin;
 
@@ -14,8 +15,9 @@ public class AdminLeagueFormViewModel
     [MaxLength(100, ErrorMessage = "Ülke bilgisi en fazla 100 karakter olabilir.")]
     public string Country { get; set; } = "Türkiye";
 
-    [MaxLength(500, ErrorMessage = "Logo URL en fazla 500 karakter olabilir.")]
     public string? LogoUrl { get; set; }
+
+    public IFormFile? LogoFile { get; set; }
 
     [MaxLength(120, ErrorMessage = "Slug en fazla 120 karakter olabilir.")]
     public string? Slug { get; set; }

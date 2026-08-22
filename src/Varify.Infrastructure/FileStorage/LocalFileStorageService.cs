@@ -69,6 +69,24 @@ public class LocalFileStorageService : IFileStorageService
             "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
     }
 
+    public Task<Result<FileUploadResultDto>> UploadLeagueLogoAsync(
+        IFormFile file,
+        int leagueId)
+    {
+        var relativeFolderPath = Path.Combine(
+            _options.LeagueLogosPath,
+            leagueId.ToString());
+
+        return SaveFileAsync(
+            file,
+            relativeFolderPath,
+            _options.MaxImageSizeInBytes,
+            _options.AllowedImageExtensions,
+            _options.AllowedImageContentTypes,
+            "Dosya boyutu en fazla 5 MB olabilir.",
+            "Sadece jpg, jpeg, png ve webp dosyaları yüklenebilir.");
+    }
+
     private async Task<Result<FileUploadResultDto>> SaveFileAsync(
         IFormFile file,
         string relativeFolderPath,

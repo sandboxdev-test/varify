@@ -290,6 +290,11 @@ public class MediaServiceTests
             throw new NotImplementedException();
         }
 
+        public Task<Result<FileUploadResultDto>> UploadLeagueLogoAsync(IFormFile file, int leagueId)
+        {
+            throw new NotImplementedException();
+        }
+
         public Task DeleteFileAsync(string filePath) => Task.CompletedTask;
 
         public Task<Stream?> OpenReadAsync(string filePath) =>

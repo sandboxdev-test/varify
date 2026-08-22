@@ -1,4 +1,5 @@
 @model Varify.Web.ViewModels.Admin.AdminLeagueFormViewModel
+@using Varify.Web.Helpers
 
 @{
     ViewData["Title"] = "Lig Düzenle";
@@ -17,6 +18,7 @@
 
             <form action="/admin/leagues/@Model.Id/edit"
                   method="post"
+                  enctype="multipart/form-data"
                   class="zf-form">
 
                 @Html.AntiForgeryToken()
@@ -24,6 +26,7 @@
                 <div asp-validation-summary="ModelOnly" class="zf-validation-summary"></div>
 
                 <input asp-for="Id" type="hidden" />
+                <input asp-for="LogoUrl" type="hidden" />
 
                 <div class="zf-form-grid">
                     <div class="zf-form-group">
@@ -42,10 +45,18 @@
                 </div>
 
                 <div class="zf-form-group">
-                    <label asp-for="LogoUrl">Logo URL</label>
-                    <input asp-for="LogoUrl"
+                    <label asp-for="LogoFile">Logo</label>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.LogoUrl))
+                    {
+                        <img src="@TeamLogoUrlHelper.ToProxyUrl(Model.LogoUrl)" alt="Mevcut logo" class="zf-logo-preview" />
+                    }
+
+                    <input asp-for="LogoFile"
+                           type="file"
+                           accept="image/png,image/jpeg,image/webp"
                            class="zf-input" />
-                    <span asp-validation-for="LogoUrl" class="zf-field-error"></span>
+                    <span asp-validation-for="LogoFile" class="zf-field-error"></span>
                 </div>
 
                 <div class="zf-form-group">
