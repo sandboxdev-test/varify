@@ -65,9 +65,23 @@
                     <div class="zf-card-footer">
                         <span>Sezon kaydı</span>
 
-                        <a class="zf-badge zf-badge-green" href="/admin/seasons/@season.Id/edit">
-                            Düzenle
-                        </a>
+                        <div class="zf-admin-actions">
+                            <a class="zf-badge zf-badge-green" href="/admin/seasons/@season.Id/edit">
+                                Düzenle
+                            </a>
+
+                            <form action="/admin/seasons/@season.Id/delete"
+                                  method="post"
+                                  class="zf-inline-form"
+                                  data-confirm="Bu sezonu silmek istediğine emin misin?">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit" class="zf-btn zf-btn-danger zf-btn-sm">
+                                    Sil
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </article>
             }

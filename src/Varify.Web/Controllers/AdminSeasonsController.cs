@@ -159,6 +159,17 @@ public class AdminSeasonsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost("/admin/seasons/{id:int}/delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var result = await _seasonService.DeleteAsync(id);
+
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Index));
+    }
+
     private async Task FillLeagueOptionsAsync(AdminSeasonFormViewModel model)
     {
         var leaguesResult = await _leagueService.GetAllAsync();

@@ -203,6 +203,42 @@ public class SeasonService : ISeasonService
         return await GetByIdAsync(season.Id);
     }
 
+    public async Task<Result<bool>> DeleteAsync(int id)
+    {
+        var season = await _context.Seasons
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (season is null)
+        {
+            return Result<bool>.Fail("Sezon bulunamadı.");
+        }
+
+        var hasMatches = await _context.Matches
+            .AsNoTracking()
+            .AnyAsync(x => x.SeasonId == id);
+
+        if (hasMatches)
+        {
+            return Result<bool>.Fail("Bu sezona bağlı maçlar var, önce onları silmelisin.");
+        }
+
+        var hasStandings = await _context.TeamStandings
+            .AsNoTracking()
+            .AnyAsync(x => x.SeasonId == id);
+
+        if (hasStandings)
+        {
+            return Result<bool>.Fail("Bu sezona ait puan durumu kayıtları var, önce onları silmelisin.");
+        }
+
+        _context.Seasons.Remove(season);
+        await _context.SaveChangesAsync();
+
+        ClearSeasonCache();
+
+        return Result<bool>.Ok(true, "Sezon silindi.");
+    }
+
     private async Task<Result<bool>> ValidateSeasonInputAsync(
         int leagueId,
         string? name,

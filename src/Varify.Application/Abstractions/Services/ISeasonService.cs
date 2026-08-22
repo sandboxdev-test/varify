@@ -14,4 +14,6 @@ public interface ISeasonService
     Task<Result<SeasonDto>> CreateAsync(SeasonCreateDto request);
 
     Task<Result<SeasonDto>> UpdateAsync(int id, SeasonUpdateDto request);
+
+    Task<Result<bool>> DeleteAsync(int id);
 }
