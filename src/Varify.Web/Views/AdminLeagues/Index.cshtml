@@ -69,9 +69,23 @@
                     <div class="zf-card-footer">
                         <span>Lig kaydı</span>
 
-                        <a class="zf-badge zf-badge-green" href="/admin/leagues/@league.Id/edit">
-                            Düzenle
-                        </a>
+                        <div class="zf-admin-actions">
+                            <a class="zf-badge zf-badge-green" href="/admin/leagues/@league.Id/edit">
+                                Düzenle
+                            </a>
+
+                            <form action="/admin/leagues/@league.Id/delete"
+                                  method="post"
+                                  class="zf-inline-form"
+                                  data-confirm="Bu ligi silmek istediğine emin misin?">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit" class="zf-btn zf-btn-danger zf-btn-sm">
+                                    Sil
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </article>
             }

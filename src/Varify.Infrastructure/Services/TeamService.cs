@@ -213,6 +213,42 @@ public class TeamService : ITeamService
         return Result<TeamDto>.Ok(MapToDto(team), "Takım güncellendi.");
     }
 
+    public async Task<Result<bool>> DeleteAsync(int id)
+    {
+        var team = await _context.Teams
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (team is null)
+        {
+            return Result<bool>.Fail("Takım bulunamadı.");
+        }
+
+        var hasMatches = await _context.Matches
+            .AsNoTracking()
+            .AnyAsync(x => x.HomeTeamId == id || x.AwayTeamId == id);
+
+        if (hasMatches)
+        {
+            return Result<bool>.Fail("Bu takıma bağlı maçlar var, önce onları silmelisin.");
+        }
+
+        var hasStandings = await _context.TeamStandings
+            .AsNoTracking()
+            .AnyAsync(x => x.TeamId == id);
+
+        if (hasStandings)
+        {
+            return Result<bool>.Fail("Bu takıma ait puan durumu kayıtları var, önce onları silmelisin.");
+        }
+
+        _context.Teams.Remove(team);
+        await _context.SaveChangesAsync();
+
+        ClearTeamCache();
+
+        return Result<bool>.Ok(true, "Takım silindi.");
+    }
+
     private static TeamDto MapToDto(Team team)
     {
         return new TeamDto

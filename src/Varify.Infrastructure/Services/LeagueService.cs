@@ -181,6 +181,33 @@ public class LeagueService : ILeagueService
         return Result<LeagueDto>.Ok(MapToDto(league), "Lig güncellendi.");
     }
 
+    public async Task<Result<bool>> DeleteAsync(int id)
+    {
+        var league = await _context.Leagues
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (league is null)
+        {
+            return Result<bool>.Fail("Lig bulunamadı.");
+        }
+
+        var hasSeasons = await _context.Seasons
+            .AsNoTracking()
+            .AnyAsync(x => x.LeagueId == id);
+
+        if (hasSeasons)
+        {
+            return Result<bool>.Fail("Bu lige bağlı sezonlar var, önce onları silmelisin.");
+        }
+
+        _context.Leagues.Remove(league);
+        await _context.SaveChangesAsync();
+
+        ClearLeagueCache();
+
+        return Result<bool>.Ok(true, "Lig silindi.");
+    }
+
     private static LeagueDto MapToDto(League league)
     {
         return new LeagueDto

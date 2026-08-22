@@ -179,6 +179,17 @@ public class AdminLeaguesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost("/admin/leagues/{id:int}/delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var result = await _leagueService.DeleteAsync(id);
+
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Index));
+    }
+
     private void AddErrorsToModelState(List<string> errors, string fallbackMessage)
     {
         if (errors.Any())

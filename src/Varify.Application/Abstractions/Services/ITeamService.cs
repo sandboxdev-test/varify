@@ -12,4 +12,6 @@ public interface ITeamService
     Task<Result<TeamDto>> CreateAsync(TeamCreateDto request);
 
     Task<Result<TeamDto>> UpdateAsync(int id, TeamUpdateDto request);
+
+    Task<Result<bool>> DeleteAsync(int id);
 }
