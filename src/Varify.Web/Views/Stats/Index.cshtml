@@ -1,0 +1,125 @@
+@model Varify.Web.ViewModels.Stats.StatsPageViewModel
+@using Varify.Web.Helpers
+
+@{
+    ViewData["Title"] = "İstatistikler";
+}
+
+<div class="zf-container">
+    <section class="zf-section-header">
+        <div>
+            <h1 class="zf-section-title">İstatistikler</h1>
+            <p class="zf-section-subtitle">
+                Platformdaki en çok tartışılan pozisyonlar ve en aktif katkı sağlayanlar.
+            </p>
+        </div>
+    </section>
+
+    <div class="zf-stats-summary-row">
+        <div class="zf-card zf-stats-summary-card">
+            <div class="zf-stats-summary-value">@Model.TotalIncidents</div>
+            <div class="zf-stats-summary-label">Onaylanmış pozisyon</div>
+        </div>
+
+        <div class="zf-card zf-stats-summary-card">
+            <div class="zf-stats-summary-value">@Model.TotalVotes</div>
+            <div class="zf-stats-summary-label">Toplam oy</div>
+        </div>
+
+        <div class="zf-card zf-stats-summary-card">
+            <div class="zf-stats-summary-value">@Model.TotalComments</div>
+            <div class="zf-stats-summary-label">Toplam yorum</div>
+        </div>
+    </div>
+
+    <div class="zf-layout">
+        <main>
+            <section class="zf-card">
+                <h2 class="zf-section-title">En Çok Oylanan Pozisyonlar</h2>
+
+                @if (!Model.TopIncidentsByVotes.Any())
+                {
+                    <p class="zf-incident-desc">Henüz yeterli veri yok.</p>
+                }
+                else
+                {
+                    <div class="zf-feed">
+                        @foreach (var incident in Model.TopIncidentsByVotes)
+                        {
+                            <article class="zf-card zf-admin-incident-card zf-card-clickable" data-href="/incidents/@incident.Id">
+                                <div class="zf-incident-top">
+                                    <span class="zf-badge zf-badge-green">
+                                        @TurkishTextHelper.IncidentType(incident.IncidentType)
+                                    </span>
+                                </div>
+
+                                <h3 class="zf-incident-title">@incident.Title</h3>
+                                <p class="zf-incident-desc">@incident.MatchTitle</p>
+
+                                <div class="zf-admin-meta">
+                                    <span>@incident.VoteCount oy</span>
+                                    <span>@incident.CommentCount yorum</span>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="zf-card">
+                <h2 class="zf-section-title">En Çok Yorumlanan Pozisyonlar</h2>
+
+                @if (!Model.TopIncidentsByComments.Any())
+                {
+                    <p class="zf-incident-desc">Henüz yeterli veri yok.</p>
+                }
+                else
+                {
+                    <div class="zf-feed">
+                        @foreach (var incident in Model.TopIncidentsByComments)
+                        {
+                            <article class="zf-card zf-admin-incident-card zf-card-clickable" data-href="/incidents/@incident.Id">
+                                <div class="zf-incident-top">
+                                    <span class="zf-badge zf-badge-green">
+                                        @TurkishTextHelper.IncidentType(incident.IncidentType)
+                                    </span>
+                                </div>
+
+                                <h3 class="zf-incident-title">@incident.Title</h3>
+                                <p class="zf-incident-desc">@incident.MatchTitle</p>
+
+                                <div class="zf-admin-meta">
+                                    <span>@incident.CommentCount yorum</span>
+                                    <span>@incident.VoteCount oy</span>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
+            </section>
+        </main>
+
+        <aside class="zf-sidebar">
+            <section class="zf-card">
+                <h3 class="zf-panel-title">En Aktif Katkı Sağlayanlar</h3>
+
+                @if (!Model.TopContributors.Any())
+                {
+                    <p class="zf-incident-desc">Henüz yeterli veri yok.</p>
+                }
+                else
+                {
+                    <div class="zf-mini-list">
+                        @foreach (var contributor in Model.TopContributors)
+                        {
+                            <div class="zf-mini-item">
+                                <div class="zf-mini-title">@contributor.DisplayName</div>
+                                <div class="zf-mini-meta">@contributor.ApprovedIncidentCount onaylanmış pozisyon</div>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+        </aside>
+    </div>
+</div>

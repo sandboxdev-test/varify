@@ -171,6 +171,7 @@ public static class DependencyInjection
         services.AddScoped<IMediaService, MediaService>();
         services.AddScoped<IMatchIncidentService, MatchIncidentService>();
         services.AddScoped<IHomeFeedService, HomeFeedService>();
+        services.AddScoped<IStatsService, StatsService>();
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IAdminDashboardService, AdminDashboardService>();
         services.AddScoped<IAuditLogService, AuditLogService>();

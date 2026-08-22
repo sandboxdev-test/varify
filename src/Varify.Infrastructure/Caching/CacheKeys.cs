@@ -16,6 +16,10 @@ public static class CacheKeys
 
     public const string AdminDashboard = "admin:dashboard";
 
+    public const string StatsPublic = "stats:public";
+
+    public const string StatsRestricted = "stats:restricted";
+
     public static void ClearHomeFeed(this IMemoryCache cache)
     {
         cache.Remove(HomeFeedPublic);

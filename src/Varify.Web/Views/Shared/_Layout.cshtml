@@ -6,6 +6,20 @@
 
     <title>@ViewData["Title"] - VARify</title>
 
+    @{
+        var pageDescription = ViewData["Description"] as string
+            ?? "Türkiye futbolundaki tartışmalı hakem ve VAR kararlarını inceleyen, oylayan ve tartışan topluluk platformu.";
+        var absoluteImageUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/icons/icon-512.png";
+    }
+
+    <meta name="description" content="@pageDescription" />
+    <meta property="og:site_name" content="VARify" />
+    <meta property="og:title" content="@ViewData["Title"] - VARify" />
+    <meta property="og:description" content="@pageDescription" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="@absoluteImageUrl" />
+    <meta name="twitter:card" content="summary" />
+
     <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <script src="~/js/theme-init.js" asp-append-version="true"></script>
@@ -28,6 +42,7 @@
                     <a class="zf-nav-link" href="/matches">Maçlar</a>
                     <a class="zf-nav-link" href="/teams">Takımlar</a>
                     <a class="zf-nav-link" href="/leagues">Ligler</a>
+                    <a class="zf-nav-link" href="/istatistikler">İstatistikler</a>
 
                     @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
                     {
@@ -122,6 +137,7 @@
             <a href="/matches">Maçlar</a>
             <a href="/teams">Takımlar</a>
             <a href="/leagues">Ligler</a>
+            <a href="/istatistikler">İstatistikler</a>
 
             @if (User.Identity?.IsAuthenticated == true)
             {

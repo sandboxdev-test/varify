@@ -500,6 +500,37 @@ a {
     font-size: 1rem;
 }
 
+.zf-stats-summary-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.zf-stats-summary-card {
+    text-align: center;
+}
+
+.zf-stats-summary-value {
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--zf-primary);
+}
+
+.zf-stats-summary-label {
+    margin-top: 4px;
+    color: var(--zf-text-muted);
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+    .zf-stats-summary-row {
+        grid-template-columns: 1fr;
+    }
+}
+
 .zf-mini-list {
     display: grid;
     gap: 10px;
