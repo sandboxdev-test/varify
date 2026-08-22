@@ -1,0 +1,74 @@
+@model Varify.Web.ViewModels.Admin.AdminMatchOfficialsViewModel
+@using Varify.Web.Helpers
+
+@{
+    ViewData["Title"] = "Hakem ve Gözlemci Yönetimi";
+}
+
+<div class="zf-container">
+    <section class="zf-section-header">
+        <div>
+            <h1 class="zf-section-title">Hakem ve Gözlemci Yönetimi</h1>
+            <p class="zf-section-subtitle">
+                Burada kaydettiğin isimler, maç oluştur/düzenle formlarında öneri listesi olarak çıkar.
+            </p>
+        </div>
+
+        <div class="zf-section-actions">
+            <span class="zf-badge zf-badge-green">
+                @Model.Officials.Count görevli
+            </span>
+
+            <a class="zf-btn zf-btn-primary" href="/admin/match-officials/create">
+                Görevli Ekle
+            </a>
+        </div>
+    </section>
+
+    @if (!Model.Officials.Any())
+    {
+        <article class="zf-card">
+            <h3 class="zf-incident-title">Henüz görevli yok.</h3>
+            <p class="zf-incident-desc">
+                İlk hakem veya gözlemciyi eklemek için Görevli Ekle butonunu kullan.
+            </p>
+        </article>
+    }
+    else
+    {
+        <div class="zf-feed">
+            @foreach (var official in Model.Officials)
+            {
+                <article class="zf-card zf-admin-incident-card">
+                    <div class="zf-incident-top">
+                        <span class="zf-badge zf-badge-green">
+                            @TurkishTextHelper.MatchOfficialType(official.Type)
+                        </span>
+                    </div>
+
+                    <h3 class="zf-incident-title">
+                        @official.FullName
+                    </h3>
+
+                    <div class="zf-admin-actions">
+                        <a class="zf-btn zf-btn-ghost" href="/admin/match-officials/@official.Id/edit">
+                            Düzenle
+                        </a>
+
+                        <form action="/admin/match-officials/@official.Id/delete"
+                              method="post"
+                              class="zf-inline-form"
+                              data-confirm="Bu görevliyi silmek istediğine emin misin?">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit" class="zf-btn zf-btn-danger">
+                                Sil
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>

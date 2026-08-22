@@ -1,4 +1,5 @@
 @model Varify.Web.ViewModels.Teams.TeamListPageViewModel
+@using Varify.Web.Helpers
 
 @{
     ViewData["Title"] = "Takımlar";
@@ -36,7 +37,7 @@
                     <div class="zf-team-card-header">
                         @if (!string.IsNullOrWhiteSpace(team.LogoUrl))
                         {
-                            <img src="@team.LogoUrl"
+                            <img src="@TeamLogoUrlHelper.ToProxyUrl(team.LogoUrl)"
                                  alt="@team.Name"
                                  class="zf-team-card-logo" />
                         }

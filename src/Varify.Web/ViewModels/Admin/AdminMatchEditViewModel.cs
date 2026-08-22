@@ -69,4 +69,8 @@ public class AdminMatchEditViewModel
     public List<SelectListItem> SeasonOptions { get; set; } = [];
 
     public List<SelectListItem> TeamOptions { get; set; } = [];
+
+    public List<string> RefereeOptions { get; set; } = [];
+
+    public List<string> ObserverOptions { get; set; } = [];
 }

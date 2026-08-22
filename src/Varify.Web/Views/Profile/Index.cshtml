@@ -57,7 +57,7 @@
                         <div class="zf-team-card-header">
                             @if (!string.IsNullOrWhiteSpace(Model.FavoriteTeamLogoUrl))
                             {
-                                <img src="@Model.FavoriteTeamLogoUrl"
+                                <img src="@TeamLogoUrlHelper.ToProxyUrl(Model.FavoriteTeamLogoUrl)"
                                      alt="@Model.FavoriteTeamName"
                                      class="zf-team-card-logo" />
                             }

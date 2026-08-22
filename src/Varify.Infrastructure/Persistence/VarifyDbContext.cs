@@ -35,6 +35,8 @@ public class VarifyDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<TeamStanding> TeamStandings => Set<TeamStanding>();
 
+    public DbSet<MatchOfficial> MatchOfficials => Set<MatchOfficial>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

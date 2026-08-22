@@ -159,6 +159,16 @@ public static class TurkishTextHelper
         };
     }
 
+    public static string MatchOfficialType(string? value)
+    {
+        return value switch
+        {
+            "Referee" => "Hakem",
+            "Observer" => "Gözlemci",
+            _ => value ?? "-"
+        };
+    }
+
     public static string Role(string? value)
     {
         return value switch
@@ -230,6 +240,18 @@ public static class TurkishTextHelper
             {
                 Value = value.ToString(),
                 Text = MatchVisibility(value.ToString()),
+                Selected = value == selectedValue
+            })
+            .ToList();
+    }
+
+    public static List<SelectListItem> MatchOfficialTypeOptions(MatchOfficialType selectedValue)
+    {
+        return Enum.GetValues<MatchOfficialType>()
+            .Select(value => new SelectListItem
+            {
+                Value = value.ToString(),
+                Text = MatchOfficialType(value.ToString()),
                 Selected = value == selectedValue
             })
             .ToList();

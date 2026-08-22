@@ -496,6 +496,38 @@ namespace Varify.Infrastructure.Persistence.Migrations
                     b.ToTable("MatchIncidents", (string)null);
                 });
 
+            modelBuilder.Entity("Varify.Domain.Entities.MatchOfficial", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Type", "FullName")
+                        .IsUnique();
+
+                    b.ToTable("MatchOfficials", (string)null);
+                });
+
             modelBuilder.Entity("Varify.Domain.Entities.MediaFile", b =>
                 {
                     b.Property<int>("Id")

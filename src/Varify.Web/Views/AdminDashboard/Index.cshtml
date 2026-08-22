@@ -194,7 +194,7 @@
                                 <div class="zf-dashboard-match-team">
                                     @if (!string.IsNullOrEmpty(match.HomeTeamLogoUrl))
                                     {
-                                        <img class="zf-dashboard-match-logo" src="@match.HomeTeamLogoUrl" alt="@match.HomeTeamName" />
+                                        <img class="zf-dashboard-match-logo" src="@TeamLogoUrlHelper.ToProxyUrl(match.HomeTeamLogoUrl)" alt="@match.HomeTeamName" />
                                     }
                                     else
                                     {
@@ -215,7 +215,7 @@
                                     <span>@match.AwayTeamName</span>
                                     @if (!string.IsNullOrEmpty(match.AwayTeamLogoUrl))
                                     {
-                                        <img class="zf-dashboard-match-logo" src="@match.AwayTeamLogoUrl" alt="@match.AwayTeamName" />
+                                        <img class="zf-dashboard-match-logo" src="@TeamLogoUrlHelper.ToProxyUrl(match.AwayTeamLogoUrl)" alt="@match.AwayTeamName" />
                                     }
                                     else
                                     {

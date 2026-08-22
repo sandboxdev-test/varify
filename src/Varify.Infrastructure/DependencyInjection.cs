@@ -137,6 +137,7 @@ public static class DependencyInjection
         services.AddScoped<ILeagueService, LeagueService>();
         services.AddScoped<ISeasonService, SeasonService>();
         services.AddScoped<IMatchService, MatchService>();
+        services.AddScoped<IMatchOfficialService, MatchOfficialService>();
         services.AddScoped<IVoteService, VoteService>();
         services.AddScoped<ICommentService, CommentService>();
         services.Configure<FileUploadOptions>(options =>

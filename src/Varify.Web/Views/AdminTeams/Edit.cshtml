@@ -1,4 +1,5 @@
 @model Varify.Web.ViewModels.Admin.AdminTeamFormViewModel
+@using Varify.Web.Helpers
 
 @{
     ViewData["Title"] = "Takım Düzenle";
@@ -56,7 +57,7 @@
 
                     @if (!string.IsNullOrWhiteSpace(Model.LogoUrl))
                     {
-                        <img src="@Model.LogoUrl" alt="Mevcut logo" class="zf-logo-preview" />
+                        <img src="@TeamLogoUrlHelper.ToProxyUrl(Model.LogoUrl)" alt="Mevcut logo" class="zf-logo-preview" />
                     }
 
                     <input asp-for="LogoFile"

@@ -1,0 +1,50 @@
+@model Varify.Web.ViewModels.Admin.AdminMatchOfficialFormViewModel
+
+@{
+    ViewData["Title"] = "Görevli Düzenle";
+}
+
+<div class="zf-container">
+    <section class="zf-auth-shell">
+        <div class="zf-auth-card zf-admin-match-create-card">
+            <div class="zf-eyebrow">Admin Panel</div>
+
+            <h1 class="zf-auth-title">Görevli düzenle</h1>
+
+            <form asp-action="Edit"
+                  asp-controller="AdminMatchOfficials"
+                  asp-route-id="@Model.Id"
+                  method="post"
+                  class="zf-form">
+
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly" class="zf-validation-summary"></div>
+
+                <div class="zf-form-group">
+                    <label asp-for="FullName">İsim</label>
+                    <input asp-for="FullName" class="zf-input" />
+                    <span asp-validation-for="FullName" class="zf-field-error"></span>
+                </div>
+
+                <div class="zf-form-group">
+                    <label asp-for="Type">Tür</label>
+                    <select asp-for="Type"
+                            asp-items="Varify.Web.Helpers.TurkishTextHelper.MatchOfficialTypeOptions(Model.Type)"
+                            class="zf-input">
+                    </select>
+                    <span asp-validation-for="Type" class="zf-field-error"></span>
+                </div>
+
+                <button type="submit" class="zf-btn zf-btn-primary zf-auth-submit">
+                    Değişiklikleri kaydet
+                </button>
+            </form>
+
+            <p class="zf-auth-switch">
+                <a href="/admin/match-officials">Görevli listesine dön</a>
+            </p>
+        </div>
+    </section>
+</div>

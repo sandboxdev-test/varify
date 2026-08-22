@@ -17,15 +17,18 @@ public class AdminMatchesController : Controller
     private readonly IMatchService _matchService;
     private readonly ITeamService _teamService;
     private readonly ISeasonService _seasonService;
+    private readonly IMatchOfficialService _matchOfficialService;
 
     public AdminMatchesController(
         IMatchService matchService,
         ITeamService teamService,
-        ISeasonService seasonService)
+        ISeasonService seasonService,
+        IMatchOfficialService matchOfficialService)
     {
         _matchService = matchService;
         _teamService = teamService;
         _seasonService = seasonService;
+        _matchOfficialService = matchOfficialService;
     }
 
     [HttpGet("/admin/matches")]
@@ -361,6 +364,8 @@ public class AdminMatchesController : Controller
                 selectedSeason.Selected = true;
             }
         }
+
+        await FillOfficialOptionsAsync(model.RefereeOptions, model.ObserverOptions);
     }
 
     private async Task FillSelectListsAsync(AdminMatchEditViewModel model)
@@ -391,6 +396,27 @@ public class AdminMatchesController : Controller
                 })
                 .ToList()
             : [];
+
+        await FillOfficialOptionsAsync(model.RefereeOptions, model.ObserverOptions);
+    }
+
+    private async Task FillOfficialOptionsAsync(List<string> refereeOptions, List<string> observerOptions)
+    {
+        var refereesResult = await _matchOfficialService.GetByTypeAsync(MatchOfficialType.Referee);
+
+        refereeOptions.Clear();
+        refereeOptions.AddRange(
+            refereesResult.Success && refereesResult.Data is not null
+                ? refereesResult.Data.Select(x => x.FullName)
+                : []);
+
+        var observersResult = await _matchOfficialService.GetByTypeAsync(MatchOfficialType.Observer);
+
+        observerOptions.Clear();
+        observerOptions.AddRange(
+            observersResult.Success && observersResult.Data is not null
+                ? observersResult.Data.Select(x => x.FullName)
+                : []);
     }
 
     private void AddErrorsToModelState(List<string> errors, string fallbackMessage)
