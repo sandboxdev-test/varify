@@ -35,6 +35,16 @@
 })();
 
 (function () {
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/service-worker.js').catch(function () {
+                // Service worker kaydı başarısız olsa bile site normal şekilde çalışmaya devam eder.
+            });
+        });
+    }
+})();
+
+(function () {
     var installButton = document.getElementById('zf-install-app');
 
     if (!installButton) {

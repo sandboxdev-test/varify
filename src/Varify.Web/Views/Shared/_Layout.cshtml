@@ -138,16 +138,6 @@
 
     <script src="~/js/site.js" asp-append-version="true"></script>
 
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', function () {
-                navigator.serviceWorker.register('/service-worker.js').catch(function () {
-                    // Service worker kaydı başarısız olsa bile site normal şekilde çalışmaya devam eder.
-                });
-            });
-        }
-    </script>
-
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
