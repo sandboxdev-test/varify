@@ -27,5 +27,7 @@ public interface IMatchService
 
     Task<Result<bool>> RestoreAsync(int id, string restoredByUserId);
 
+    Task<Result<bool>> PermanentlyDeleteAsync(int id, string deletedByUserId);
+
     Task<Result<bool>> SetVisibilityAsync(int id, MatchVisibility visibility, string actorUserId);
 }

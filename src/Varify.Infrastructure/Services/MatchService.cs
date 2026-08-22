@@ -16,12 +16,18 @@ public class MatchService : IMatchService
     private readonly VarifyDbContext _context;
     private readonly IMemoryCache _cache;
     private readonly IAuditLogService _auditLogService;
+    private readonly IFileStorageService _fileStorageService;
 
-    public MatchService(VarifyDbContext context, IMemoryCache cache, IAuditLogService auditLogService)
+    public MatchService(
+        VarifyDbContext context,
+        IMemoryCache cache,
+        IAuditLogService auditLogService,
+        IFileStorageService fileStorageService)
     {
         _context = context;
         _cache = cache;
         _auditLogService = auditLogService;
+        _fileStorageService = fileStorageService;
     }
 
     public async Task<Result<PagedResult<MatchListDto>>> GetFilteredAsync(MatchFilterDto filter, bool canViewRestricted)
@@ -469,6 +475,45 @@ public class MatchService : IMatchService
             match.Id);
 
         return Result<bool>.Ok(true, "Maç geri yüklendi.");
+    }
+
+    public async Task<Result<bool>> PermanentlyDeleteAsync(int id, string deletedByUserId)
+    {
+        if (string.IsNullOrWhiteSpace(deletedByUserId))
+        {
+            return Result<bool>.Fail("Silen kullanıcı bilgisi bulunamadı.");
+        }
+
+        var match = await _context.Matches
+            .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted);
+
+        if (match is null)
+        {
+            return Result<bool>.Fail("Kalıcı olarak silinecek maç bulunamadı. Maç önce silinmiş olmalı.");
+        }
+
+        var mediaFiles = await _context.MediaFiles
+            .Where(x => x.MatchIncident.MatchId == id && x.MediaType != MediaType.ExternalVideoUrl)
+            .ToListAsync();
+
+        foreach (var mediaFile in mediaFiles)
+        {
+            await _fileStorageService.DeleteFileAsync(mediaFile.FilePath);
+        }
+
+        _context.Matches.Remove(match);
+        await _context.SaveChangesAsync();
+
+        _cache.ClearHomeFeed();
+        _cache.Remove(CacheKeys.AdminDashboard);
+
+        await _auditLogService.LogAsync(
+            deletedByUserId,
+            "MatchPermanentlyDeleted",
+            nameof(Match),
+            id);
+
+        return Result<bool>.Ok(true, "Maç kalıcı olarak silindi.");
     }
 
     public async Task<Result<bool>> SetVisibilityAsync(int id, MatchVisibility visibility, string actorUserId)

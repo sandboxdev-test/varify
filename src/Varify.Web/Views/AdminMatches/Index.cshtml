@@ -142,6 +142,18 @@
                                     Geri Yükle
                                 </button>
                             </form>
+
+                            <form action="/admin/matches/@match.Id/permanent-delete"
+                                  method="post"
+                                  class="zf-inline-form"
+                                  data-confirm="Bu maçı kalıcı olarak silmek istediğine emin misin? Bu işlem geri alınamaz, maça bağlı tüm pozisyonlar, yorumlar, oylar ve medya da silinir.">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit" class="zf-btn zf-btn-danger">
+                                    Kalıcı Olarak Sil
+                                </button>
+                            </form>
                         }
                         else
                         {

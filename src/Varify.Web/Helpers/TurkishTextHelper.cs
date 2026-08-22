@@ -108,6 +108,7 @@ public static class TurkishTextHelper
             "UserBanned" => "Kullanıcı Engellendi",
             "UserUnbanned" => "Kullanıcının Engeli Kaldırıldı",
             "MatchDeleted" => "Maç Silindi",
+            "MatchPermanentlyDeleted" => "Maç Kalıcı Olarak Silindi",
             "MatchRestored" => "Maç Geri Yüklendi",
             "MatchVisibilityChanged" => "Maç Görünürlüğü Değiştirildi",
             "UserZinkMembershipChanged" => "Kullanıcının ZINK Üyeliği Değiştirildi",

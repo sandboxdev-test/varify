@@ -1,5 +1,9 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
+using Varify.Application.Abstractions.Services;
+using Varify.Application.Common;
 using Varify.Application.DTOs.Matches;
+using Varify.Application.DTOs.Media;
 using Varify.Domain.Entities;
 using Varify.Domain.Enums;
 using Varify.Infrastructure.Services;
@@ -13,8 +17,28 @@ public class MatchServiceTests
     {
         var cache = new MemoryCache(new MemoryCacheOptions());
         var auditLogService = new AuditLogService(context);
+        var fileStorageService = new NoOpFileStorageService();
 
-        return new MatchService(context, cache, auditLogService);
+        return new MatchService(context, cache, auditLogService, fileStorageService);
+    }
+
+    private class NoOpFileStorageService : IFileStorageService
+    {
+        public Task<Result<FileUploadResultDto>> UploadIncidentImageAsync(IFormFile file, int incidentId) =>
+            throw new NotImplementedException();
+
+        public Task<Result<FileUploadResultDto>> UploadIncidentVideoAsync(IFormFile file, int incidentId) =>
+            throw new NotImplementedException();
+
+        public Task<Result<FileUploadResultDto>> UploadTeamLogoAsync(IFormFile file, int teamId) =>
+            throw new NotImplementedException();
+
+        public Task<Result<FileUploadResultDto>> UploadLeagueLogoAsync(IFormFile file, int leagueId) =>
+            throw new NotImplementedException();
+
+        public Task DeleteFileAsync(string filePath) => Task.CompletedTask;
+
+        public Task<Stream?> OpenReadAsync(string filePath) => Task.FromResult<Stream?>(null);
     }
 
     [Fact]

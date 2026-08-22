@@ -125,6 +125,24 @@ public class AdminMatchesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost("/admin/matches/{id:int}/permanent-delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PermanentDelete(int id)
+    {
+        var actorUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(actorUserId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _matchService.PermanentlyDeleteAsync(id, actorUserId);
+
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Index), new { includeDeleted = true });
+    }
+
     [HttpPost("/admin/matches/{id:int}/restore")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Restore(int id)
