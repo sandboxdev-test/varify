@@ -4,7 +4,7 @@ VARify, Türkiye futbol liglerindeki tartışmalı hakem kararlarını, VAR pozi
 
 Platform mantığı olarak Twitter, Reddit, futbol forumu ve hakem karar arşivi karışımı bir yapı hedeflenmiştir.
 
-Kullanıcılar maçları görüntüleyebilir, tartışmalı pozisyon ekleyebilir, pozisyonlara oy verebilir, yorum yapabilir, görsel yükleyebilir ve tuttukları takımı profillerine ekleyebilir.
+Kullanıcılar maçları görüntüleyebilir, tartışmalı pozisyon ekleyebilir, pozisyonlara oy verebilir, yorum yapabilir, görsel/video yükleyebilir ve tuttukları takımı profillerine ekleyebilir.
 
 ---
 
@@ -15,7 +15,7 @@ Bu projenin temel amacı, futbol maçlarında yaşanan tartışmalı kararların
 Örnek pozisyonlar:
 
 - Penaltı kararları
-- Kırmızı kart kararları
+- Kırmızı ve sarı kart kararları
 - Ofsayt pozisyonları
 - VAR müdahaleleri
 - Gol iptalleri
@@ -24,108 +24,128 @@ Bu projenin temel amacı, futbol maçlarında yaşanan tartışmalı kararların
 
 ---
 
-## MVP Kapsamı
+## Özellikler
 
-Bu proje şu anda MVP seviyesindedir.
+**Kullanıcılar**
 
-Tamamlanan ana özellikler:
+- E-posta/şifre ile kayıt ve giriş, Google ile giriş
+- SMTP ile şifre sıfırlama e-postası
+- Profil sayfası ve favori takım seçimi
+- Lig, takım ve maç sayfaları; ana sayfada fikstür ve puan durumu
+- Tartışmalı pozisyon ekleme (dakika ve açıklama isteğe bağlı)
+- Pozisyonlara görsel/video yükleme veya harici video linki ekleme
+- Pozisyonlara oy verme, yorum yazma, yorumlara cevap verme ve yorum düzenleme
+- İstatistik ve sıralama sayfası
+- PWA desteği (ana ekrana ekleme) ve web push bildirimleri
 
-- Kullanıcı kayıt sistemi
-- Kullanıcı giriş sistemi
-- JWT tabanlı authentication
-- Cookie üzerinden MVC authentication desteği
-- Profil sayfası
-- Favori takım seçme
-- Takım listeleme
-- Admin takım yönetimi
-- Admin lig yönetimi
-- Admin sezon yönetimi
-- Admin maç oluşturma
-- Maç listeleme
-- Maç detay sayfası
-- Tartışmalı pozisyon ekleme
-- Pozisyona görsel yükleme
-- Pozisyona oy verme
-- Yorum yazma
-- Yoruma cevap yazma
-- Kullanıcının kendi pozisyonlarını görmesi
-- Admin/moderatör pozisyon onaylama ve reddetme
-- Türkçe UI metinleri
-- Serilog logging
-- Global exception handling
-- IMemoryCache ile temel cache kullanımı
+**Yönetim (Admin / Moderatör)**
+
+- Lig, sezon, takım ve maç yönetimi (logo yükleme, düzenleme, silme)
+- Harici spor API'sinden (SportAPI7) Süper Lig fikstürü ve takımlarını içe aktarma, aylık istek kotası takibi
+- Maç görevlileri (hakem, VAR vb.) kaydı
+- Pozisyon ve medya onaylama/reddetme; personelin eklediği pozisyonlar otomatik onaylanır
+- Kullanıcı rol yönetimi, kullanıcı yasaklama ve audit log görüntüleme
+- Maçların herkese açık ya da yalnızca belirli bir kullanıcı grubuna (ZINK) görünür olması
+- **Scout:** ayrı bir Python servisi üzerinden benzer futbolcu arama (bkz. [services/scout-api](services/scout-api/README.md))
+
+**Altyapı**
+
+- Yorum ve oylarda rate limiting, yüklenen görsellerin sıkıştırılması
+- Güvenlik başlıkları ve CSP (inline script/style yok)
+- Serilog ile loglama, global exception handling, IMemoryCache
+- Veritabanı bağlantısını da kontrol eden `/health` uç noktası
+- `sitemap.xml`, `robots.txt` ve SEO meta etiketleri
 
 ---
 
 ## Kullanılan Teknolojiler
 
-Backend:
+| Katman | Kullanılan |
+| --- | --- |
+| Backend | ASP.NET Core (.NET 10) MVC + Web API, Entity Framework Core, ASP.NET Identity, JWT, Google OAuth, FluentValidation, Serilog, MailKit |
+| Veritabanı | PostgreSQL (production'da Neon) |
+| Dosya depolama | Cloudflare R2 |
+| Frontend | Razor Views, özel CSS, responsive açık/koyu tema, mobil öncelikli tasarım |
+| Scout servisi | Python, Flask, NumPy, Pandas (ayrıntılar kendi README'sinde) |
+| Test | xUnit, EF Core InMemory, Testcontainers (PostgreSQL) |
+| CI / Deploy | GitHub Actions, Docker, Render |
 
-- ASP.NET Core
-- ASP.NET Core MVC
-- ASP.NET Core Web API
-- Entity Framework Core
-- PostgreSQL
-- ASP.NET Identity
-- JWT Authentication
-- FluentValidation
-- Serilog
-- IMemoryCache
-
-Frontend:
-
-- Razor Views
-- Custom CSS
-- Responsive dark theme
-- Mobil öncelikli tasarım yaklaşımı
-
-Mimari:
-
-- Clean Architecture
-- Katmanlı yapı
-- Service layer
-- DTO kullanımı
-- Dependency Injection
-- Repository mantığına uygun servis soyutlamaları
+**Mimari:** Clean Architecture (Domain / Application / Infrastructure / Web), service layer, DTO'lar ve dependency injection.
 
 ---
 
 ## Proje Yapısı
 
-Genel klasör yapısı:
-
 ```text
 Varify
 ├── src
-│   ├── Varify.Domain
-│   ├── Varify.Application
-│   ├── Varify.Infrastructure
-│   └── Varify.Web
+│   ├── Varify.Domain           → Entity'ler, enum'lar, sabitler
+│   ├── Varify.Application      → Servis arayüzleri, DTO'lar, validasyon
+│   ├── Varify.Infrastructure   → EF Core, Identity, e-posta, R2, push, harici API istemcileri
+│   └── Varify.Web              → MVC controller'ları, Razor view'ları, API, middleware
+├── tests
+│   ├── Varify.UnitTests        → Servis testleri (EF Core InMemory)
+│   └── Varify.IntegrationTests → Gerçek PostgreSQL ile testler (Testcontainers)
+├── services
+│   └── scout-api               → Benzer oyuncu arama servisi (Python/Flask)
+├── Dockerfile
+└── render.yaml
+```
 
-Development ortamı için `appsettings.Development.example.json` dosyasını kopyalayıp `appsettings.Development.json` olarak yeniden adlandırın ve kendi PostgreSQL bilgilerinizi girin.
+---
 
+## Yerelde Çalıştırma
 
-------------------------
+**Gereksinimler:** .NET 10 SDK, PostgreSQL
 
-Kullanım Raporu — Varify Geliştirme Turu (2026-07-01)
-Yapılanlar
-#	Değişiklik	Dosyalar
-1	Gereksiz DB sorgusu düzeltildi — MatchIncidentService.GetByIdAsync artık oy özetini IVoteService üzerinden tekrar sorgulamıyor, ana sorguda zaten hesaplanan sayıları kullanıyor + sadece mevcut kullanıcının oyu için tek indeksli sorgu	MatchIncidentService.cs
-2	/health endpoint eklendi (DB bağlantısını kontrol eder)	HealthChecks/DatabaseHealthCheck.cs, Program.cs
-3	CSP sıkılaştırıldı — script-src'ten unsafe-inline kaldırıldı (inline script yok, doğrulandı). style-src bilerek dokunulmadı (aşağıda neden açıklanıyor)	SecurityHeadersMiddleware.cs
-4	Audit log eklendi — pozisyon onay/red işlemleri artık kim/ne zaman/hangi kayıt bilgisiyle loglanıyor	AuditLog entity, IAuditLogService/AuditLogService, migration AddAuditLogs
-5	Şifre sıfırlama akışı (log-only MVP, senin seçimin) — /auth/forgot-password, /auth/reset-password. Gerçek e-posta gönderilmiyor, sıfırlama linki Serilog loguna yazılıyor. Enumeration koruması var (hesap olsun olmasın aynı mesaj dönüyor)	AuthService.cs, AuthController.cs, yeni view'lar
-6	Test projesi — tests/Varify.UnitTests (xUnit + EF Core InMemory), 18 test, hepsi geçiyor. VoteService, CommentService (yanıt iç içe yerleştirme dahil), MatchIncidentService (oy özeti refactoru + audit log dahil), MatchService pagination, AuditLogService kapsanıyor	tests/Varify.UnitTests/**
-7	CI/CD — GitHub Actions workflow: her push/PR'da restore+build+test	.github/workflows/ci.yml
-8	Bonus bulgu: Projede "ZinkFutbol → Varify" isim değişikliğinden kalma ölü bir dosya vardı (ZinkFutbolDbContextModelSnapshot.cs) — aynı sınıfı ikinci kez tanımlıyordu, migration eklerken derleme hatası verdi, tespit edip sildim	silindi
-Doğrulama
-dotnet build Varify.slnx → 0 hata, 0 uyarı
-dotnet test Varify.slnx → 18/18 test başarılı
-CI'daki tam komut zinciri (restore → build --configuration Release → test --configuration Release) elle çalıştırılıp doğrulandı.
-Uygulamayı gerçek tarayıcıda çalıştıramadım — ortamda ne yerel Postgres ne de çalışan Docker daemon var. Bu yüzden /health ve şifre sıfırlama akışının gerçek HTTP isteğiyle uçtan uca testi yapılamadı; sadece derleme/statik doğrulama var.
-Bilerek Yapılmayanlar
-style-src CSP'si hâlâ unsafe-inline içeriyor. Takım renkleri ve oy çubuğu genişlikleri birçok view'da inline style="" ile ayarlanıyor. Bunu kaldırmak için JS/CSSOM tabanlı bir teknik gerekiyor ama tarayıcı davranışını burada görsel doğrulayamadığım için riske girmedim — CSS injection zaten script injection kadar tehlikeli değil, düşük öncelikli.
-Gerçek e-posta gönderimi yok — SMTP/SendGrid gibi bir sağlayıcı seçilmedi (senin talimatınla log-only bırakıldı). İleride bir sağlayıcıya karar verilirse kolayca eklenebilir (mevcut ForgotPasswordAsync metodu tek değişiklik noktası).
-Entegrasyon testi yok — sadece EF Core InMemory ile unit test yazıldı, gerçek Postgres'e karşı test yok (ortamda erişilebilir bir Postgres olmadığı için).
-Deploy Öncesi Not
-Yeni AddAuditLogs migration'ı var — bir sonraki deploy'da (Render'da ApplyMigrationsOnStartup=true iken veya manuel dotnet ef database update ile) uygulanması gerekiyor.
+1. `src/Varify.Web/appsettings.Development.example.json` dosyasını kopyalayıp `appsettings.Development.json` olarak adlandırın. PostgreSQL bağlantısını, JWT anahtarını ve ilk admin bilgilerini (`SeedAdmin`) girin. Google, SMTP, R2 ve Scout ayarları yalnızca ilgili özellik için gerekir. R2 boş bırakılırsa yüklenen dosyalar yerelde `wwwroot` altına kaydedilir.
+2. Veritabanı şemasını oluşturun:
+
+   ```bash
+   dotnet ef database update --project src/Varify.Infrastructure --startup-project src/Varify.Web
+   ```
+
+   Alternatif olarak `Database:ApplyMigrationsOnStartup` ayarını `true` yaparak migration'ların uygulama açılışında uygulanmasını sağlayabilirsiniz.
+3. Uygulamayı başlatın:
+
+   ```bash
+   dotnet run --project src/Varify.Web
+   ```
+
+---
+
+## Testler
+
+```bash
+dotnet test Varify.slnx
+```
+
+Entegrasyon testleri Testcontainers ile geçici bir PostgreSQL konteyneri açar; bu yüzden Docker'ın çalışıyor olması gerekir.
+
+Her push ve pull request'te GitHub Actions ([ci.yml](.github/workflows/ci.yml)) restore, build ve test adımlarını çalıştırır.
+
+---
+
+## Deploy (Render)
+
+[render.yaml](render.yaml) iki servis tanımlar:
+
+| Servis | Açıklama |
+| --- | --- |
+| `varify-web` | Dockerfile ile derlenen ASP.NET Core uygulaması |
+| `varify-scout-api` | `services/scout-api` altındaki Flask servisi (gunicorn) |
+
+Gerekli ortam değişkenleri (`DATABASE_URL`, `JWT_SECRET`, SMTP, R2, Google, VAPID, SportAPI7, Scout) açıklamalarıyla birlikte `render.yaml` içinde listelenmiştir. Gizli değerler Render panelinden girilir, repoya yazılmaz.
+
+### Uygulamayı Ayakta Tutma (UptimeRobot)
+
+Render free plan, 15 dakika istek almayan servisleri uyutur ve ilk istekte soğuk başlatma uzun sürer. Bunu önlemek için [UptimeRobot](https://uptimerobot.com) ile servislere düzenli istek atılır.
+
+UptimeRobot'ta her servis için bir **HTTP(s)** monitor oluşturun, aralığı **5 dakika** yapın:
+
+| Servis | İzlenecek URL |
+| --- | --- |
+| varify-web | `https://<varify-web-adresi>/health` |
+| varify-scout-api | `https://<varify-scout-api-adresi>/health` |
+
+`varify-web` tarafındaki `/health` veritabanı bağlantısını da kontrol eder; bu yüzden monitor aynı zamanda DB erişim sorunlarını da yakalar ve UptimeRobot servis düştüğünde e-posta ile bildirir.
